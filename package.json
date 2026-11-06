@@ -1,0 +1,29 @@
+{
+  "name": "mvp29-prod-002-nasa-stack-brasil-2026",
+  "description": "MVP29-PROD-002 — NASA STACK BRASIL 2026 (Central Ao Vivo SERVIR/EOS + Radar NISAR + Defesa Planetária DART/Hera & Painel de Segurança 7 Camadas) | Empresa: MVP29 - Inovação e Tecnologia | Proprietária Intelectual e Criadora: MVP HOLDING (Marcus Vinicius Mattos de Pinho)",
+  "author": "Marcus Vinicius Mattos de Pinho (MVP HOLDING)",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack -p 3002",
+    "build": "next build --webpack",
+    "start": "next start -p 3002",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "lucide-react": "^1.56.0",
+    "next": "16.4.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.5",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
