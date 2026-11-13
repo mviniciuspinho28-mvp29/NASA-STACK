@@ -111,6 +111,15 @@ Abaixo está o mapeamento completo que conecta cada um dos **10 itens do Briefin
   - **NASA GIBS (Global Imagery Browse Services):** Camadas de satélite em tempo real para mapas interativos.
 - **Aplicação Prática MVP29 no Brasil:** Central de Inteligência Climática e Ambiental integrada aos municípios brasileiros para monitoramento de queimadas, ilhas de calor urbano, qualidade do ar e preservação de mananciais.
 
+### 💎 Pilar 11 (NOVO DERIVADO ESTRATÉGICO `12/11/2026`) — Monitoramento Orbital de Terras Raras, Nióbio & Minerais Críticos (`NASA EMIT + USGS + ANM + RMIS + Lanthanides.io`)
+- **Diretriz do Briefing:** Cruzamento da espectroscopia hiperespectral orbital da **Missão NASA EMIT (285 bandas a bordo da ISS — endpoint `EMITL2BMIN`)** e do radar **`NISAR`** com as 5 maiores bases públicas mundiais de elementos de terras raras (`Cério — Ce 60–68 ppm`, `Neodímio — Nd`, `Lantânio — La`, portados em `Bastnasita`, `Monazita` e `Argilas Iônicas`) e `Nióbio (Nb)`:
+  1. **NASA CMR / EMIT Mineralogy API:** `https://cmr.earthdata.nasa.gov/search/granules.json?short_name=EMITL2BMIN`
+  2. **USGS Global Rare Earth Element Occurrence Database & ScienceBase API:** `https://www.usgs.gov/data/global-rare-earth-element-occurrence-database`
+  3. **ANM Brasil (Portal de Minerais Críticos e Estratégicos — salto de +485,4% entre 2021 e 2025):** `https://www.gov.br/anm/`
+  4. **Comissão Europeia — RMIS (Raw Materials Information System):** `https://rmis.jrc.ec.europa.eu/rmp/Rare%20Earth%20Elements`
+  5. **Lanthanides.io Open Data & Repositórios Geoquímicos (MDPI / ScienceBase):** `https://www.lanthanides.io/data/`
+- **Aplicação Prática no Desenvolvimento Humano & Soberania Global:** Monitoramento gratuito, ético e com governança ambiental ESG das matérias-primas essenciais para turbinas eólicas, veículos elétricos, aparelhos hospitalares de Ressonância Magnética, purificação catalítica do ar e satélites, orquestrado pela IA Multi-Agente `MVP29 Neural Core` ([**Abrir Painel Interativo `NASA_STACK_TERRAS_RARAS_E_MINERAIS_CRITICOS_GLOBAL.html`**](../NASA_STACK_TERRAS_RARAS_E_MINERAIS_CRITICOS_GLOBAL.html)).
+
 ---
 
 ## 4. Integração com Servidores MCP (Model Context Protocol) e Ecossistema IA
