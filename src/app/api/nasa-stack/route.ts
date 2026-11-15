@@ -3,6 +3,7 @@ import {
   REGISTRO_DIREITO_INTELECTUAL_MVP29,
   CAMADAS_SEGURANCA_ATIVA_MVP29,
   MATRIZ_ANTI_HACKER_7_CAMADAS_MUNDIAIS,
+  PROTOCOLO_ANTI_ALUCINACAO_E_COMPLIANCE_GLOBAL,
   MODULOS_CENTRAL_AO_VIVO_MVP01,
   DEZ_PILARES_NASA_STACK_2026,
   verificarRateLimitSeguranca,
@@ -63,7 +64,8 @@ export async function GET(request: NextRequest) {
           requisicoesRestantesJanela: rateLimit.restantes,
           resetJanelaSegundos: rateLimit.resetEmSegundos,
           camadasDeDefesa: CAMADAS_SEGURANCA_ATIVA_MVP29,
-          matrizAntiHacker7CamadasMundiais: MATRIZ_ANTI_HACKER_7_CAMADAS_MUNDIAIS
+          matrizAntiHacker7CamadasMundiais: MATRIZ_ANTI_HACKER_7_CAMADAS_MUNDIAIS,
+          auditoriaAntiAlucinacaoEComplianceGlobal: PROTOCOLO_ANTI_ALUCINACAO_E_COMPLIANCE_GLOBAL
         },
         centralAoVivoMVP01: {
           nomeMVP:

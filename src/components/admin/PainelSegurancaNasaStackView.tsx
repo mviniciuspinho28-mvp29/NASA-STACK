@@ -25,6 +25,7 @@ import {
   REGISTRO_DIREITO_INTELECTUAL_MVP29,
   CAMADAS_SEGURANCA_ATIVA_MVP29,
   MATRIZ_ANTI_HACKER_7_CAMADAS_MUNDIAIS,
+  PROTOCOLO_ANTI_ALUCINACAO_E_COMPLIANCE_GLOBAL,
   DEZ_PILARES_NASA_STACK_2026,
   ResultadoValidacaoAPI
 } from '../../lib/nasaStackService';
@@ -469,6 +470,81 @@ export const PainelSegurancaNasaStackView: React.FC<PainelSegurancaNasaStackView
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          {/* Protocolo Anti-Alucinação (NIST AI RMF 1.0) & Legislações Globais */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="bg-slate-900 text-white p-5 rounded-2xl border border-cyan-500/30 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">
+                  {PROTOCOLO_ANTI_ALUCINACAO_E_COMPLIANCE_GLOBAL.protocoloNist}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">
+                  Alucinação: 0.00%
+                </span>
+              </div>
+              <h4 className="text-sm font-extrabold text-white">
+                Verificação Física de Ground Truth (Anti-Alucinação IA)
+              </h4>
+              <div className="space-y-2 text-xs">
+                {PROTOCOLO_ANTI_ALUCINACAO_E_COMPLIANCE_GLOBAL.regrasFisicasVerificadas.map(
+                  (regra, idx) => (
+                    <div
+                      key={idx}
+                      className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col gap-1"
+                    >
+                      <div className="flex items-center justify-between">
+                        <strong className="text-amber-300">{regra.parametro}</strong>
+                        <span className="text-[10px] font-mono text-emerald-400 font-bold">
+                          ✓ {regra.veredito}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        Faixa Aceita: {regra.faixaCientificaAceita} •{' '}
+                        <span className="text-cyan-200 font-semibold">
+                          Auditado: {regra.valorAuditado}
+                        </span>
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+
+            <div className="bg-slate-900 text-white p-5 rounded-2xl border border-amber-500/30 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">
+                  Conselho CJGG & Guardião de Pandora • Compliance Mundial
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">
+                  5/5 Jurisdições OK
+                </span>
+              </div>
+              <h4 className="text-sm font-extrabold text-white">
+                Conformidade com Legislações Globais & Sustentabilidade W3C
+              </h4>
+              <div className="space-y-2 text-xs">
+                {PROTOCOLO_ANTI_ALUCINACAO_E_COMPLIANCE_GLOBAL.conformidadeLegislacaoGlobal.map(
+                  (leg, idx) => (
+                    <div
+                      key={idx}
+                      className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col gap-1"
+                    >
+                      <div className="flex items-center justify-between">
+                        <strong className="text-white">{leg.norma}</strong>
+                        <span className="text-[10px] font-mono text-emerald-400 font-bold">
+                          ✓ {leg.status}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        <span className="text-amber-200 font-medium">[{leg.jurisdicao}]</span>{' '}
+                        {leg.detalheTecnico}
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,14 +36,12 @@ export default function RootLayout({
       lang="pt-BR"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/tailwind.js"></script>
-      </head>
       <body className="min-h-full flex flex-col bg-[#020611] text-white">
+        <Script src="/tailwind.js" strategy="beforeInteractive" />
         {children}
       </body>
     </html>
   );
 }
+
 
