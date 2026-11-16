@@ -299,7 +299,11 @@ const ORQUESTRACAO_CONSELHOS_DESTINO = [
   }
 ];
 
-export const PainelGestaoCristalOxigenioView: React.FC = () => {
+interface PainelGestaoCristalOxigenioProps {
+  isEn?: boolean;
+}
+
+export const PainelGestaoCristalOxigenioView: React.FC<PainelGestaoCristalOxigenioProps> = ({ isEn = false }) => {
   const [abaCristal, setAbaCristal] = useState<
     | 'radar_destino_2026'
     | 'visao_cristal_oxigenio'
@@ -379,7 +383,9 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/30 pb-2.5">
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono text-[10px] font-black uppercase">
-                🪪 CREDENCIAL FÍSICA DE VOO &amp; DOGTAG DIGITAL • COMANDANTE SUPREMO
+                {isEn
+                  ? '🪪 PHYSICAL FLIGHT CREDENTIAL & DIGITAL DOGTAG • SUPREME COMMANDER'
+                  : '🪪 CREDENCIAL FÍSICA DE VOO & DOGTAG DIGITAL • COMANDANTE SUPREMO'}
               </span>
               <span className="text-[10px] font-mono text-emerald-300 font-bold">
                 ✓ FOUNDER-MVP29-001
@@ -456,7 +462,9 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b border-emerald-500/30 pb-2">
               <span className="px-2.5 py-0.5 rounded bg-emerald-400 text-slate-950 font-mono text-[10px] font-black uppercase">
-                🛰️ CREDENCIAL FÍSICA #02 • ENGENHEIRO &amp; NASA GSFC
+                {isEn
+                  ? '🛰️ PHYSICAL SCIENTIFIC CREDENTIAL #02 • CHIEF ENGINEER & NASA GSFC'
+                  : '🛰️ CREDENCIAL FÍSICA #02 • ENGENHEIRO & NASA GSFC'}
               </span>
               <span className="text-[10px] font-mono text-cyan-300 font-bold">
                 ✓ ENG-CHIEF-MVP29-002
@@ -523,15 +531,17 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
                 <span className="font-mono text-[11px] font-extrabold uppercase tracking-widest text-amber-300">
-                  OVERHEAD FLIGHT DECK • SESSÃO CENTRAL DE GESTÃO: COCK-PIT (NASA MEDS SHUTTLE)
+                  {isEn
+                    ? 'OVERHEAD FLIGHT DECK • CENTRAL MANAGEMENT COCKPIT (NASA MEDS SHUTTLE)'
+                    : 'OVERHEAD FLIGHT DECK • SESSÃO CENTRAL DE GESTÃO: COCK-PIT (NASA MEDS SHUTTLE)'}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono text-[10px] font-extrabold">
-                  ⏱️ SINCRONIA AUTOMÁTICA: A CADA 2H (CÉREBRO ESPELHO ATIVO)
+                  {isEn ? '⏱️ AUTOMATIC SYNC: EVERY 2H (MIRROR BRAIN ACTIVE)' : '⏱️ SINCRONIA AUTOMÁTICA: A CADA 2H (CÉREBRO ESPELHO ATIVO)'}
                 </span>
                 <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] font-bold">
-                  PPTX 38 SLIDES + HTML5 + EXCEL SINCRONIZADOS NO COCK-PIT
+                  {isEn ? 'PPTX 38 SLIDES + HTML5 + EXCEL SYNCHRONIZED IN COCKPIT' : 'PPTX 38 SLIDES + HTML5 + EXCEL SINCRONIZADOS NO COCK-PIT'}
                 </span>
               </div>
             </div>
@@ -540,13 +550,13 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-center font-mono text-[10px]">
               {[
                 { sw: 'SW-01 O₂ PSI', val: '100% NOMINAL', cor: 'border-emerald-400/60 text-emerald-300' },
-                { sw: 'SW-02 ALUCIN.', val: '0,00% ZERO', cor: 'border-amber-400/60 text-amber-300' },
-                { sw: 'SW-03 ESCUDO', val: '8/8 CAMADAS', cor: 'border-cyan-400/60 text-cyan-300' },
-                { sw: 'SW-04 LEIS', val: '5/5 GLOBAIS', cor: 'border-emerald-400/60 text-emerald-300' },
-                { sw: 'SW-05 INTER-IA', val: 'AI-BTP v1.0', cor: 'border-purple-400/60 text-purple-300' },
-                { sw: 'SW-06 NAVE #01', val: 'PROD-002-01', cor: 'border-amber-400/60 text-amber-300' },
+                { sw: isEn ? 'SW-02 HALLUCIN.' : 'SW-02 ALUCIN.', val: isEn ? '0.00% ZERO' : '0,00% ZERO', cor: 'border-amber-400/60 text-amber-300' },
+                { sw: isEn ? 'SW-03 SHIELD' : 'SW-03 ESCUDO', val: isEn ? '8/8 LAYERS' : '8/8 CAMADAS', cor: 'border-cyan-400/60 text-cyan-300' },
+                { sw: isEn ? 'SW-04 LAWS' : 'SW-04 LEIS', val: isEn ? '5/5 GLOBAL' : '5/5 GLOBAIS', cor: 'border-emerald-400/60 text-emerald-300' },
+                { sw: isEn ? 'SW-05 INTER-AI' : 'SW-05 INTER-IA', val: 'AI-BTP v1.0', cor: 'border-purple-400/60 text-purple-300' },
+                { sw: isEn ? 'SW-06 SHIP #01' : 'SW-06 NAVE #01', val: 'PROD-002-01', cor: 'border-amber-400/60 text-amber-300' },
                 { sw: 'SW-07 FOUNDER', val: 'M. VINICIUS', cor: 'border-cyan-400/60 text-cyan-300' },
-                { sw: 'SW-08 ROTA #1', val: 'EM VOO v1.0', cor: 'border-emerald-400/60 text-emerald-300' }
+                { sw: isEn ? 'SW-08 ROUTE #1' : 'SW-08 ROTA #1', val: isEn ? 'IN FLIGHT v1.0' : 'EM VOO v1.0', cor: 'border-emerald-400/60 text-emerald-300' }
               ].map((s, idx) => (
                 <div
                   key={idx}
@@ -562,14 +572,18 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
             <div className="mt-3 p-3.5 rounded-xl bg-black/85 border border-cyan-400/50 space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[10px] font-mono font-black uppercase text-amber-300">
-                  ★ MANTRA OFICIAL CRAVADO NO COCK-PIT • PROD-002-01-IN-MVP29 FLIGHT NOMINAL NASA 2026 (ROTA #1)
+                  {isEn
+                    ? '★ OFFICIAL MANTRA EMBEDDED IN COCKPIT • PROD-002-01-IN-MVP29 FLIGHT NOMINAL NASA 2026 (ROUTE #1)'
+                    : '★ MANTRA OFICIAL CRAVADO NO COCK-PIT • PROD-002-01-IN-MVP29 FLIGHT NOMINAL NASA 2026 (ROTA #1)'}
                 </span>
                 <span className="text-[10px] font-mono text-emerald-300 font-bold">
                   FOUNDER &amp; MODERATOR: MARCUS VINICIUS MATTOS DE PINHO
                 </span>
               </div>
               <p className="text-xs text-cyan-100 leading-relaxed italic">
-                &ldquo;A mudança é constante no sistema ambiental interconectado da Terra e, quando ocorre em uma direção consistente – ascendente ou descendente, crescente ou decrescente, espessamento ou afinamento – as variáveis medidas a refletem. No entanto, uma variável de dados de ciências da Terra pode apresentar uma tendência em uma região e a oposta em outra, mesmo quando o mesmo processo impulsiona ambas. A multiplicidade de variáveis de dados de ciências da Terra dificulta a seleção de variáveis que possam indicar mudanças e, em seguida, a realização de uma análise sobre as variáveis selecionadas. Seu desafio é criar uma ferramenta capaz de selecionar variáveis medidas por missões de ciências da Terra ou produzidas por modelos de ciências da Terra, visualizar como elas mudam ao longo do tempo e determinar o que está mudando, onde está mudando, quanto está mudando e se essas mudanças são o que os cientistas chamam de ‘significativas’.&rdquo;
+                {isEn
+                  ? `“Change is constant in Earth's interconnected environmental system, and when it occurs in a consistent direction — upward or downward, increasing or decreasing, thickening or thinning — measured variables reflect it. However, an Earth science data variable may show a trend in one region and the opposite in another, even when the same process drives both. The multiplicity of Earth science data variables makes it challenging to select variables that may indicate changes, and then conduct an analysis on the selected variables. Your challenge is to create a tool to select variables measured by Earth science missions or produced by Earth science models, visualize how they change over time, and determine what is changing, where it is changing, how much it is changing, and whether those changes are what scientists call 'significant'.”`
+                  : `“A mudança é constante no sistema ambiental interconectado da Terra e, quando ocorre em uma direção consistente – ascendente ou descendente, crescente ou decrescente, espessamento ou afinamento – as variáveis medidas a refletem. No entanto, uma variável de dados de ciências da Terra pode apresentar uma tendência em uma região e a oposta em outra, mesmo quando o mesmo processo impulsiona ambas. A multiplicidade de variáveis de dados de ciências da Terra dificulta a seleção de variáveis que possam indicar mudanças e, em seguida, a realização de uma análise sobre as variáveis selecionadas. Seu desafio é criar uma ferramenta capaz de selecionar variáveis medidas por missões de ciências da Terra ou produzidas por modelos de ciências da Terra, visualizar como elas mudam ao longo do tempo e determinar o que está mudando, onde está mudando, quanto está mudando e se essas mudanças são o que os cientistas chamam de ‘significativas’.”`}
               </p>
             </div>
           </div>
@@ -578,65 +592,65 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             {[
               {
-                mfd: 'MFD-01 • RADAR DESTINO 2026',
-                kpi: '5 ROTAS PRONTAS',
-                resumo: '#1 Earth Trend Detective (100%) | #2 Dancing with SARs NISAR (100%)',
+                mfd: isEn ? 'MFD-01 • 2026 DESTINATION RADAR' : 'MFD-01 • RADAR DESTINO 2026',
+                kpi: isEn ? '5 ROUTES READY' : '5 ROTAS PRONTAS',
+                resumo: isEn ? '#1 Earth Trend Detective (100%) | #2 Dancing with SARs NISAR (100%)' : '#1 Earth Trend Detective (100%) | #2 Dancing with SARs NISAR (100%)',
                 abaAlvo: 'radar_destino_2026' as const,
                 status: 'GO FOR ORBIT'
               },
               {
-                mfd: 'MFD-02 • DIÁRIO DE BORDO',
-                kpi: 'BORDO #01–#04',
-                resumo: 'Referência de 1º Voo nas 45 Literaturas + Livros KIDS-01 & TEENS-01',
+                mfd: isEn ? 'MFD-02 • OFFICIAL LOGBOOK' : 'MFD-02 • DIÁRIO DE BORDO',
+                kpi: isEn ? 'LOG #01–#04' : 'BORDO #01–#04',
+                resumo: isEn ? 'First Flight Reference across 45 Literatures + KIDS-01 & TEENS-01 Books' : 'Referência de 1º Voo nas 45 Literaturas + Livros KIDS-01 & TEENS-01',
                 abaAlvo: 'diario_de_bordo' as const,
-                status: 'SINCRONIZADO'
+                status: isEn ? 'SYNCHRONIZED' : 'SINCRONIZADO'
               },
               {
-                mfd: 'MFD-03 • ESTRADA INTER-IAS',
-                kpi: 'AI-BTP v1.0 ATIVO',
-                resumo: 'Chave Soberana do Comandante (3 Modos: Cofre, Seletivo, Open-Science)',
+                mfd: isEn ? 'MFD-03 • INTER-AI HIGHWAY' : 'MFD-03 • ESTRADA INTER-IAS',
+                kpi: isEn ? 'AI-BTP v1.0 ACTIVE' : 'AI-BTP v1.0 ATIVO',
+                resumo: isEn ? 'Commander Sovereign Key (3 Modes: Vault, Selective, Open Science)' : 'Chave Soberana do Comandante (3 Modos: Cofre, Seletivo, Open-Science)',
                 abaAlvo: 'estrada_inter_ias' as const,
                 status: '0% IP LEAK'
               },
               {
-                mfd: 'MFD-04 • ESCUDO 8 CAMADAS',
+                mfd: isEn ? 'MFD-04 • 8-LAYER SHIELD' : 'MFD-04 • ESCUDO 8 CAMADAS',
                 kpi: 'NPR 2810.1F + ZTA',
-                resumo: 'NIST 800-53 + CSP Whitelist *.nasa.gov + Rate-Limit 60/min + Zero-Fail',
+                resumo: isEn ? 'NIST 800-53 + CSP Whitelist *.nasa.gov + Rate-Limit 60/min + Zero-Fail' : 'NIST 800-53 + CSP Whitelist *.nasa.gov + Rate-Limit 60/min + Zero-Fail',
                 abaAlvo: 'visao_cristal_oxigenio' as const,
-                status: 'BLINDADO'
+                status: isEn ? 'ARMORED' : 'BLINDADO'
               },
               {
-                mfd: 'MFD-05 • CÉREBRO ESPELHO',
-                kpi: 'PONTO FOCAL 2H',
-                resumo: 'Chaminés Paralelas (~31s) + Avatar Bilíngue PT/EN + Cron 2h Ativo',
+                mfd: isEn ? 'MFD-05 • MIRROR BRAIN' : 'MFD-05 • CÉREBRO ESPELHO',
+                kpi: isEn ? '2H FOCAL POINT' : 'PONTO FOCAL 2H',
+                resumo: isEn ? 'Parallel Stacks (~31s) + Bilingual Avatar PT/EN + 2h Cron Active' : 'Chaminés Paralelas (~31s) + Avatar Bilíngue PT/EN + Cron 2h Ativo',
                 abaAlvo: 'orquestracao_destino' as const,
                 status: 'FLIGHT DIR.'
               },
               {
-                mfd: 'MFD-06 • CONSELHO CTCI',
-                kpi: '11 PILARES + EMIT',
-                resumo: '20 APIs (<380ms) + EMIT 285 Bandas (Cério 68ppm / Nióbio 90% Brasil)',
+                mfd: isEn ? 'MFD-06 • CTCI COUNCIL' : 'MFD-06 • CONSELHO CTCI',
+                kpi: isEn ? '11 PILLARS + EMIT' : '11 PILARES + EMIT',
+                resumo: isEn ? '20 APIs (<380ms) + EMIT 285 Bands (Cerium 68ppm / Niobium ~90% BR)' : '20 APIs (<380ms) + EMIT 285 Bandas (Cério 68ppm / Nióbio 90% Brasil)',
                 abaAlvo: 'orquestracao_destino' as const,
-                status: '0 ERROS TS'
+                status: '0 TS ERRORS'
               },
               {
-                mfd: 'MFD-07 • CFO DAMODARAN',
-                kpi: 'MARGEM 90%–96%',
-                resumo: 'Dados R$ 0,00 + Cloud R$ 150/mês | ALESP Fechado + 200 Leads Arena',
+                mfd: isEn ? 'MFD-07 • DAMODARAN CFO' : 'MFD-07 • CFO DAMODARAN',
+                kpi: isEn ? 'MARGIN 90%–96%' : 'MARGEM 90%–96%',
+                resumo: isEn ? 'Data $0.00 + Cloud $30/mo | Closed Pipeline + 200 Arena Leads' : 'Dados R$ 0,00 + Cloud R$ 150/mês | ALESP Fechado + 200 Leads Arena',
                 abaAlvo: 'orquestracao_destino' as const,
-                status: 'R$ 3,66M A3'
+                status: 'R$ 3.66M A3'
               },
               {
-                mfd: 'MFD-08 • CEO MARKETING',
+                mfd: isEn ? 'MFD-08 • MARKETING CEO' : 'MFD-08 • CEO MARKETING',
                 kpi: 'PITCH 180s EN-US',
-                resumo: '38 Slides PPTX + 10 Categorias Globais + 2 Livros Físicos Publicados',
+                resumo: isEn ? '38 PPTX Slides + 10 Global Categories + 2 Published Physical Books' : '38 Slides PPTX + 10 Categorias Globais + 2 Livros Físicos Publicados',
                 abaAlvo: 'orquestracao_destino' as const,
-                status: '10 PRÊMIOS'
+                status: isEn ? '10 AWARDS' : '10 PRÊMIOS'
               },
               {
-                mfd: 'MFD-09 • CJGG & PANDORA',
-                kpi: '5 JURISDIÇÕES OK',
-                resumo: 'Apache 2.0 OSI + SPD-41a + Isento ITAR/EAR + LGPD/GDPR + EU AI Act',
+                mfd: isEn ? 'MFD-09 • CJGG & PANDORA' : 'MFD-09 • CJGG & PANDORA',
+                kpi: isEn ? '5 JURISDICTIONS OK' : '5 JURISDIÇÕES OK',
+                resumo: 'Apache 2.0 OSI + SPD-41a + ITAR/EAR Exempt + LGPD/GDPR + EU AI Act',
                 abaAlvo: 'visao_cristal_oxigenio' as const,
                 status: 'SHA-256 INPI'
               }
@@ -661,7 +675,7 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
                   <p className="text-[11px] text-cyan-100/90 leading-snug mt-0.5">{tela.resumo}</p>
                 </div>
                 <div className="flex items-center justify-between pt-1 text-[9px] font-mono text-amber-300/90">
-                  <span>[ACIONAR TELA NO PAINEL]</span>
+                  <span>{isEn ? '[ACTIVATE SCREEN ON PANEL]' : '[ACIONAR TELA NO PAINEL]'}</span>
                   <span>▶ EXEC</span>
                 </div>
               </button>
@@ -756,7 +770,7 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
           }`}
         >
           <Target className="w-4 h-4" />
-          <span>1. 🎯 Radar de Destino: Varredura Desafios NASA 2026 (Qual Vencemos Mais Fácil)</span>
+          <span>{isEn ? '1. 🎯 Destination Radar: NASA 2026 Challenges Sweep' : '1. 🎯 Radar de Destino: Varredura Desafios NASA 2026 (Qual Vencemos Mais Fácil)'}</span>
         </button>
 
         <button
@@ -768,7 +782,7 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
           }`}
         >
           <BookOpen className="w-4 h-4" />
-          <span>2. 📓 Diário de Bordo Oficial (Referência de 1º Voo &amp; 45 Literaturas)</span>
+          <span>{isEn ? '2. 📓 Official Logbook (First Flight Reference & 45 Literatures)' : '2. 📓 Diário de Bordo Oficial (Referência de 1º Voo & 45 Literaturas)'}</span>
         </button>
 
         <button
@@ -780,7 +794,7 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
           }`}
         >
           <Cpu className="w-4 h-4" />
-          <span>3. 🤖 Estrada Pioneira Inter-IAs (Protocolo AI-BTP &amp; Chave Soberana)</span>
+          <span>{isEn ? '3. 🤖 Pioneering Inter-AI Highway (AI-BTP Protocol & Sovereign Key)' : '3. 🤖 Estrada Pioneira Inter-IAs (Protocolo AI-BTP & Chave Soberana)'}</span>
         </button>
 
         <button
@@ -792,7 +806,7 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
-          <span>4. 🛡️ Status Cristal das 8 Camadas, Ground Truth &amp; Legislações</span>
+          <span>{isEn ? '4. 🛡️ 8 Layers Crystal Status, Ground Truth & Regulations' : '4. 🛡️ Status Cristal das 8 Camadas, Ground Truth & Legislações'}</span>
         </button>
 
         <button
@@ -804,7 +818,7 @@ export const PainelGestaoCristalOxigenioView: React.FC = () => {
           }`}
         >
           <Compass className="w-4 h-4" />
-          <span>5. 🏛️ Orquestração dos 5 Conselhos &amp; Autonomia da Nave</span>
+          <span>{isEn ? '5. 🏛️ 5 Councils Master Orchestration & Spacecraft Autonomy' : '5. 🏛️ Orquestração dos 5 Conselhos & Autonomia da Nave'}</span>
         </button>
       </div>
 

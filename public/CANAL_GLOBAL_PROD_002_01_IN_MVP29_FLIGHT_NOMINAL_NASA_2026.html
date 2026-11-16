@@ -27,8 +27,15 @@
   <header class="sticky top-0 z-50 bg-[#060c1a]/95 backdrop-blur-md border-b border-cyan-500/40 px-4 sm:px-8 py-3">
     <div class="max-w-[1440px] mx-auto flex flex-col gap-2.5">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Identificação da Aeronave #01 -->
+        <!-- Identificação da Aeronave #01 + LOGOS OFICIAIS NASA & GODDARD -->
         <div class="flex items-center gap-3">
+          <!-- LOGOS OFICIAIS NASA SPACE APPS CHALLENGE + GODDARD SPACE FLIGHT CENTER -->
+          <div class="flex items-center gap-2.5 bg-slate-900/90 border border-cyan-500/50 px-3 py-1 rounded-2xl shadow-[0_0_20px_rgba(34,211,238,0.3)]">
+            <img src="./public/logo-nasa-space-apps.png" alt="NASA Space Apps Challenge 2026" class="h-8 w-auto object-contain drop-shadow" />
+            <div class="w-px h-6 bg-cyan-500/40"></div>
+            <img src="./public/logo-nasa-goddard.png" alt="NASA Goddard Space Flight Center" class="h-8 w-auto object-contain drop-shadow" />
+          </div>
+
           <span class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 via-sky-500 to-emerald-400 text-slate-950 font-black text-xs shadow">
             🚀 PROD-002-01-IN-MVP29
           </span>
@@ -42,7 +49,7 @@
           </div>
         </div>
 
-        <!-- BOTÕES SUPERIORES DIREITOS COM OS AVATARES -> DIRECIONAM PARA A SESSÃO COCK-PIT -->
+        <!-- BOTÕES SUPERIORES DIREITOS COM OS AVATARES, COCK-PIT E IDIOMA -->
         <div class="flex flex-wrap items-center gap-2.5">
           <!-- BOTÃO SIMPLES LIGA E DESLIGA: PORTUGUÊS BRASIL ⇄ INGLÊS NORTE-AMERICANO -->
           <button onclick="alternarIdiomaHtml()" class="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 border-2 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.35)] flex items-center gap-2 cursor-pointer transition-all" title="Chave Liga/Desliga: Alternar entre Português Brasil (PT-BR) e Inglês Norte-Americano (EN-US)">
@@ -526,24 +533,140 @@
       const title = document.getElementById('main-hero-title');
       const desc = document.getElementById('main-hero-desc');
       if (isEnHtml) {
-        knob.classList.remove('translate-x-0', 'bg-emerald-400');
-        knob.classList.add('translate-x-4', 'bg-amber-400');
-        enB.className = 'text-[11px] font-mono font-black px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950';
-        ptB.className = 'text-[11px] font-mono font-black px-2 py-0.5 rounded-lg text-slate-400';
-        title.innerHTML = 'Transforming NASA’s Orbital Fleet into 06 Live Screens (50% Reference Satellite Video + 50% Statistical Science <code class="text-emerald-300">p &lt; 0.05</code>) to Protect Lives, Save 40% Agricultural Water, and Map Critical Minerals at $0.00 API Cost';
-        desc.innerHTML = '<strong>Our Clear Destination for the NASA Jury:</strong> Answer in real time the 4 questions of the official challenge <em>"Be an Earth Systems Trend Detective!"</em> (<strong>What is changing, Where, How much, and whether p &lt; 0.05 is Statistically Significant</strong>) uniting the <strong>NASA Public Domain Reference Satellite Video (upper 50% of each Card)</strong> with homologated telemetry and AI reports (lower 50%), with all spacecraft commands unified in the <a href="./PAINEL_COCKPIT_NASA_CRISTAL_O2_INTERATIVO.html#credenciais-cockpit" class="text-amber-300 underline font-black">COCK-PIT</a> session.';
+        if (knob) {
+          knob.classList.remove('translate-x-0', 'bg-emerald-400');
+          knob.classList.add('translate-x-4', 'bg-amber-400');
+        }
+        if (enB) enB.className = 'text-[11px] font-mono font-black px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950';
+        if (ptB) ptB.className = 'text-[11px] font-mono font-black px-2 py-0.5 rounded-lg text-slate-400';
+        if (title) title.innerHTML = 'Transforming NASA’s Orbital Fleet into 06 Live Screens (50% Reference Satellite Video + 50% Statistical Science <code class="text-emerald-300">p &lt; 0.05</code>) to Protect Lives, Save 40% Agricultural Water, and Map Critical Minerals at $0.00 API Cost';
+        if (desc) desc.innerHTML = '<strong>Our Clear Destination for the NASA Jury:</strong> Answer in real time the 4 questions of the official challenge <em>"Be an Earth Systems Trend Detective!"</em> (<strong>What is changing, Where, How much, and whether p &lt; 0.05 is Statistically Significant</strong>) uniting the <strong>NASA Public Domain Reference Satellite Video (upper 50% of each Card)</strong> with homologated telemetry and AI reports (lower 50%), with all spacecraft commands unified in the <a href="./PAINEL_COCKPIT_NASA_CRISTAL_O2_INTERATIVO.html?lang=en#credenciais-cockpit" class="text-amber-300 underline font-black">COCK-PIT</a> session.';
       } else {
-        knob.classList.add('translate-x-0', 'bg-emerald-400');
-        knob.classList.remove('translate-x-4', 'bg-amber-400');
-        ptB.className = 'text-[11px] font-mono font-black px-2 py-0.5 rounded-lg bg-emerald-400 text-slate-950';
-        enB.className = 'text-[11px] font-mono font-black px-2 py-0.5 rounded-lg text-slate-400';
-        title.innerHTML = 'Transformar a Frota Orbital da NASA em 06 Telas Vivas (50% Vídeo do Satélite Referência + 50% Ciência Estatística <code class="text-emerald-300">p &lt; 0.05</code>) para Proteger Vidas, Economizar 40% de Água no Campo e Mapear Minerais Críticos a Custo R$ 0,00';
-        desc.innerHTML = '<strong>Nosso Destino Claro para a Banca da NASA:</strong> Responder em tempo real às 4 perguntas do desafio oficial <em>"Be an Earth Systems Trend Detective!"</em> (<strong>O que muda, Onde muda, Quanto muda e se é Cientificamente Significativo p &lt; 0.05</strong>) unindo o <strong>Vídeo Oficial em Domínio Público do Satélite Referência (50% superior de cada Card)</strong> à telemetria, citação e relatório IA já homologados (50% inferior), com todos os comandos da aeronave unificados na sessão <a href="./PAINEL_COCKPIT_NASA_CRISTAL_O2_INTERATIVO.html#credenciais-cockpit" class="text-amber-300 underline font-black">COCK-PIT</a>.';
+        if (knob) {
+          knob.classList.add('translate-x-0', 'bg-emerald-400');
+          knob.classList.remove('translate-x-4', 'bg-amber-400');
+        }
+        if (ptB) ptB.className = 'text-[11px] font-mono font-black px-2 py-0.5 rounded-lg bg-emerald-400 text-slate-950';
+        if (enB) enB.className = 'text-[11px] font-mono font-black px-2 py-0.5 rounded-lg text-slate-400';
+        if (title) title.innerHTML = 'Transformar a Frota Orbital da NASA em 06 Telas Vivas (50% Vídeo do Satélite Referência + 50% Ciência Estatística <code class="text-emerald-300">p &lt; 0.05</code>) para Proteger Vidas, Economizar 40% de Água no Campo e Mapear Minerais Críticos a Custo R$ 0,00';
+        if (desc) desc.innerHTML = '<strong>Nosso Destino Claro para a Banca da NASA:</strong> Responder em tempo real às 4 perguntas do desafio oficial <em>"Be an Earth Systems Trend Detective!"</em> (<strong>O que muda, Onde muda, Quanto muda e se é Cientificamente Significativo p &lt; 0.05</strong>) unindo o <strong>Vídeo Oficial em Domínio Público do Satélite Referência (50% superior de cada Card)</strong> à telemetria, citação e relatório IA já homologados (50% inferior), com todos os comandos da aeronave unificados na sessão <a href="./PAINEL_COCKPIT_NASA_CRISTAL_O2_INTERATIVO.html?lang=pt#credenciais-cockpit" class="text-amber-300 underline font-black">COCK-PIT</a>.';
+      }
+
+      try {
+        localStorage.setItem('nasa_lang', isEnHtml ? 'en' : 'pt');
+        document.querySelectorAll('a[href*="PAINEL_COCKPIT_NASA_CRISTAL_O2_INTERATIVO.html"]').forEach(a => {
+          const parts = a.getAttribute('href').split('#');
+          const base = parts[0].split('?')[0];
+          const hash = parts[1] ? '#' + parts[1] : '';
+          a.setAttribute('href', `${base}?lang=${isEnHtml ? 'en' : 'pt'}${hash}`);
+        });
+      } catch (e) {}
+
+      renderizarSatelites();
+    }
+
+    // Auto-carregamento de idioma do localStorage ou parâmetro ?lang=
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlLang = urlParams.get('lang');
+      const savedLang = urlLang || localStorage.getItem('nasa_lang');
+      if (savedLang === 'en') {
+        alternarIdiomaHtml();
+      }
+    } catch (e) {}
+
+    // =========================================================================
+    // GRAVADOR AUTOMÁTICO DE TELA 1080p 60 FPS — FORMATO DIRETO PARA O CAPCUT
+    // =========================================================================
+    let capcutMediaRecorder = null;
+    let capcutRecordedChunks = [];
+    let capcutTimer = null;
+
+    async function iniciarGravacaoCapCut(segundos = 30) {
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            displaySurface: "browser",
+            frameRate: { ideal: 60, max: 60 },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        });
+
+        capcutRecordedChunks = [];
+        let mimeType = 'video/webm;codecs=vp9';
+        if (MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')) {
+          mimeType = 'video/mp4;codecs=avc1';
+        } else if (MediaRecorder.isTypeSupported('video/mp4')) {
+          mimeType = 'video/mp4';
+        } else if (MediaRecorder.isTypeSupported('video/webm;codecs=h264')) {
+          mimeType = 'video/webm;codecs=h264';
+        }
+
+        capcutMediaRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8000000 });
+
+        capcutMediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) capcutRecordedChunks.push(e.data);
+        };
+
+        capcutMediaRecorder.onstop = () => {
+          const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(capcutRecordedChunks, { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.style.display = 'none';
+          a.href = url;
+          a.download = `DEMO_NASA_SPACE_APPS_2026_${segundos}s_FORMATO_CAPCUT.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+          }, 150);
+
+          stream.getTracks().forEach(t => t.stop());
+          const btn = document.getElementById('gravador-btn-texto');
+          if (btn) btn.innerText = '🔴 GRAVAR DEMO 30s P/ CAPCUT';
+          alert(`✅ Gravação de ${segundos}s concluída com sucesso!\nO arquivo "DEMO_NASA_SPACE_APPS_2026_${segundos}s_FORMATO_CAPCUT.${ext}" foi salvo no seu computador e está 100% pronto para importar e editar no CapCut!`);
+        };
+
+        capcutMediaRecorder.start();
+
+        let tempoRestante = segundos;
+        const btn = document.getElementById('gravador-btn-texto');
+        if (btn) btn.innerText = `⏺️ GRAVANDO (${tempoRestante}s)...`;
+
+        // Auto-tour suave pela aplicação (scroll inteligente)
+        const alturaTotal = document.body.scrollHeight;
+        const passoScroll = alturaTotal / (segundos * 10);
+        let scrollPos = 0;
+
+        const intervalScroll = setInterval(() => {
+          scrollPos += passoScroll;
+          window.scrollTo({ top: scrollPos, behavior: 'smooth' });
+        }, 100);
+
+        capcutTimer = setInterval(() => {
+          tempoRestante--;
+          if (btn) btn.innerText = `⏺️ GRAVANDO (${tempoRestante}s)...`;
+          if (tempoRestante <= 0) {
+            clearInterval(capcutTimer);
+            clearInterval(intervalScroll);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (capcutMediaRecorder.state !== 'inactive') {
+              capcutMediaRecorder.stop();
+            }
+          }
+        }, 1000);
+
+      } catch (err) {
+        console.error('Gravação cancelada ou não autorizada:', err);
       }
     }
   </script>
 
-  <!-- RODAPÉ OFICIAL COM OS BOTÕES DE PITCH DE 3 MIN, ROTEIRO DE VÍDEO & PPT OFICIAL -->
+  <!-- RODAPÉ OFICIAL COM OS BOTÕES DE PITCH DE 3 MIN, ROTEIRO DE VÍDEO & IDIOMA -->
   <footer class="sticky bottom-0 z-40 bg-slate-950/95 backdrop-blur-md border-t-2 border-cyan-500/50 py-3.5 px-4 sm:px-8">
     <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="text-xs text-slate-300 font-mono">
@@ -555,12 +678,6 @@
         </button>
         <button onclick="document.getElementById('modalVideoHtml').classList.remove('hidden')" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 text-slate-950 font-black text-xs cursor-pointer shadow-lg border border-white">
           🎬 ROTEIRO DE VÍDEO &amp; DIRETRIZ DE SUBMISSÃO NASA 2026
-        </button>
-        <a href="./APRESENTACAO_OFICIAL_PPT_BILINGUE_NASA_2026.html" target="_blank" class="px-3.5 py-2 rounded-2xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-black text-xs shadow-lg">
-          📊 ABRIR PPT OFICIAL (44 SLIDES)
-        </a>
-        <button onclick="alternarIdiomaHtml()" class="px-3 py-2 rounded-2xl bg-slate-900 border border-amber-400 text-amber-300 font-mono text-xs font-black cursor-pointer">
-          🇧🇷 PT-BR ⇄ 🇺🇸 EN-US
         </button>
       </div>
     </div>

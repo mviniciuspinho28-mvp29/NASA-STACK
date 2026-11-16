@@ -174,8 +174,29 @@ export default function NasaStackProduct002App() {
   const [idiomaGlobal, setIdiomaGlobal] = useState<'PT-BR' | 'EN-US'>('PT-BR');
   const isEn = idiomaGlobal === 'EN-US';
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlLang = params.get('lang');
+        const savedLang = urlLang || localStorage.getItem('nasa_lang');
+        if (savedLang === 'en') {
+          setIdiomaGlobal('EN-US');
+        }
+      } catch (e) {}
+    }
+  }, []);
+
   const alternarIdiomaGlobal = () => {
-    setIdiomaGlobal((prev) => (prev === 'PT-BR' ? 'EN-US' : 'PT-BR'));
+    setIdiomaGlobal((prev) => {
+      const next = prev === 'PT-BR' ? 'EN-US' : 'PT-BR';
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem('nasa_lang', next === 'EN-US' ? 'en' : 'pt');
+        } catch (e) {}
+      }
+      return next;
+    });
   };
 
   // Estados dos Modais do Rodapé (Pitch de 3 Min + Roteiro e Diretriz de Vídeo NASA)
@@ -226,6 +247,91 @@ export default function NasaStackProduct002App() {
     window.speechSynthesis.speak(u);
   };
 
+  const [gravandoCapCut, setGravandoCapCut] = useState(false);
+  const [tempoGravacao, setTempoGravacao] = useState(30);
+
+  const executarGravacaoCapCut = async (segundos: number = 30) => {
+    if (typeof window === 'undefined' || !navigator.mediaDevices?.getDisplayMedia) {
+      alert('Seu navegador não suporta captura de tela nativa. Utilize o Google Chrome ou Microsoft Edge.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: {
+          displaySurface: 'browser',
+          frameRate: { ideal: 60, max: 60 },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        },
+        audio: false
+      });
+
+      const chunks: Blob[] = [];
+      let mimeType = 'video/webm;codecs=vp9';
+      if (MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')) {
+        mimeType = 'video/mp4;codecs=avc1';
+      } else if (MediaRecorder.isTypeSupported('video/mp4')) {
+        mimeType = 'video/mp4';
+      } else if (MediaRecorder.isTypeSupported('video/webm;codecs=h264')) {
+        mimeType = 'video/webm;codecs=h264';
+      }
+
+      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8000000 });
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `DEMO_NASA_SPACE_APPS_2026_${segundos}s_FORMATO_CAPCUT.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+        }, 150);
+        stream.getTracks().forEach((t) => t.stop());
+        setGravandoCapCut(false);
+        alert(`✅ Gravação de ${segundos}s concluída com sucesso!\nO arquivo "DEMO_NASA_SPACE_APPS_2026_${segundos}s_FORMATO_CAPCUT.${ext}" foi baixado e está 100% pronto para o CapCut!`);
+      };
+
+      recorder.start();
+      setGravandoCapCut(true);
+      setTempoGravacao(segundos);
+
+      const alturaTotal = document.body.scrollHeight;
+      const passoScroll = alturaTotal / (segundos * 10);
+      let scrollPos = 0;
+
+      const intervalScroll = setInterval(() => {
+        scrollPos += passoScroll;
+        window.scrollTo({ top: scrollPos, behavior: 'smooth' });
+      }, 100);
+
+      let restante = segundos;
+      const timer = setInterval(() => {
+        restante--;
+        setTempoGravacao(restante);
+        if (restante <= 0) {
+          clearInterval(timer);
+          clearInterval(intervalScroll);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (recorder.state !== 'inactive') {
+            recorder.stop();
+          }
+        }
+      }, 1000);
+    } catch (err) {
+      console.error(err);
+      setGravandoCapCut(false);
+    }
+  };
+
   const irParaCockPit = () => {
     setAbaProduto('cristal_oxigenio');
     if (typeof window !== 'undefined') {
@@ -247,6 +353,13 @@ export default function NasaStackProduct002App() {
               onClick={() => setAbaProduto('canal_global_capa')}
               className="flex items-center gap-3 cursor-pointer"
             >
+              {/* LOGOS OFICIAIS NASA SPACE APPS CHALLENGE + GODDARD SPACE FLIGHT CENTER */}
+              <div className="flex items-center gap-2.5 bg-slate-900/90 border border-cyan-500/50 px-3 py-1 rounded-2xl shadow-[0_0_20px_rgba(34,211,238,0.25)] shrink-0">
+                <img src="/logo-nasa-space-apps.png" alt="NASA Space Apps Challenge 2026" className="h-8 w-auto object-contain drop-shadow" />
+                <div className="w-px h-6 bg-cyan-500/40"></div>
+                <img src="/logo-nasa-goddard.png" alt="NASA Goddard Space Flight Center" className="h-8 w-auto object-contain drop-shadow" />
+              </div>
+
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 via-sky-500 to-emerald-400 flex items-center justify-center shadow-lg shrink-0">
                 <Radio className="w-5 h-5 text-slate-950" />
               </div>
@@ -270,7 +383,7 @@ export default function NasaStackProduct002App() {
             </div>
 
             {/* ========================================================================== */}
-            {/* CHAVE LIGA/DESLIGA (PT-BR ⇄ EN-US) + BOTÕES DE AVATAR -> COCK-PIT          */}
+            {/* CHAVE LIGA/DESLIGA + BOTÕES DE AVATAR -> COCK-PIT                          */}
             {/* ========================================================================== */}
             <div className="flex flex-wrap items-center gap-2.5">
               {/* BOTÃO SIMPLES LIGA E DESLIGA: PORTUGUÊS BRASIL ⇄ INGLÊS NORTE-AMERICANO */}
@@ -441,17 +554,6 @@ export default function NasaStackProduct002App() {
                 <span>{isEn ? '4. COCK-PIT: Shield & Gov' : '4. COCK-PIT: Escudo & Gov'}</span>
               </button>
             </div>
-
-            {/* ATALHO DIRETO PARA APRESENTAÇÃO PPT OFICIAL ATUALIZADA */}
-            <a
-              href="/APRESENTACAO_OFICIAL_PPT_BILINGUE_NASA_2026.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-500 via-fuchsia-400 to-amber-300 text-slate-950 text-xs font-black flex items-center gap-1.5 shadow-md"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>{isEn ? '📊 OFFICIAL PPT DECK (PT/EN)' : '📊 PPT OFICIAL ATUALIZADO (PT/EN)'}</span>
-            </a>
           </div>
         </div>
       </header>
@@ -467,7 +569,7 @@ export default function NasaStackProduct002App() {
           />
         )}
 
-        {abaProduto === 'cristal_oxigenio' && <PainelGestaoCristalOxigenioView />}
+        {abaProduto === 'cristal_oxigenio' && <PainelGestaoCristalOxigenioView isEn={isEn} />}
 
         {abaProduto === 'cockpit_avatar' && (
           <CockpitPulsanteAvatarNasaView
@@ -518,7 +620,7 @@ export default function NasaStackProduct002App() {
             </span>
           </div>
 
-          {/* BOTÕES OBRIGATÓRIOS DO RODAPÉ: PITCH DE 3 MIN + ROTEIRO & DIRETRIZ DE VÍDEO + PPT OFICIAL + CHAVE PT/EN */}
+          {/* BOTÕES OBRIGATÓRIOS DO RODAPÉ: PITCH DE 3 MIN + ROTEIRO & DIRETRIZ DE VÍDEO + CHAVE PT/EN */}
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             {/* BOTÃO RODAPÉ 1: PITCH DE 3 MINUTOS (180s) */}
             <button
@@ -544,24 +646,6 @@ export default function NasaStackProduct002App() {
                   ? '🎬 VIDEO SCRIPT & NASA SUBMISSION GUIDELINES'
                   : '🎬 ROTEIRO DE VÍDEO & DIRETRIZ DE SUBMISSÃO NASA'}
               </span>
-            </button>
-
-            {/* BOTÃO RODAPÉ 3: BAIXAR / ABRIR PPT OFICIAL ATUALIZADO */}
-            <a
-              href="/HACKATHON_NASA_SPACE_APPS_CHALLENGE_2026_VOO_CAMPEAO_MUNDIAL.pptx"
-              download
-              className="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-purple-400/60 text-purple-200 font-extrabold text-xs flex items-center gap-1.5 transition-all"
-            >
-              <Download className="w-3.5 h-3.5 text-purple-300" />
-              <span>{isEn ? '📥 DOWNLOAD OFFICIAL .PPTX (44 SLIDES)' : '📥 BAIXAR PPTX OFICIAL (44 SLIDES)'}</span>
-            </a>
-
-            {/* CHAVE LIGA/DESLIGA COMPACTA NO RODAPÉ */}
-            <button
-              onClick={alternarIdiomaGlobal}
-              className="px-3 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-amber-400/70 text-amber-300 font-mono text-xs font-black cursor-pointer"
-            >
-              {isEn ? '🇺🇸 EN-US [ON] ⇄ 🇧🇷 PT-BR' : '🇧🇷 PT-BR [ON] ⇄ 🇺🇸 EN-US'}
             </button>
           </div>
         </div>

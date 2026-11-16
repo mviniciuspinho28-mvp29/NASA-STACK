@@ -580,40 +580,8 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
             </p>
           </div>
 
-          {/* CONTROLES PRINCIPAIS: BOTÃO LIGA/DESLIGA IDIOMA PT-BR ⇄ EN-US + VOZ + COCK-PIT */}
+          {/* CONTROLES PRINCIPAIS: VOZ DO COMANDANTE & COCK-PIT (CHAVE DE IDIOMA UNIFICADA APENAS NO TOPO) */}
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {/* CHAVE SIMPLES LIGA / DESLIGA (PT-BR ⇄ EN-US) */}
-            <button
-              onClick={alternarIdioma}
-              className="px-3.5 py-2 rounded-2xl bg-slate-950 border-2 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.35)] flex items-center gap-2.5 cursor-pointer hover:bg-slate-900 transition-all"
-              title="Chave Liga/Desliga de Idioma para Apresentação à Banca NASA (Português Brasil / Inglês Norte-Americano)"
-            >
-              <Globe className="w-4 h-4 text-amber-300" />
-              <span
-                className={`text-xs font-black px-2 py-0.5 rounded-lg transition-all ${
-                  !isEn ? 'bg-emerald-400 text-slate-950 shadow' : 'text-slate-400'
-                }`}
-              >
-                🇧🇷 PT-BR
-              </span>
-              <div className="w-10 h-5 rounded-full bg-slate-800 border border-cyan-400/60 relative flex items-center p-0.5">
-                <div
-                  className={`w-4 h-4 rounded-full transition-all duration-300 ${
-                    isEn
-                      ? 'translate-x-5 bg-amber-400 shadow-[0_0_8px_#f59e0b]'
-                      : 'translate-x-0 bg-emerald-400 shadow-[0_0_8px_#10b981]'
-                  }`}
-                />
-              </div>
-              <span
-                className={`text-xs font-black px-2 py-0.5 rounded-lg transition-all ${
-                  isEn ? 'bg-amber-400 text-slate-950 shadow' : 'text-slate-400'
-                }`}
-              >
-                🇺🇸 EN-US
-              </span>
-            </button>
-
             <button
               onClick={acionarVozFounderModerador}
               className={`px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 cursor-pointer transition-all shadow-lg ${
@@ -1091,6 +1059,81 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                 : `Simular Prefetch 70% (Próximo Lote ${cursorPaginacao})`}
             </span>
           </button>
+        </div>
+      </div>
+
+      {/* ========================================================================== */}
+      {/* 2.5. VÍDEO OFICIAL PITCH 30s HOMOLOGADO NO YOUTUBE (youtu.be/31zPVDrPiWg) */}
+      {/* ========================================================================== */}
+      <div className="rounded-3xl bg-gradient-to-r from-[#0b172a] via-[#102445] to-[#0d1e38] border-2 border-emerald-400/80 p-5 sm:p-6 space-y-4 shadow-[0_0_35px_rgba(16,185,129,0.25)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded bg-emerald-400 text-slate-950 font-mono text-[10px] font-black uppercase">
+                {isEn ? '🏆 OFFICIAL TEAM PITCH VIDEO • NASA SPACE APPS 2026' : '🏆 VÍDEO OFICIAL PITCH DA EQUIPE • NASA SPACE APPS 2026'}
+              </span>
+              <span className="px-2 py-0.5 rounded bg-red-600/90 text-white font-mono text-[10px] font-bold">
+                YOUTUBE: youtu.be/31zPVDrPiWg
+              </span>
+            </div>
+            <h3 className="text-lg sm:text-xl font-black text-white mt-1">
+              MVP29 NASA SPACE CHALLENGE APP — PROD 002 01 IN MVP29 FLIGHT NOMINAL NASA 2026
+            </h3>
+          </div>
+          <div className="flex items-center gap-2">
+            <a
+              href="https://www.youtube.com/watch?v=31zPVDrPiWg"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black flex items-center gap-1.5 shadow-lg"
+            >
+              <Play className="w-3.5 h-3.5" />
+              <span>{isEn ? 'Watch on YouTube ↗' : 'Assistir no YouTube ↗'}</span>
+            </a>
+            <a
+              href="/painel-submissao.html"
+              target="_blank"
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400 text-xs font-bold font-mono"
+            >
+              {isEn ? 'Landing Deck ↗' : 'Painel de Pouso ↗'}
+            </a>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-7 rounded-2xl overflow-hidden border-2 border-emerald-400/60 bg-black shadow-xl">
+            <div className="aspect-video w-full relative bg-slate-950">
+              <iframe
+                className="w-full h-full"
+                src="https://www.youtube.com/embed/31zPVDrPiWg?rel=0"
+                title="MVP29 NASA SPACE CHALLENGE APP - PROD 002 01 IN MVP29 FLIGHT NOMINAL NASA 2026"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          </div>
+          <div className="lg:col-span-5 space-y-3 text-xs text-slate-200">
+            <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
+              <strong className="text-sm font-black text-emerald-300 block">
+                {isEn ? '🎬 Official 30s Demonstration Video' : '🎬 Demonstração Oficial de 30 Segundos para a Banca'}
+              </strong>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {isEn
+                  ? 'Our pitch synthesizes how raw NASA satellite data from 06 orbital missions is transformed into 06 Live Screens with statistical rigor (p < 0.05) and unified flight controls under the COCK-PIT.'
+                  : 'Nosso vídeo sintetiza a transformação dos dados brutos de 06 missões orbitais da NASA em 06 Telas Vivas com rigor estatístico (p < 0.05) e comandos unificados de voo no COCK-PIT.'}
+              </p>
+              <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
+                <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                  <span className="text-slate-400 block">{isEn ? 'Status:' : 'Status:'}</span>
+                  <span className="text-emerald-400 font-bold">{isEn ? '✓ Homologated' : '✓ Homologado'}</span>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                  <span className="text-slate-400 block">{isEn ? 'Resolution:' : 'Resolução:'}</span>
+                  <span className="text-cyan-300 font-bold">1080p 60 FPS</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
