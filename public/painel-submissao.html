@@ -216,27 +216,34 @@
         </div>
 
         <!-- ITEM 4: LICENÇA E CÓDIGO ABERTO (OPEN SOURCE REPOSITORY & LICENSE) -->
-        <div class="rounded-3xl bg-slate-900/95 border-2 border-emerald-400/60 p-5 space-y-3 flex flex-col justify-between">
+        <div class="rounded-3xl bg-slate-900/95 border-2 border-emerald-400/80 p-5 space-y-3 flex flex-col justify-between glow-emerald">
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-0.5 rounded bg-emerald-400 text-slate-950 font-mono text-[10px] font-black uppercase">
-                CAMPO #4 • CÓDIGO ABERTO &amp; LICENÇA
+                CAMPO #4 • CÓDIGO ABERTO &amp; REPOSITÓRIO GITHUB
               </span>
               <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] font-bold">
-                ✓ APACHE 2.0 (OSI COMPLIANT)
+                ✓ 100% PUBLICADO &amp; HOMOLOGADO NO GITHUB
               </span>
             </div>
             <h3 class="text-base font-black text-white">Repositório GitHub &amp; Licença Aberta Exigida</h3>
-            <div class="p-3 rounded-xl bg-slate-950 text-xs font-mono space-y-1.5 text-slate-300 border border-slate-800">
-              <p><strong>Licença Homologada:</strong> <span class="text-emerald-300 font-bold">Apache License 2.0 (Open Source)</span></p>
-              <p><strong>Repositório Git:</strong> Inicializado localmente na pasta <code class="text-cyan-300">MVP HOLDING</code></p>
-              <p><strong>Ação Pendente do Comandante:</strong> Subir o repositório para o GitHub público da MVP HOLDING e colar o link final no portal:</p>
-              <input type="text" id="inputGithubRepo" value="https://github.com/mvpholding/nasa-space-apps-2026-trend-detective" class="w-full bg-slate-900 border border-cyan-400/50 rounded-lg px-2.5 py-1 text-cyan-200 text-xs font-mono" />
+            <div class="p-3 rounded-xl bg-slate-950 text-xs font-mono space-y-1.5 text-slate-200 border border-slate-800">
+              <p><strong>Licença Homologada:</strong> <span class="text-emerald-300 font-bold">Apache License 2.0 (Open Source OSI)</span></p>
+              <p><strong>Repositório Público Oficial:</strong> <span class="text-cyan-300 font-bold">mviniciuspinho28-mvp29/NASA-STACK</span></p>
+              <div class="pt-1">
+                <label class="block text-[10px] font-mono text-emerald-300 font-bold">URL Pública para o Formulário da NASA:</label>
+                <input type="text" id="inputGithubRepo" value="https://github.com/mviniciuspinho28-mvp29/NASA-STACK" class="w-full bg-slate-900 border border-emerald-400/60 rounded-lg px-2.5 py-1.5 text-emerald-300 text-xs font-mono font-bold mt-1" />
+              </div>
             </div>
           </div>
-          <button onclick="copiarTexto('github')" class="py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-emerald-400 hover:text-slate-950 text-emerald-300 text-xs font-bold font-mono transition-all">
-            📋 Copiar Link do Repositório GitHub
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://github.com/mviniciuspinho28-mvp29/NASA-STACK" target="_blank" class="flex-1 py-1.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 text-xs font-black text-center transition-all">
+              🌐 Abrir Repositório no GitHub ↗
+            </a>
+            <button onclick="copiarTexto('github')" class="py-1.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black font-mono transition-all">
+              📋 Copiar Link do Repositório GitHub
+            </button>
+          </div>
         </div>
 
         <!-- ITEM 5: VÍDEO OFICIAL DE 30 SEGUNDOS (DEMO VIDEO FIELD) -->
