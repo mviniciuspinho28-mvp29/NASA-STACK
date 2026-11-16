@@ -1,0 +1,23 @@
+{
+  "project": "PROD-002-01-IN-MVP29 FLIGHT NOMINAL NASA 2026",
+  "challenge": "NASA Space Apps Challenge 2026 - Route #1 (Be An Earth System Trend Detective!)",
+  "founder_and_commander": "Marcus Vinicius Mattos de Pinho",
+  "status": "LOCKED",
+  "code_freeze": true,
+  "freeze_timestamp": "2026-11-15T23:00:00-03:00",
+  "git_tag": "v1.0.0-NASA-SPACE-APPS-2026-SUBMISSION-LOCKED",
+  "nasa_certificate": {
+    "title": "GALACTIC PROBLEM SOLVER",
+    "recipient": "Marcus Vinicius Pinho",
+    "signed_by": "Marc Kuchner, Program Scientist, NASA Space Apps Challenge",
+    "date": "November 14-15, 2026"
+  },
+  "submission_urls": {
+    "github": "https://github.com/mviniciuspinho28-mvp29/NASA-STACK",
+    "video_30s": "https://www.youtube.com/watch?v=31zPVDrPiWg",
+    "pitch_deck": "PPT_7_PAGINAS_EXPLICACAO_APP_NASA_2026.html",
+    "local_host": "http://localhost:3002"
+  },
+  "evolution_project": "MVP29-PROD-009_NASA_DERIVATIVOS_E_FINANCAS_CLIMATICAS_2026",
+  "next_flight_date": "2026-11-19"
+}
