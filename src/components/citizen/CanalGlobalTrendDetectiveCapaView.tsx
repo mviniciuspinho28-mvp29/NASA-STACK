@@ -24,6 +24,7 @@ import {
   Presentation
 } from 'lucide-react';
 import { NasaVisualExperienceHub } from './NasaVisualExperienceHub';
+import type { LiveCardTelemetry } from '@/app/api/nasa-live-cards/route';
 
 export interface CanalGlobalTrendDetectiveCapaViewProps {
   onNavegarModulo?: (
@@ -503,6 +504,38 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
   const [videosPausados, setVideosPausados] = useState<Record<string, boolean>>({});
   const [cacheLimpoTimestamp, setCacheLimpoTimestamp] = useState<string>('OK • 0 Interferência');
   const [satelitePlayerInline, setSatelitePlayerInline] = useState<TelaIndependenteSatelite | null>(null);
+  const [liveCards, setLiveCards] = useState<Record<string, LiveCardTelemetry>>({});
+  const [liveLoading, setLiveLoading] = useState<boolean>(true);
+  const [liveUpdatedAt, setLiveUpdatedAt] = useState<string>('');
+
+  const carregarLeiturasAoVivo = async () => {
+    setLiveLoading(true);
+    try {
+      const res = await fetch('/api/nasa-live-cards', { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.cards) setLiveCards(json.cards);
+        if (json?.atualizadoEmBrt) setLiveUpdatedAt(json.atualizadoEmBrt);
+      }
+    } catch {
+      const agora = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }).format(new Date());
+      setLiveUpdatedAt(`${agora} BRT (offline)`);
+    } finally {
+      setLiveLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    carregarLeiturasAoVivo();
+  }, []);
 
   useEffect(() => {
     if (!satelitePlayerInline) return;
@@ -590,13 +623,22 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
             🛰️ {isEn ? '06 ORBITAL TELEMETRY PANELS' : '06 PAINÉIS DE TELEMETRIA ORBITAL'} • {isEn ? 'Cycle' : 'Ciclo'} #{tickTempoReal + 120}
           </span>
           <button
-            onClick={executarLimpezaCacheSegura}
-            className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-purple-500/40 text-purple-300 cursor-pointer flex items-center gap-1"
-            title="Atualizar Cache L1/L2"
+            onClick={carregarLeiturasAoVivo}
+            disabled={liveLoading}
+            className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 cursor-pointer flex items-center gap-1 disabled:opacity-50"
+            title="Consultar APIs reais agora"
           >
-            <RefreshCw className="w-3 h-3 text-emerald-400" />
+            <RefreshCw className={`w-3 h-3 text-emerald-400 ${liveLoading ? 'animate-spin' : ''}`} />
             <span>
-              Cache L1/L2 ({cacheLimpoTimestamp})
+              {liveLoading
+                ? isEn
+                  ? 'Fetching live readings...'
+                  : 'Consultando satélites agora...'
+                : liveUpdatedAt
+                ? `${isEn ? 'Live:' : 'Ao vivo:'} ${liveUpdatedAt}`
+                : isEn
+                ? 'Refresh Live'
+                : 'Atualizar Ao Vivo'}
             </span>
           </button>
         </div>
@@ -662,21 +704,19 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {telasFiltradas.map((sat, idx) => {
             const pausado = !!videosPausados[sat.idSatelite];
-            const pulso = pausado ? 0 : ((tickTempoReal + idx) % 5) - 2;
-            const serieViva = sat.serieBase.map((val, i) =>
-              i === sat.serieBase.length - 1
-                ? Number((val + pulso * (val > 2 ? 0.4 : 0.01)).toFixed(2))
-                : val
-            );
+            const live = liveCards[sat.idSatelite];
+            const serieViva =
+              live?.serieReal && live.serieReal.length >= 4 ? live.serieReal : sat.serieBase;
+            const usandoSerieReal = Boolean(live?.serieReal && live.serieReal.length >= 4);
             const maxVal = Math.max(...serieViva, 1);
             const minVal = Math.min(...serieViva, 0);
             const amplitude = Math.max(maxVal - minVal, 0.1);
 
             const pontosPolyline = serieViva
               .map((v, i) => {
-                const x = 18 + i * 46;
+                const x = 18 + (i / Math.max(serieViva.length - 1, 1)) * 324;
                 const y = 78 - ((v - minVal) / amplitude) * 58;
-                return `${x},${y.toFixed(1)}`;
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
               })
               .join(' ');
 
@@ -898,12 +938,18 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                       </span>
                       <span
                         className={`px-1.5 py-0.5 rounded font-black ${
-                          significativo
+                          usandoSerieReal
                             ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                             : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                         }`}
                       >
-                        {isEn ? 'Reference series (didactic example)' : 'Série de referência (exemplo didático)'} • p = {sat.pValorCalculado.toFixed(4)} {significativo ? '(< 0.05 ✓)' : '(> 0.05)'}
+                        {usandoSerieReal
+                          ? isEn
+                            ? `LIVE SERIES • ${live?.valorPrincipal}`
+                            : `SÉRIE REAL AO VIVO • ${live?.valorPrincipal}`
+                          : isEn
+                          ? `Didactic reference series • p=${sat.pValorCalculado.toFixed(4)}`
+                          : `Série de referência didática • p=${sat.pValorCalculado.toFixed(4)}`}
                       </span>
                     </div>
 
@@ -923,7 +969,7 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                         points={pontosPolyline}
                       />
                       {serieViva.map((v, i) => {
-                        const x = 18 + i * 46;
+                        const x = 18 + (i / Math.max(serieViva.length - 1, 1)) * 324;
                         const y = 78 - ((v - minVal) / amplitude) * 58;
                         return (
                           <g key={i}>
@@ -956,50 +1002,78 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                     </div>
                   </div>
 
-                  {/* Ação da IA em Tempo Real (Data da Última Leitura + Janela de Previsão + Alerta) */}
+                  {/* Leitura & Ação da IA em Tempo Real (100% Real ou "Não sei" honesto na data exata) */}
                   <div
                     className={`p-3 rounded-xl border space-y-1.5 ${
-                      sat.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
+                      live?.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
                         ? 'bg-red-950/40 border-red-500/50'
-                        : sat.nivelAlerta === 'ATENCAO_HIDRICA'
+                        : live?.nivelAlerta === 'ATENCAO_HIDRICA'
                         ? 'bg-amber-950/35 border-amber-500/45'
+                        : live?.nivelAlerta === 'INDISPONIVEL' || !live
+                        ? 'bg-slate-900/90 border-slate-700'
                         : 'bg-slate-950/80 border-emerald-500/35'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono font-bold">
                       <span
                         className={
-                          sat.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
+                          live?.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
                             ? 'text-red-300'
-                            : sat.nivelAlerta === 'ATENCAO_HIDRICA'
+                            : live?.nivelAlerta === 'ATENCAO_HIDRICA'
                             ? 'text-amber-300'
+                            : live?.nivelAlerta === 'INDISPONIVEL' || !live
+                            ? 'text-slate-300'
                             : 'text-emerald-300'
                         }
                       >
                         🤖{' '}
-                        {sat.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
+                        {liveLoading
                           ? isEn
-                            ? 'AI CIVIL DEFENSE ALERT'
-                            : 'ALERTA IA • DEFESA CIVIL'
-                          : sat.nivelAlerta === 'ATENCAO_HIDRICA'
+                            ? 'LOADING LIVE READING...'
+                            : 'CONSULTANDO LEITURA REAL...'
+                          : !live
                           ? isEn
-                            ? 'AI HYDROLOGICAL WATCH'
-                            : 'ATENÇÃO IA • MONITORAMENTO'
+                            ? 'NO LIVE READING'
+                            : 'SEM LEITURA AO VIVO'
+                          : live.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
+                          ? isEn
+                            ? 'LIVE AI • CIVIL DEFENSE WATCH'
+                            : 'IA AO VIVO • ATENÇÃO DEFESA CIVIL'
+                          : live.nivelAlerta === 'ATENCAO_HIDRICA'
+                          ? isEn
+                            ? 'LIVE AI • ELEVATED WATCH'
+                            : 'IA AO VIVO • ATENÇÃO'
+                          : live.nivelAlerta === 'INDISPONIVEL'
+                          ? isEn
+                            ? 'NO LIVE ORBITAL STREAM'
+                            : 'SEM STREAM ORBITAL AO VIVO'
                           : isEn
-                          ? 'AI NOMINAL WATCH'
-                          : 'IA EM TEMPO REAL • NOMINAL'}
+                          ? 'LIVE AI • NOMINAL'
+                          : 'IA AO VIVO • NOMINAL'}
                       </span>
                       <span className="text-slate-300">
-                        {sat.ultimaLeitura} • {sat.janelaPrevisao}
+                        {live?.atualizadoEmBrt || liveUpdatedAt || '...'}
                       </span>
                     </div>
                     <p className="text-[11px] text-white leading-relaxed font-medium">
-                      {isEn ? sat.acaoIaTempoRealEn : sat.acaoIaTempoReal}
+                      {liveLoading
+                        ? isEn
+                          ? 'Fetching exact real-time data for this coordinate...'
+                          : 'Consultando dados exatos em tempo real para esta coordenada...'
+                        : live
+                        ? isEn
+                          ? live.resumoEn
+                          : live.resumoPt
+                        : isEn
+                        ? `Cannot report live satellite conditions at ${liveUpdatedAt || 'this moment'}.`
+                        : `Não sei informar o que está acontecendo neste satélite no momento (${
+                            liveUpdatedAt || 'sem conexão'
+                          }).`}
                     </p>
-                    {isEn && (
-                      <p className="text-[10px] text-amber-200/90 font-mono pt-1 border-t border-white/10">
-                        🇺🇸 {sat.resumoInglesJuriNasa}
-                      </p>
+                    {live?.fonteReal && (
+                      <div className="text-[10px] font-mono text-cyan-300/90 pt-1 border-t border-white/10">
+                        📡 {isEn ? 'Source:' : 'Fonte:'} {live.fonteReal} • {live.janelaPrevisao}
+                      </div>
                     )}
                   </div>
 
