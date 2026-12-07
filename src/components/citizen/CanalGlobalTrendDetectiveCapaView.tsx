@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   Presentation
 } from 'lucide-react';
+import { NasaVisualExperienceHub } from './NasaVisualExperienceHub';
 
 export interface CanalGlobalTrendDetectiveCapaViewProps {
   onNavegarModulo?: (
@@ -95,7 +96,7 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     relatorioIaTempoReal:
       'IA Multi-Agent (CTCI-SAT-01): Confirmado o fenômeno citado no vídeo oficial da NASA (Cd9Q48LhNbo): o AOD sobe drasticamente nos meses de verão por incêndios florestais e cai no inverno. Como p = 0.0018 (< 0.05), a tendência sazonal de verão é ESTATISTICAMENTE SIGNIFICATIVA.',
     resumoInglesJuriNasa:
-      'EN-US Jury Note: Directly mirrors Dr. James Acker’s Wisconsin wildfire smoke AOD example in video Cd9Q48LhNbo. Summer seasonal upward trend is statistically significant (p = 0.0018 < 0.05, τ = +0.89).',
+      'Reference series (didactic example): Summer seasonal wildfire smoke AOD pattern (p = 0.0018 < 0.05, τ = +0.89).',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/12555',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/GSFC_20190328_EarthFleet_m13163/GSFC_20190328_EarthFleet_m13163~orig.mp4',
@@ -129,7 +130,7 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     relatorioIaTempoReal:
       'IA Multi-Agent (AGY-ORBIT-01): Séries semanais/mensais eliminam o ruído de 1h/3h apontado no vídeo da NASA. O teste p = 0.0004 (< 0.05) comprova tendência significativa de déficit hídrico no interior paulista, acionando irrigação de precisão AgroSpace.',
     resumoInglesJuriNasa:
-      'EN-US Jury Note: Weekly aggregation removes 1h/3h synoptic noise. Significant agricultural soil moisture decline (p = 0.0004 < 0.05) triggers AgroSpace precision irrigation (-40% water usage).',
+      'Reference series (didactic example): Weekly aggregation removes 1h/3h synoptic noise; soil moisture decline (p = 0.0004 < 0.05) triggers AgroSpace precision irrigation.',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/5118',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/GSFC_20150610_SMAP_m11883_Soil_Moisture/GSFC_20150610_SMAP_m11883_Soil_Moisture~orig.mp4',
@@ -162,7 +163,7 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     relatorioIaTempoReal:
       'IA Multi-Agent (CFO-VAL-01): Maior significância estatística do painel (p = 0.0001 < 0.05). Demonstra crescimento consistente de +485,4% em reservas auditadas via órbita sem perfuração destrutiva.',
     resumoInglesJuriNasa:
-      'EN-US Jury Note: Highest statistical significance (p = 0.0001 < 0.05, τ = +0.96). Non-invasive 285-band ISS EMIT spectroscopy maps Rare Earth Elements (+485.4% audited clean reserves).',
+      'Reference series (didactic example): 285-band ISS EMIT spectroscopy maps Rare Earth Elements (p = 0.0001 < 0.05, τ = +0.96).',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/5434',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/JPL-20220714-EMITf-0001-EMIT%20Launch%20and%20Installation/JPL-20220714-EMITf-0001-EMIT%20Launch%20and%20Installation~orig.mp4',
@@ -196,7 +197,7 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
       'IA Multi-Agent (CJGG-SHIELD-01): Tendência de recalque estrutural altamente significativa (p = 0.0008 < 0.05). Emite alerta automático preventivo com 90 dias de antecedência para a Defesa Civil 4.0.',
     resumoInglesJlesJuriNasa: '',
     resumoInglesJuriNasa:
-      'EN-US Jury Note: L & S-Band SAR interferometry detects millimeter-scale slope/dam subsidence (-0.82 cm/yr, p = 0.0008 < 0.05), issuing 90-day early warnings for Civil Defense.',
+      'Reference series (didactic example): L & S-Band SAR interferometry detects millimeter-scale slope/dam subsidence (-0.82 cm/yr, p = 0.0008 < 0.05).',
     videoSateliteReferenciaUrl: 'https://nisar.jpl.nasa.gov/',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/JPL-20230203-NISARf-0001-NISAR%20Mission%20Overview/JPL-20230203-NISARf-0001-NISAR%20Mission%20Overview~orig.mp4',
@@ -229,7 +230,7 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     relatorioIaTempoReal:
       'IA Multi-Agent (CTCI-SAT-01): Atende diretamente ao trecho do vídeo da NASA sobre água transportada por rios, água armazenada no subsolo e altura da superfície oceânica (p = 0.0032 < 0.05).',
     resumoInglesJuriNasa:
-      'EN-US Jury Note: Tracks river discharge, underground aquifer storage (Guarani Aquifer +4.2 cm TWS), and sea surface height (+3.4 mm/yr) with p = 0.0032 (< 0.05).',
+      'Reference series (didactic example): Tracks river discharge, aquifer storage, and sea surface height (p = 0.0032 < 0.05).',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/14990',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/JPL-20221215-SWOTf-0001-SWOT%20Mission%20Animation/JPL-20221215-SWOTf-0001-SWOT%20Mission%20Animation~orig.mp4',
@@ -262,7 +263,7 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     relatorioIaTempoReal:
       'IA Multi-Agent (MKT-CHANNEL-01): Exemplo didático crucial do vídeo da NASA! Aqui p = 0.1420 (> 0.05), portanto NÃO É ESTATISTICAMENTE SIGNIFICATIVO na janela curta — demonstrando que o nosso motor distingue tendência real de variação cíclica normal!',
     resumoInglesJuriNasa:
-      'EN-US Jury Note: Crucial scientific control case from the NASA video! Here p = 0.1420 (> 0.05), proving our engine accurately separates cyclical oscillation from significant trends.',
+      'Reference series (didactic example): Scientific control case where p = 0.1420 (> 0.05), separating cyclical oscillation from significant trends.',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/5690',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/GSFC_20240208_PACE_m14512_Launch/GSFC_20240208_PACE_m14512_Launch~orig.mp4',
@@ -407,9 +408,9 @@ const CHECKLIST_INICIAL_ENGENHEIRO: ItemChecklistEngenheiro[] = [
     id: 'CHK-10',
     categoria: 'GOVERNANÇA, DOGTAGS & FROTA ROTA #1 NO COCK-PIT',
     requisitoEngenheiroNasa:
-      'Credenciamento do Founder (Marcus Vinicius) + Dr. James Acker e Engenheiro-Chefe + Mantra Oficial + Aeronaves PROD-002-01 a PROD-002-05 no COCK-PIT.',
+      'Credenciamento do Founder (Marcus Vinicius) + Engenheiro-Chefe + Mantra Oficial + Aeronaves PROD-002-01 a PROD-002-05 no COCK-PIT.',
     requisitoEnUs:
-      'Founder (Marcus Vinicius) + Dr. James Acker & Chief Engineer Titanium DogTags + Official Mantra + 5 Autonomous Spacecraft Fleet (PROD-002-01 to PROD-002-05) in COCK-PIT.',
+      'Founder (Marcus Vinicius) & Chief Engineer Titanium DogTags + Official Mantra + 5 Autonomous Spacecraft Fleet (PROD-002-01 to PROD-002-05) in COCK-PIT.',
     cumprido: true,
     resultadoAuditado:
       'Credenciais FOUNDER-MVP29-001 + ENG-CHIEF-MVP29-002, Mantra PT/EN e Frota das 5 Aeronaves consolidados no COCK-PIT e no PPT Oficial.',
@@ -509,8 +510,8 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
     }
 
     const texto = !isEn
-      ? 'Atenção Banca da NASA Space Apps Challenge 2026 e cidadãos do mundo! Aqui fala Marcus Vinicius Mattos de Pinho, Founder e Comandante da Aeronave PROD-002-01, junto ao Doutor James Acker e ao nosso Engenheiro-Chefe no COCK-PIT. Transformamos nossos seis displays em seis Telas Orbitais responsivas logo abaixo do título, com cinquenta por cento de cada card dedicado ao vídeo em domínio público do satélite referência da NASA e cinquenta por cento dedicado à série temporal e ao teste estatístico p-valor menor que zero vírgula zero cinco! Use nossa chave Liga e Desliga para alternar entre Português Brasil e Inglês Norte-Americano e acesse no rodapé nosso Pitch de 3 minutos e o Roteiro Oficial de Vídeo!'
-      : 'Attention NASA Space Apps Challenge 2026 Jury and citizens of the world! This is Marcus Vinicius Mattos de Pinho, Founder and Commander of Spacecraft PROD-002-01, alongside Doctor James Acker and our Chief Engineer in the COCK-PIT. Below our header, our six responsive orbital screens dedicate 50% of each card to the validated NASA Public Domain reference satellite video stream and 50% to real-time time-series and p-value statistical significance! Use our ON/OFF language switch to toggle between Brazilian Portuguese and North American English, and click the footer buttons for our 3-minute Pitch and Official Video Submission Guidelines!';
+      ? 'Atenção cidadãos do mundo! Aqui fala Marcus Vinicius Mattos de Pinho, Founder e Comandante da Aeronave PROD-002-01, junto ao nosso Engenheiro-Chefe no COCK-PIT. Transformamos nossos seis displays em seis Telas Orbitais responsivas logo abaixo do título, com cinquenta por cento de cada card dedicado ao vídeo em domínio público do satélite referência da NASA e cinquenta por cento dedicado à série temporal de referência e ao teste estatístico p-valor menor que zero vírgula zero cinco! Use nossa chave Liga e Desliga para alternar entre Português Brasil e Inglês Norte-Americano!'
+      : 'Attention citizens of the world! This is Marcus Vinicius Mattos de Pinho, Founder and Commander of Spacecraft PROD-002-01, alongside our Chief Engineer in the COCK-PIT. Below our header, our six responsive orbital screens dedicate 50% of each card to the validated NASA Public Domain reference satellite video stream and 50% to reference time-series and p-value statistical significance! Use our ON/OFF language switch to toggle between Brazilian Portuguese and North American English!';
 
     const u = new SpeechSynthesisUtterance(texto);
     u.lang = !isEn ? 'pt-BR' : 'en-US';
@@ -524,152 +525,47 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
   return (
     <div className="space-y-6 pb-8">
       {/* ========================================================================== */}
-      {/* 1. BANNER RESPONSIVO ABAIXO DO TOPO/TÍTULO: ONDE QUEREMOS CHEGAR + CHAVE LIGA/DESLIGA PT-BR / EN-US */}
+      {/* 1. CAPA OFICIAL COMERCIAL E PÚBLICA: EXPERIÊNCIA VISUAL NASA + PARECER IA  */}
       {/* ========================================================================== */}
-      <div className="bg-gradient-to-r from-[#061229] via-[#0a1d3b] to-[#051527] border-2 border-cyan-400/60 rounded-3xl p-4 sm:p-6 shadow-[0_0_40px_rgba(34,211,238,0.18)] space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-cyan-500/30 pb-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-xl bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow">
-                <Target className="w-4 h-4" />
-                <span>
-                  {isEn
-                    ? 'WHERE WE ARE HEADED • GLOBAL GOAL NASA SPACE APPS 2026'
-                    : 'ONDE QUEREMOS CHEGAR • META GLOBAL NASA SPACE APPS 2026'}
-                </span>
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono text-[11px] font-bold">
-                {isEn
-                  ? '✓ VIDEOS 100% VALIDATED BY CHIEF ENGINEER (PUBLIC DOMAIN NASA SPD-41a)'
-                  : '✓ VÍDEOS 100% VALIDADOS PELO ENGENHEIRO (PUBLIC DOMAIN NASA SPD-41a)'}
-              </span>
-            </div>
-            <h2 className="text-lg sm:text-2xl font-black text-white leading-tight">
-              {isEn
-                ? 'Transforming the NASA Satellite Fleet into 06 Live Screens for Governments, Civil Defense, Agribusiness, and Citizens at $0.00 API Cost'
-                : 'Transformar a Frota de Satélites da NASA em 06 Telas Vivas para Governos, Defesa Civil, Agronegócio e Cidadãos a Custo R$ 0,00'}
-            </h2>
-            <p className="text-xs sm:text-sm text-cyan-100/90 leading-relaxed max-w-5xl">
-              {isEn ? (
-                <>
-                  <strong>Our Clear Destination:</strong> Answer in real time the 4 core questions of the official challenge{' '}
-                  <em className="text-amber-300 font-bold">&ldquo;Be an Earth Systems Trend Detective!&rdquo;</em>{' '}
-                  (<strong>What is changing, Where it is changing, How much it is changing, and whether it has Scientific Significance <code className="text-emerald-300">p &lt; 0.05</code></strong>) by uniting live orbital video (upper 50% of each Screen) and audited statistical telemetry (lower 50%), with all command and management centralized in our{' '}
-                  <button
-                    onClick={() => onNavegarModulo?.('cristal_oxigenio')}
-                    className="text-amber-300 underline font-black hover:text-amber-200 cursor-pointer"
-                  >
-                    COCK-PIT
-                  </button>
-                  .
-                </>
-              ) : (
-                <>
-                  <strong>Nosso Destino Claro:</strong> Responder em tempo real às 4 perguntas do desafio oficial{' '}
-                  <em className="text-amber-300 font-bold">&ldquo;Be an Earth Systems Trend Detective!&rdquo;</em>{' '}
-                  (<strong>O que muda, Onde muda, Quanto muda e se tem Significância Científica <code className="text-emerald-300">p &lt; 0.05</code></strong>) unindo vídeo orbital ao vivo (50% superior de cada Tela) e telemetria estatística auditada (50% inferior), com toda a gestão centralizada no nosso{' '}
-                  <button
-                    onClick={() => onNavegarModulo?.('cristal_oxigenio')}
-                    className="text-amber-300 underline font-black hover:text-amber-200 cursor-pointer"
-                  >
-                    COCK-PIT
-                  </button>
-                  .
-                </>
-              )}
-            </p>
-          </div>
+      <NasaVisualExperienceHub idiomaGlobal={idiomaGlobal} />
 
-          {/* CONTROLES PRINCIPAIS: VOZ DO COMANDANTE & COCK-PIT (CHAVE DE IDIOMA UNIFICADA APENAS NO TOPO) */}
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              onClick={acionarVozFounderModerador}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 cursor-pointer transition-all shadow-lg ${
-                vozFounderAtiva
-                  ? 'bg-amber-400 text-slate-950'
-                  : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'
-              }`}
-            >
-              {vozFounderAtiva ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-              <span>
-                {vozFounderAtiva
-                  ? isEn
-                    ? 'Stop Commander Voice'
-                    : 'Parar Voz do Comandante'
-                  : isEn
-                  ? '🔊 Hear Commander Vision (EN-US)'
-                  : '🔊 Ouvir Visão de Futuro (PT-BR)'}
-              </span>
-            </button>
-
-            <button
-              onClick={() => onNavegarModulo?.('cristal_oxigenio')}
-              className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-300 hover:from-amber-300 hover:to-emerald-200 text-slate-950 text-xs font-black flex items-center gap-2 cursor-pointer shadow-lg border border-white"
-            >
-              <Activity className="w-4 h-4" />
-              <span>{isEn ? '🎛️ GO TO COCK-PIT MANAGEMENT' : '🎛️ IR PARA GESTÃO NO COCK-PIT'}</span>
-            </button>
-          </div>
+      {/* ========================================================================== */}
+      {/* 2. BARRA DE CONTROLE DOS 06 PAINÉIS DE TELEMETRIA ORBITAL                  */}
+      {/* ========================================================================== */}
+      <div className="bg-slate-950/90 border border-cyan-500/35 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+          <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-cyan-500/40 text-cyan-300 font-bold">
+            🛰️ {isEn ? '06 ORBITAL TELEMETRY PANELS' : '06 PAINÉIS DE TELEMETRIA ORBITAL'} • {isEn ? 'Cycle' : 'Ciclo'} #{tickTempoReal + 120}
+          </span>
+          <button
+            onClick={executarLimpezaCacheSegura}
+            className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-purple-500/40 text-purple-300 cursor-pointer flex items-center gap-1"
+            title="Atualizar Cache L1/L2"
+          >
+            <RefreshCw className="w-3 h-3 text-emerald-400" />
+            <span>
+              Cache L1/L2 ({cacheLimpoTimestamp})
+            </span>
+          </button>
         </div>
 
-        {/* HUD DE TELEMETRIA DO MOTOR DE LOOPING MSN + LIMPEZA DE CACHE SEGURA + ATALHOS PITCH/ROTEIRO */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-500/40 text-cyan-300 font-bold">
-              ⚡ MSN LOOPING 60 FPS • {isEn ? 'Cycle' : 'Ciclo'} #{tickTempoReal + 120} • Cursor:{' '}
-              <strong className="text-amber-300">{cursorPaginacao}</strong>
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-emerald-500/40 text-emerald-300">
-              🎬 {isEn ? 'Dual-Video Engine: CSP Fixed + NASA MP4 & 60 FPS Sim' : 'Motor Dual-Video: CSP Corrigido + Stream NASA MP4 & Simulador 60 FPS'}
-            </span>
-            <button
-              onClick={executarLimpezaCacheSegura}
-              className="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-900 border border-purple-500/50 text-purple-300 cursor-pointer flex items-center gap-1"
-              title="Limpeza de Cache L1/L2 Segura sem interferir na comunicação"
-            >
-              <RefreshCw className="w-3 h-3 text-emerald-400" />
-              <span>
-                🧠 Cache L1: <strong>24/30</strong> | L2: <strong>18.4MB</strong> ({cacheLimpoTimestamp})
-              </span>
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {onAbrirModalPitch3Min && (
-              <button
-                onClick={onAbrirModalPitch3Min}
-                className="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black cursor-pointer flex items-center gap-1 shadow"
-              >
-                <Mic className="w-3.5 h-3.5" />
-                <span>{isEn ? '🎤 3-MIN PITCH' : '🎤 PITCH 3 MIN'}</span>
-              </button>
-            )}
-            {onAbrirModalRoteiroVideo && (
-              <button
-                onClick={onAbrirModalRoteiroVideo}
-                className="px-3 py-1 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black cursor-pointer flex items-center gap-1 shadow"
-              >
-                <FileVideo className="w-3.5 h-3.5" />
-                <span>{isEn ? '🎬 VIDEO SCRIPT & NASA RULES' : '🎬 ROTEIRO & DIRETRIZ VÍDEO'}</span>
-              </button>
-            )}
-            <button
-              onClick={() => setLoopingAutomaticoAtivo(!loopingAutomaticoAtivo)}
-              className={`px-3 py-1 rounded-lg font-extrabold cursor-pointer transition-all ${
-                loopingAutomaticoAtivo
-                  ? 'bg-emerald-400 text-slate-950'
-                  : 'bg-amber-500 text-slate-950'
-              }`}
-            >
-              {loopingAutomaticoAtivo
-                ? isEn
-                  ? '⏸️ Live Screens: ON'
-                  : '⏸️ Telas Tempo Real: ON'
-                : isEn
-                ? '▶️ Resume Screens'
-                : '▶️ Retomar Telas'}
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setLoopingAutomaticoAtivo(!loopingAutomaticoAtivo)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-all ${
+              loopingAutomaticoAtivo
+                ? 'bg-emerald-400 text-slate-950'
+                : 'bg-amber-500 text-slate-950'
+            }`}
+          >
+            {loopingAutomaticoAtivo
+              ? isEn
+                ? '⏸️ Live Panels: ON'
+                : '⏸️ Painéis Tempo Real: ON'
+              : isEn
+              ? '▶️ Resume Panels'
+              : '▶️ Retomar Painéis'}
+          </button>
         </div>
       </div>
 
@@ -956,7 +852,7 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                             : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                         }`}
                       >
-                        p = {sat.pValorCalculado.toFixed(4)} {significativo ? '(< 0.05 ✓)' : '(> 0.05)'}
+                        {isEn ? 'Reference series (didactic example)' : 'Série de referência (exemplo didático)'} • p = {sat.pValorCalculado.toFixed(4)} {significativo ? '(< 0.05 ✓)' : '(> 0.05)'}
                       </span>
                     </div>
 
@@ -1012,8 +908,8 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                   {/* Relatório IA Simultâneo por Satélite (Mantém texto homologado + tradução EN-US quando ativado) */}
                   <div className="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800/90 space-y-1">
                     <div className="flex items-center justify-between text-[10px] font-mono text-amber-300 font-bold">
-                      <span>🤖 RELATÓRIO IA EM TEMPO REAL</span>
-                      <span>τ = {sat.mannKendallTau}</span>
+                      <span>🤖 {isEn ? 'READING GUIDE (DIDACTIC SERIES)' : 'GUIA DE LEITURA (SÉRIE DIDÁTICA)'}</span>
+                      <span>{isEn ? 'Ref. τ =' : 'Ref. τ ='} {sat.mannKendallTau}</span>
                     </div>
                     <p className="text-[11px] text-slate-200 leading-relaxed">
                       {sat.relatorioIaTempoReal}
@@ -1156,12 +1052,12 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
             <h3 className="text-lg sm:text-xl font-black text-white mt-1">
               {isEn ? (
                 <>
-                  Dr. James Acker’s 5 Mandatory Steps (NASA GSFC) &amp; the{' '}
+                  NASA Space Apps 5 Mandatory Steps &amp; the{' '}
                   <code className="text-emerald-300">p-value &lt; 0.05</code> Criterion Applied Across the 06 Screens Above
                 </>
               ) : (
                 <>
-                  Os 5 Passos Obrigatórios do Dr. James Acker (NASA GSFC) e o Critério{' '}
+                  Os 5 Passos Obrigatórios da Metodologia NASA e o Critério{' '}
                   <code className="text-emerald-300">p-value &lt; 0.05</code> Aplicados nas 06 Telas Acima
                 </>
               )}
@@ -1297,14 +1193,14 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                 <p className="text-slate-200 leading-relaxed">
                   {isEn ? (
                     <>
-                      In video <code className="text-cyan-300">Cd9Q48LhNbo</code>, Dr. James Acker (NASA Goddard) explains that space missions measure temperature, cloud cover, solar radiation, snow depth/water equivalent, ocean temperature/height/color (phytoplankton), river discharge, groundwater aquifers, and agricultural soil moisture. He highlights the real case of <strong>AOD (Aerosol Optical Depth) over Wisconsin</strong>, which rises in summer due to wildfire smoke and drops in winter, establishing the golden rule for the jury:{' '}
+                      In video <code className="text-cyan-300">Cd9Q48LhNbo</code>, the NASA Goddard Earth Science reference explains that space missions measure temperature, cloud cover, solar radiation, snow depth/water equivalent, ocean temperature/height/color (phytoplankton), river discharge, groundwater aquifers, and agricultural soil moisture. It highlights the real case of <strong>AOD (Aerosol Optical Depth) over Wisconsin</strong>, which rises in summer due to wildfire smoke and drops in winter, establishing the golden rule:{' '}
                       <strong className="text-emerald-300">
                         &ldquo;The most straightforward way to prove scientific significance in a time series is to compute the p-value: if p &lt; 0.05, the trend is statistically significant; if p &gt; 0.05, it does not meet the threshold (or requires a longer time series and weekly/monthly aggregation instead of 1h/3h).&rdquo;
                       </strong>
                     </>
                   ) : (
                     <>
-                      No vídeo <code className="text-cyan-300">Cd9Q48LhNbo</code>, o Dr. James Acker (NASA Goddard) explica que missões espaciais medem temperatura, cobertura de nuvens, radiação solar, profundidade e água na neve, temperatura/altura/cor dos oceanos (fitoplâncton), água em rios, aquíferos subterrâneos e umidade do solo agrícola. Ele destaca o caso real do <strong>AOD (Aerosol Optical Depth) sobre Wisconsin</strong>, que cresce nos meses de verão devido à fumaça de incêndios e cai no inverno, e define a regra de ouro para o júri:{' '}
+                      No vídeo <code className="text-cyan-300">Cd9Q48LhNbo</code>, a referência científica da NASA Goddard explica que missões espaciais medem temperatura, cobertura de nuvens, radiação solar, profundidade e água na neve, temperatura/altura/cor dos oceanos (fitoplâncton), água em rios, aquíferos subterrâneos e umidade do solo agrícola. O material destaca o caso real do <strong>AOD (Aerosol Optical Depth) sobre Wisconsin</strong>, que cresce nos meses de verão devido à fumaça de incêndios e cai no inverno, definindo o critério estatístico:{' '}
                       <strong className="text-emerald-300">
                         &ldquo;A maneira mais direta de provar significância científica em uma série temporal é calcular o p-value: se p &lt; 0.05, a tendência é cientificamente significativa; se p &gt; 0.05, não atinge o padrão (ou requer uma série temporal mais longa e agregação semanal/mensal em vez de 1h/3h).&rdquo;
                       </strong>
@@ -1400,30 +1296,6 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
         </div>
       </div>
 
-      {/* ========================================================================== */}
-      {/* 5. MANTRA OFICIAL CRAVADO NO COCK-PIT + BARRA RÁPIDA DE DEFESA PARA A BANCA */}
-      {/* ========================================================================== */}
-      <div className="rounded-2xl bg-slate-950 border border-cyan-500/30 p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-amber-300 font-bold">
-          <span>
-            ★ {isEn ? 'OFFICIAL MANTRA ENGRAVED IN COCK-PIT • PROD-002-01-IN-MVP29 FLIGHT NOMINAL NASA 2026' : 'MANTRA OFICIAL CRAVADO NO COCK-PIT • PROD-002-01-IN-MVP29 FLIGHT NOMINAL NASA 2026'}
-          </span>
-          <span>
-            {isEn ? '5 AUTONOMOUS SPACECRAFT IN COCK-PIT (PROD-002-01 TO PROD-002-05)' : '5 AERONAVES PRONTAS NO COCK-PIT (PROD-002-01 A PROD-002-05)'}
-          </span>
-        </div>
-        <p className="text-xs text-slate-300 italic leading-relaxed">
-          {isEn ? (
-            <>
-              &ldquo;Change is constant in Earth’s interconnected environmental system, and when it occurs in a consistent direction – upward or downward, increasing or decreasing, thickening or thinning – measured variables reflect it. Yet an Earth science data variable may exhibit a trend in one region and the opposite trend in another, even when the same process drives both... Your challenge is to create a tool that can select variables measured by Earth science missions or produced by Earth science models, visualize how they change over time, and determine what is changing, where it is changing, how much it is changing, and whether those changes are what scientists call ‘significant’ (p &lt; 0.05).&rdquo;
-            </>
-          ) : (
-            <>
-              &ldquo;A mudança é constante no sistema ambiental interconectado da Terra e, quando ocorre em uma direção consistente – ascendente ou descendente, crescente ou decrescente, espessamento ou afinamento – as variáveis medidas a refletem. No entanto, uma variável de dados de ciências da Terra pode apresentar uma tendência em uma região e a oposta em outra, mesmo quando o mesmo processo impulsiona ambas... Seu desafio é criar uma ferramenta capaz de selecionar variáveis medidas por missões de ciências da Terra ou produzidas por modelos de ciências da Terra, visualizar como elas mudam ao longo do tempo e determinar o que está mudando, onde está mudando, quanto está mudando e se essas mudanças são o que os cientistas chamam de ‘significativas’ (p &lt; 0.05).&rdquo;
-            </>
-          )}
-        </p>
-      </div>
     </div>
   );
 };

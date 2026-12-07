@@ -1,0 +1,81 @@
+import { NextRequest, NextResponse } from 'next/server';
+import {
+  verificarRateLimitSeguranca,
+  REGISTRO_DIREITO_INTELECTUAL_MVP29
+} from '../../../../lib/nasaStackService';
+
+/**
+ * 📅 MVP CORE — SCHEDULER REST ENDPOINT (PROTEGIDO)
+ * Acesso restrito a operadores autenticados via MVP_ADMIN_KEY.
+ * Dados internos corporativos não são expostos em rotas públicas.
+ */
+
+function autorizadoAdmin(request: NextRequest): boolean {
+  const adminKey = process.env.MVP_ADMIN_KEY;
+  if (!adminKey) return false;
+  const headerKey = request.headers.get('x-mvp-admin-key');
+  return Boolean(headerKey && headerKey === adminKey);
+}
+
+export async function GET(request: NextRequest) {
+  const ipOrigem =
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip') ||
+    '127.0.0.1';
+
+  const rateLimit = verificarRateLimitSeguranca(ipOrigem, 60);
+  if (!rateLimit.permitido) {
+    return NextResponse.json({ erro: 'Rate limit excedido.' }, { status: 429 });
+  }
+
+  if (!autorizadoAdmin(request)) {
+    return NextResponse.json(
+      {
+        sucesso: false,
+        erro: 'Acesso restrito. Autenticação administrativa obrigatória.'
+      },
+      { status: 401 }
+    );
+  }
+
+  return NextResponse.json(
+    {
+      sucesso: true,
+      timestamp: new Date().toISOString(),
+      status: 'OPERACIONAL_PRIVADO',
+      titularidade: REGISTRO_DIREITO_INTELECTUAL_MVP29
+    },
+    { status: 200 }
+  );
+}
+
+export async function POST(request: NextRequest) {
+  const ipOrigem =
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip') ||
+    '127.0.0.1';
+
+  const rateLimit = verificarRateLimitSeguranca(ipOrigem, 30);
+  if (!rateLimit.permitido) {
+    return NextResponse.json({ erro: 'Rate limit excedido.' }, { status: 429 });
+  }
+
+  if (!autorizadoAdmin(request)) {
+    return NextResponse.json(
+      {
+        sucesso: false,
+        erro: 'Acesso restrito. Autenticação administrativa obrigatória.'
+      },
+      { status: 401 }
+    );
+  }
+
+  return NextResponse.json(
+    {
+      sucesso: true,
+      mensagem: 'Endpoint administrativo autenticado.',
+      timestamp: new Date().toISOString()
+    },
+    { status: 200 }
+  );
+}

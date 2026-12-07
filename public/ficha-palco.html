@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FICHA DE PALCO &amp; TELEPROMPTER • COMANDANTE MARCUS VINICIUS • DEMO DAY NASA 2026</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #020617;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-bottom: 90px;
+    }
+    /* BARRA FIXA SUPERIOR: CONTROLE DE TEMPO & FERRAMENTAS */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 2px solid #06b6d4;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .badge-pilot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      border: 1px solid #0ea5e9;
+      color: #38bdf8;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 26px;
+      font-weight: 900;
+      color: #38bdf8;
+      letter-spacing: 1px;
+      transition: color 0.3s ease;
+    }
+    .timer-warn {
+      color: #f59e0b !important;
+      animation: pulse 1s infinite;
+    }
+    .timer-danger {
+      color: #ef4444 !important;
+      animation: pulse 0.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .btn {
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .btn:active {
+      transform: scale(0.96);
+    }
+    .btn-action {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+    .btn-lang {
+      background: #0f172a;
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+
+    /* CONTAINER DO TEXTO DO PROMPTER */
+    .prompter-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 16px;
+      width: 100%;
+    }
+    .card-block {
+      background: #091322;
+      border-left: 4px solid #06b6d4;
+      border-radius: 0 16px 16px 0;
+      padding: 16px 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+      transition: all 0.3s ease;
+    }
+    .card-block:focus-within, .card-block:hover {
+      background: #0f2139;
+      border-left-color: #38bdf8;
+    }
+    .cue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .cue-time {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: #f59e0b;
+      background: #172554;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid #1e3a8a;
+    }
+    .cue-slide {
+      font-size: 10px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .speech-text {
+      font-size: 19px; /* tamanho padrão ideal para celular */
+      line-height: 1.55;
+      font-weight: 500;
+      color: #f8fafc;
+      letter-spacing: 0.2px;
+    }
+    /* DESTAQUES VISUAIS PARA O OLHO NÃO SE PERDER */
+    .hl-kw {
+      color: #38bdf8;
+      font-weight: 800;
+      text-decoration: underline;
+      text-decoration-color: rgba(56, 189, 248, 0.4);
+      text-underline-offset: 3px;
+    }
+    .hl-green {
+      color: #34d399;
+      font-weight: 800;
+    }
+    .hl-gold {
+      color: #fbbf24;
+      font-weight: 800;
+    }
+    .hl-white {
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    /* BARRA FIXA INFERIOR */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.95);
+      border-top: 1px solid #1e293b;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .stats-info {
+      font-size: 11px;
+      color: #94a3b8;
+      font-family: ui-monospace, monospace;
+    }
+
+    /* ESTILO MODAL E ALERTA */
+    .toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #059669;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPO FIXO: CRONÔMETRO + TAMANHO FONTE + WAKE-LOCK -->
+  <header class="top-bar">
+    <div class="top-header">
+      <div class="badge-pilot">
+        <span>🚀</span>
+        <span>FICHA DE PALCO • DEMO DAY 120s</span>
+      </div>
+      <div id="timerDisplay" class="timer-display">02:00</div>
+    </div>
+
+    <div class="controls-row">
+      <div style="display: flex; gap: 4px;">
+        <button id="btnTimerToggle" class="btn btn-action" onclick="toggleTimer()">▶ Iniciar</button>
+        <button class="btn" onclick="resetTimer()">↺ Zerar</button>
+      </div>
+
+      <div style="display: flex; gap: 4px;">
+        <button class="btn" title="Diminuir Fonte" onclick="alterarFonte(-2)">A-</button>
+        <button class="btn" title="Aumentar Fonte" onclick="alterarFonte(2)">A+</button>
+        <button id="btnLang" class="btn btn-lang" onclick="alternarIdioma()">🇧🇷 PT</button>
+        <button id="btnWakeLock" class="btn" title="Manter Tela Acesa" onclick="ativarWakeLock()">💡 Tela On</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TEXTO COMPLETO FORMATADO EM BLOCOS DE PALCO -->
+  <main class="prompter-container">
+
+    <!-- BLOCO 01: ABERTURA & PROBLEMA -->
+    <section class="card-block">
+      <div class="cue-header">
+        <span class="cue-time">00:00 – 00:20 (20s)</span>
+        <span class="cue-slide">SLIDE 01 &amp; 02 • CAPA E PROBLEMA</span>
+      </div>
+      <p class="speech-text" data-pt>
+        Boa noite a todos, membros da banca e avaliadores da NASA! Sou <strong class="hl-white">Marcus Vinicius</strong>, comandante do time <strong class="hl-kw">MVP29</strong>, e essa é a nossa aplicação <strong class="hl-gold">NASA STACK 2026</strong>.
+      </p>
+      <p class="speech-text" style="margin-top: 10px;" data-pt>
+        Eventos climáticos extremos já custam centenas de bilhões de dólares ao planeta. O problema não é a falta de dados: a frota multibilionária da NASA gera petabytes diários, mas esses dados permanecem <strong class="hl-gold">dispersos</strong>, subutilizados e invisíveis para a tomada de decisão no solo. Nossa missão foi transformar a telemetria orbital bruta em <strong class="hl-kw">inteligência executiva soberana</strong>.
+      </p>
+      <!-- VERSÃO INGLÊS (OCULTA POR PADRÃO) -->
+      <p class="speech-text" style="display: none;" data-en>
+        Good evening everyone, members of the judging committee and NASA evaluators! I am <strong class="hl-white">Marcus Vinicius</strong>, commander of Team <strong class="hl-kw">MVP29</strong>, and this is our application, <strong class="hl-gold">NASA STACK 2026</strong>.
+      </p>
+      <p class="speech-text" style="margin-top: 10px; display: none;" data-en>
+        Extreme climate events already cost hundreds of billions of dollars to the planet. The problem is not a lack of data: NASA’s multibillion-dollar fleet generates daily petabytes, yet this data often remains <strong class="hl-gold">scattered</strong>, underutilized, and invisible for ground-level decision making. Our mission was to transform raw orbital telemetry into <strong class="hl-kw">sovereign executive intelligence</strong>.
+      </p>
+    </section>
+
+    <!-- BLOCO 02: AS 4 PERGUNTAS & MANN-KENDALL -->
+    <section class="card-block">
+      <div class="cue-header">
+        <span class="cue-time">00:20 – 00:50 (30s)</span>
+        <span class="cue-slide">SLIDE 03 • AS 4 PERGUNTAS &amp; MANN-KENDALL</span>
+      </div>
+      <p class="speech-text" data-pt>
+        Para isso, cravamos no código as perguntas mandatórias da NASA: 
+        <strong class="hl-white">o que muda</strong>; 
+        <strong class="hl-white">onde muda</strong> — com geolocalização precisa a partir daqui de <strong class="hl-kw">Sorocaba</strong>; 
+        <strong class="hl-white">quanto muda</strong> em magnitude física; e 
+        <strong class="hl-white">se é estatisticamente significativo</strong>.
+      </p>
+      <p class="speech-text" style="margin-top: 10px;" data-pt>
+        Eliminamos falsos positivos através do teste não paramétrico de <strong class="hl-kw">Mann-Kendall</strong>, exigindo <strong class="hl-green">p-valor menor que 0,05</strong>.
+      </p>
+      <!-- VERSÃO INGLÊS -->
+      <p class="speech-text" style="display: none;" data-en>
+        To achieve this, we embedded NASA’s mandatory questions directly into the code: 
+        <strong class="hl-white">what is changing</strong>; 
+        <strong class="hl-white">where is it changing</strong> — with precise geolocation starting right here from <strong class="hl-kw">Sorocaba</strong>; 
+        <strong class="hl-white">how much is it changing</strong> in physical magnitude; and 
+        <strong class="hl-white">is it statistically significant</strong>.
+      </p>
+      <p class="speech-text" style="margin-top: 10px; display: none;" data-en>
+        We eliminate false positives through the <strong class="hl-kw">Mann-Kendall</strong> non-parametric test, requiring a strict <strong class="hl-green">p-value below 0.05</strong>.
+      </p>
+    </section>
+
+    <!-- BLOCO 03: ARQUITETURA 50/50 & OS 6 SATÉLITES A 60 FPS -->
+    <section class="card-block">
+      <div class="cue-header">
+        <span class="cue-time">00:50 – 01:25 (35s)</span>
+        <span class="cue-slide">SLIDES 04, 05 &amp; 06 • ARQUITETURA 50/50 &amp; 6 SATÉLITES</span>
+      </div>
+      <p class="speech-text" data-pt>
+        Construímos uma arquitetura pioneira <strong class="hl-kw">50/50</strong>: 50% de tela superior com satélite em looping e 50% telemetria estatística ao vivo. Integramos seis sensores de ponta: 
+        <strong class="hl-gold">MODIS</strong> para fogo, 
+        <strong class="hl-gold">POWER</strong> para temperatura, 
+        <strong class="hl-gold">EMIT</strong> com 285 bandas para minerais críticos, além de 
+        <strong class="hl-gold">NISAR, GRACE-FO e PACE</strong>.
+      </p>
+      <p class="speech-text" style="margin-top: 10px;" data-pt>
+        Com o protocolo proprietário <strong class="hl-kw">MSN Looping</strong>, mantivemos a renderização fluida a <strong class="hl-green">60 FPS</strong> com precisão milimétrica.
+      </p>
+      <!-- VERSÃO INGLÊS -->
+      <p class="speech-text" style="display: none;" data-en>
+        We engineered a pioneering <strong class="hl-kw">50/50</strong> architecture: top 50% live satellite reference video in looping, and bottom 50% real-time statistical telemetry. We integrated six cutting-edge sensors: 
+        <strong class="hl-gold">MODIS</strong> for wildfires, 
+        <strong class="hl-gold">POWER</strong> for temperature, 
+        <strong class="hl-gold">EMIT</strong> with 285 hyperspectral bands for critical minerals, alongside 
+        <strong class="hl-gold">NISAR, GRACE-FO, and PACE</strong>.
+      </p>
+      <p class="speech-text" style="margin-top: 10px; display: none;" data-en>
+        Powered by our proprietary <strong class="hl-kw">MSN Looping</strong> protocol, we maintain fluid <strong class="hl-green">60 FPS</strong> rendering with millimeter accuracy.
+      </p>
+    </section>
+
+    <!-- BLOCO 04: IMPACTO REAL, LIVING LAB & ENCERRAMENTO -->
+    <section class="card-block">
+      <div class="cue-header">
+        <span class="cue-time">01:25 – 01:55 (30s)</span>
+        <span class="cue-slide">SLIDES 07 &amp; 08 • IMPACTO &amp; LIVING LAB</span>
+      </div>
+      <p class="speech-text" data-pt>
+        O impacto é direto: até <strong class="hl-green">40% de economia de água</strong> na irrigação de precisão, cumprimento das metas <strong class="hl-kw">ODS 6, 13 e 15 da ONU</strong> e <strong class="hl-gold">bilhões destravados</strong> em valor ESG.
+      </p>
+      <p class="speech-text" style="margin-top: 10px;" data-pt>
+        Não é um protótipo conceitual: é uma aeronave autônoma com <strong class="hl-white">pouso nominal e code freeze</strong>. Temos hoje um Living Lab de <strong class="hl-kw">8.500 m²</strong> no <strong class="hl-white">Parque Tecnológico de Sorocaba</strong> para validação contínua da ciência.
+      </p>
+      <p class="speech-text" style="margin-top: 12px; font-size: 21px; font-weight: 800; color: #38bdf8;" data-pt>
+        "A ciência da NASA é o nosso motor. O futuro começa agora. Muito obrigado!"
+      </p>
+      <!-- VERSÃO INGLÊS -->
+      <p class="speech-text" style="display: none;" data-en>
+        The impact is immediate: up to <strong class="hl-green">40% water savings</strong> in precision irrigation, direct alignment with <strong class="hl-kw">UN SDGs 6, 13, and 15</strong>, and <strong class="hl-gold">billions unlocked</strong> in ESG value.
+      </p>
+      <p class="speech-text" style="margin-top: 10px; display: none;" data-en>
+        This is not a conceptual mockup: it is an autonomous spacecraft with <strong class="hl-white">nominal landing and code freeze</strong>. Today, we operate an <strong class="hl-kw">8,500 m² Living Lab</strong> at the <strong class="hl-white">Sorocaba Technology Park</strong> for continuous scientific validation.
+      </p>
+      <p class="speech-text" style="margin-top: 12px; font-size: 21px; font-weight: 800; color: #38bdf8;" data-en>
+        "NASA space science is our engine. The future starts now. Thank you very much!"
+      </p>
+    </section>
+
+  </main>
+
+  <!-- BARRA INFERIOR FIXA -->
+  <footer class="bottom-bar">
+    <div class="stats-info">
+      <span>247 PALAVRAS • ~01m54s • RITMO NOMINAL</span>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn btn-action" onclick="copiarTexto()">📋 Copiar Texto</button>
+      <button class="btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆ Topo</button>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast">Texto copiado para a área de transferência!</div>
+
+  <!-- JAVASCRIPT DE INTERATIVIDADE, CONTROLE DE TEMPO & WAKE-LOCK -->
+  <script>
+    let duracaoSegundos = 120;
+    let tempoRestante = 120;
+    let intervaloTimer = null;
+    let timerRodando = false;
+    let tamanhoAtualFonte = 19;
+    let idioma = 'pt';
+    let wakeLock = null;
+
+    const elTimer = document.getElementById('timerDisplay');
+    const btnTimer = document.getElementById('btnTimerToggle');
+    const btnWake = document.getElementById('btnWakeLock');
+    const toast = document.getElementById('toast');
+
+    function formatarTempo(s) {
+      const min = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+    }
+
+    function atualizarDisplay() {
+      elTimer.textContent = formatarTempo(tempoRestante);
+      elTimer.classList.remove('timer-warn', 'timer-danger');
+      if (tempoRestante <= 15) {
+        elTimer.classList.add('timer-danger');
+      } else if (tempoRestante <= 35) {
+        elTimer.classList.add('timer-warn');
+      }
+    }
+
+    function toggleTimer() {
+      if (timerRodando) {
+        clearInterval(intervaloTimer);
+        timerRodando = false;
+        btnTimer.textContent = '▶ Continuar';
+        btnTimer.classList.remove('btn-action');
+      } else {
+        ativarWakeLock();
+        timerRodando = true;
+        btnTimer.textContent = '⏸ Pausar';
+        btnTimer.classList.add('btn-action');
+        intervaloTimer = setInterval(() => {
+          if (tempoRestante > 0) {
+            tempoRestante--;
+            atualizarDisplay();
+          } else {
+            clearInterval(intervaloTimer);
+            timerRodando = false;
+            btnTimer.textContent = '✓ Fim (0s)';
+            if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(intervaloTimer);
+      timerRodando = false;
+      tempoRestante = duracaoSegundos;
+      btnTimer.textContent = '▶ Iniciar';
+      btnTimer.classList.add('btn-action');
+      atualizarDisplay();
+    }
+
+    function alterarFonte(delta) {
+      tamanhoAtualFonte = Math.max(14, Math.min(28, tamanhoAtualFonte + delta));
+      document.querySelectorAll('.speech-text').forEach(el => {
+        el.style.fontSize = `${tamanhoAtualFonte}px`;
+      });
+      mostrarToast(`Fonte: ${tamanhoAtualFonte}px`);
+    }
+
+    function alternarIdioma() {
+      idioma = idioma === 'pt' ? 'en' : 'pt';
+      const isEn = idioma === 'en';
+      document.getElementById('btnLang').textContent = isEn ? '🇺🇸 EN' : '🇧🇷 PT';
+      document.querySelectorAll('[data-pt]').forEach(el => el.style.display = isEn ? 'none' : 'block');
+      document.querySelectorAll('[data-en]').forEach(el => el.style.display = isEn ? 'block' : 'none');
+      mostrarToast(isEn ? 'English (US) Mode Active' : 'Português (BR) Ativo');
+    }
+
+    async function ativarWakeLock() {
+      if ('wakeLock' in navigator) {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          btnWake.textContent = '💡 Tela Fixa';
+          btnWake.style.borderColor = '#10b981';
+          btnWake.style.color = '#34d399';
+        } catch (err) {
+          console.log('Wake Lock request failed:', err);
+        }
+      }
+    }
+
+    function mostrarToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function copiarTexto() {
+      const texto = idioma === 'pt'
+        ? `Boa noite a todos, membros da banca e avaliadores da NASA! Sou Marcus Vinicius, comandante do time MVP29, e essa é a nossa aplicação NASA STACK 2026.
+
+Eventos climáticos extremos já custam centenas de bilhões de dólares ao planeta. O problema não é a falta de dados: a frota multibilionária da NASA gera petabytes diários, mas esses dados permanecem dispersos, subutilizados e invisíveis para a tomada de decisão no solo. Nossa missão foi transformar a telemetria orbital bruta em inteligência executiva soberana.
+
+Para isso, cravamos no código as perguntas mandatórias da NASA: o que muda; onde muda — com geolocalização precisa a partir daqui de Sorocaba; quanto muda em magnitude física; e se é estatisticamente significativo.
+
+Eliminamos falsos positivos através do teste não paramétrico de Mann-Kendall, exigindo p-valor menor que 0,05.
+
+Construímos uma arquitetura pioneira 50/50: 50% de tela superior com satélite em looping e 50% telemetria estatística ao vivo. Integramos seis sensores de ponta: MODIS para fogo, POWER para temperatura, EMIT com 285 bandas para minerais críticos, além de NISAR, GRACE-FO e PACE.
+
+Com o protocolo proprietário MSN Looping, mantivemos a renderização fluida a 60 FPS com precisão milimétrica.
+
+O impacto é direto: até 40% de economia de água na irrigação de precisão, cumprimento das metas ODS 6, 13 e 15 da ONU e bilhões destravados em valor ESG.
+
+Não é um protótipo conceitual: é uma aeronave autônoma com pouso nominal e code freeze. Temos hoje um Living Lab de 8.500 m² no Parque Tecnológico de Sorocaba para validação contínua da ciência.
+
+A ciência da NASA é o nosso motor. O futuro começa agora. Muito obrigado!`
+        : `Good evening everyone, members of the judging committee and NASA evaluators! I am Marcus Vinicius, commander of Team MVP29, and this is our application, NASA STACK 2026.
+
+Extreme climate events already cost hundreds of billions of dollars to the planet. The problem is not a lack of data: NASA’s multibillion-dollar fleet generates daily petabytes, yet this data often remains scattered, underutilized, and invisible for ground-level decision making. Our mission was to transform raw orbital telemetry into sovereign executive intelligence.
+
+To achieve this, we embedded NASA’s mandatory questions directly into the code: what is changing; where is it changing — with precise geolocation starting right here from Sorocaba; how much is it changing in physical magnitude; and is it statistically significant.
+
+We eliminate false positives through the Mann-Kendall non-parametric test, requiring a strict p-value below 0.05.
+
+We engineered a pioneering 50/50 architecture: top 50% live satellite reference video in looping, and bottom 50% real-time statistical telemetry. We integrated six cutting-edge sensors: MODIS for wildfires, POWER for temperature, EMIT with 285 hyperspectral bands for critical minerals, alongside NISAR, GRACE-FO, and PACE.
+
+Powered by our proprietary MSN Looping protocol, we maintain fluid 60 FPS rendering with millimeter accuracy.
+
+The impact is immediate: up to 40% water savings in precision irrigation, direct alignment with UN SDGs 6, 13, and 15, and billions unlocked in ESG value.
+
+This is not a conceptual mockup: it is an autonomous spacecraft with nominal landing and code freeze. Today, we operate an 8,500 m² Living Lab at the Sorocaba Technology Park for continuous scientific validation.
+
+NASA space science is our engine. The future starts now. Thank you very much!`;
+
+      navigator.clipboard.writeText(texto).then(() => {
+        mostrarToast('✓ Texto copiado para a área de transferência!');
+      }).catch(() => {
+        mostrarToast('Erro ao copiar. Selecione manualmente.');
+      });
+    }
+
+    // Inicialização
+    atualizarDisplay();
+    // Ativa WakeLock no primeiro toque na tela para evitar que apague no palco
+    window.addEventListener('touchstart', ativarWakeLock, { once: true });
+    window.addEventListener('click', ativarWakeLock, { once: true });
+  </script>
+</body>
+</html>

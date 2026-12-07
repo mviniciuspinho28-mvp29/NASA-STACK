@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESTÚDIO CANVAS MULTI-AGENT • VÍDEO OFICIAL YOUTUBE • DEMO DAY NASA 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #020617;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .neon-border {
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+    }
+    .glow-gold {
+      box-shadow: 0 0 30px rgba(245, 158, 11, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-6 flex flex-col justify-between selection:bg-cyan-500 selection:text-black">
+
+  <!-- CABEÇALHO SUPERIOR DO ESTÚDIO -->
+  <header class="w-full max-w-7xl mx-auto bg-slate-950/90 border-2 border-cyan-500/50 rounded-2xl p-4 mb-4 shadow-2xl flex flex-wrap items-center justify-between gap-4 backdrop-blur-md">
+    <div class="flex items-center gap-3">
+      <div class="px-3 py-1.5 rounded-xl bg-cyan-950 border border-cyan-400 text-cyan-300 font-mono font-black text-xs uppercase tracking-wider">
+        🚀 MULTI-AGENT CANVAS STUDIO
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+          NASA STACK BRASIL 2026 • GERADOR DE VÍDEO YOUTUBE 1080p
+        </h1>
+        <p class="text-xs text-slate-400 font-mono">
+          Demo Day Sorocaba • Narração do Comandante Marcus Vinicius • 60 FPS Canvas Broadcast
+        </p>
+      </div>
+    </div>
+
+    <!-- CONTROLES PRINCIPAIS: PLAY, GRAVAÇÃO E ÁUDIO -->
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button id="btnPlay" onclick="togglePlayPreview()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-black text-xs font-mono flex items-center gap-1.5 shadow-lg hover:brightness-110 cursor-pointer transition-all">
+        <span id="playIcon">▶</span> <span id="playLabel">REPRODUZIR PREVIEW (01m54s)</span>
+      </button>
+
+      <button id="btnRecord" onclick="gravarEBaixarVideo()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white font-black text-xs font-mono flex items-center gap-1.5 shadow-[0_0_25px_rgba(244,63,94,0.5)] hover:brightness-110 cursor-pointer transition-all border border-white animate-pulse">
+        <span>🔴</span> <span id="recordLabel">GRAVAR &amp; BAIXAR VÍDEO MP4/WEBM</span>
+      </button>
+
+      <label class="px-3 py-2 rounded-xl bg-slate-900 border border-amber-400 text-amber-300 font-mono font-bold text-xs cursor-pointer flex items-center gap-1" title="Carregar sua própria voz gravada (.mp3, .wav, .m4a)">
+        <span>🎤</span> Voz Própria
+        <input type="file" id="customAudioInput" accept="audio/*" class="hidden" onchange="carregarAudioDoUsuario(event)">
+      </label>
+
+      <button onclick="copiarMetadadosYouTube()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-slate-200 font-mono font-bold text-xs flex items-center gap-1">
+        <span>📋</span> Copiar Info YouTube
+      </button>
+    </div>
+  </header>
+
+  <!-- ÁREA PRINCIPAL: O CANVAS BROADCAST 1080p (1920x1080 REDIMENSIONADO RESPONSIVAMENTE) -->
+  <main class="w-full max-w-7xl mx-auto flex-1 flex flex-col items-center justify-center space-y-4">
+
+    <!-- DISPLAY DO CANVAS COM SCANLINE E MOLDURA HUD -->
+    <div class="w-full aspect-video max-w-5xl bg-black rounded-3xl overflow-hidden border-2 border-cyan-400/80 shadow-[0_0_60px_rgba(34,211,238,0.25)] relative flex items-center justify-center">
+      
+      <!-- O CANVAS DE RENDERIZAÇÃO REAL -->
+      <canvas id="videoCanvas" width="1920" height="1080" class="w-full h-full object-contain"></canvas>
+
+      <!-- BARRA DE STATUS SOBRE O VÍDEO -->
+      <div class="absolute top-4 left-6 right-6 flex items-center justify-between pointer-events-none text-xs font-mono">
+        <div class="flex items-center gap-2 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-cyan-500/50">
+          <span id="recDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="hudStatus" class="font-bold text-white">READY • 1080p 60 FPS</span>
+        </div>
+        <div class="bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-amber-400/50 text-amber-300 font-black">
+          TEMPO: <span id="timeDisplay">00:00 / 01:54</span>
+        </div>
+      </div>
+
+      <!-- BARRA DE PROGRESSO NO RODAPÉ DO CANVAS -->
+      <div class="absolute bottom-0 left-0 right-0 h-2 bg-slate-950 pointer-events-none">
+        <div id="videoProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 transition-all duration-100" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- PAINEL DE CONTROLE DE SLIDES & SINCRONIA MULTI-AGENT -->
+    <div class="w-full max-w-5xl bg-slate-950/90 border border-slate-800 rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+      <button onclick="pularParaCena(0)" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/30 text-left">
+        <span class="text-cyan-400 text-[10px] block font-bold">00:00 – 00:20 (20s)</span>
+        <strong class="text-white text-xs block truncate">1. Capa &amp; Problema</strong>
+        <span class="text-slate-400 text-[10px]">Slides 01 e 02</span>
+      </button>
+
+      <button onclick="pularParaCena(20)" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/30 text-left">
+        <span class="text-emerald-400 text-[10px] block font-bold">00:20 – 00:50 (30s)</span>
+        <strong class="text-white text-xs block truncate">2. 4 Perguntas &amp; Mann-Kendall</strong>
+        <span class="text-slate-400 text-[10px]">Slide 03 (p &lt; 0.05)</span>
+      </button>
+
+      <button onclick="pularParaCena(50)" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-500/30 text-left">
+        <span class="text-sky-400 text-[10px] block font-bold">00:50 – 01:25 (35s)</span>
+        <strong class="text-white text-xs block truncate">3. Arquitetura 50/50 &amp; 6 Satélites</strong>
+        <span class="text-slate-400 text-[10px]">Slides 04, 05 e 06</span>
+      </button>
+
+      <button onclick="pularParaCena(85)" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/30 text-left">
+        <span class="text-amber-400 text-[10px] block font-bold">01:25 – 01:54 (30s)</span>
+        <strong class="text-white text-xs block truncate">4. Sorocaba &amp; Pouso Nominal</strong>
+        <span class="text-slate-400 text-[10px]">Slides 07 e 08 (Living Lab)</span>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- PAINEL INFERIOR: METADADOS PRONTOS PARA O YOUTUBE -->
+  <footer class="w-full max-w-7xl mx-auto mt-4 bg-slate-950/90 border border-cyan-500/40 rounded-2xl p-4 text-xs font-mono space-y-2">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+      <span class="text-amber-300 font-black">📺 PACOTE DE PUBLICAÇÃO DO YOUTUBE (PRONTO P/ SUBIR)</span>
+      <span class="text-slate-400">Transmissão Demo Day Sorocaba: <a href="https://www.youtube.com/live/gmqNZc3LjKM?si=t79AsE4bYZjCR7hK" target="_blank" class="text-cyan-400 underline">gmqNZc3LjKM ↗</a></span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+        <strong class="text-cyan-300 block mb-1">Título do Vídeo no YouTube:</strong>
+        <p class="text-slate-200 select-all">NASA STACK BRASIL 2026 • DEMO DAY &amp; PREMIAÇÃO | Space Apps Sorocaba • MVP29</p>
+      </div>
+      <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 md:col-span-2">
+        <strong class="text-emerald-300 block mb-1">Hashtags Oficiais:</strong>
+        <p class="text-slate-200 select-all">#NASASpaceApps #SpaceAppsSorocaba #DemoDay #Inovação #AProximaFronteira #NASA #EarthScience #MannKendall #SpaceTech #MVP29</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST DE NOTIFICAÇÃO -->
+  <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-emerald-600 text-white font-mono font-bold text-xs px-5 py-2.5 rounded-full shadow-2xl opacity-0 transition-opacity pointer-events-none z-50"></div>
+
+  <!-- ========================================================================= -->
+  <!-- SCRIPT MULTI-AGENT CANVAS ENGINE (60 FPS & RECORDING)                     -->
+  <!-- ========================================================================= -->
+  <script>
+    const canvas = document.getElementById('videoCanvas');
+    const ctx = canvas.getContext('2d');
+    const DURATION = 114; // 1m54s em segundos
+    let currentTime = 0;
+    let isPlaying = false;
+    let isRecording = false;
+    let animFrame = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let customAudio = null;
+    let speechSynth = window.speechSynthesis;
+    let synthUtterance = null;
+    let audioCtx = null;
+    let synthOscillator = null;
+
+    // Linha do tempo oficial dos 8 slides (com textos sincronizados)
+    const timeline = [
+      {
+        start: 0,
+        end: 10,
+        slideNum: 1,
+        title: "NASA STACK BRASIL 2026",
+        subtitle: "O SALTO SPACETECH SOBERANO • TEAM MVP29",
+        badge: "DESAFIO: BE AN EARTH SYSTEMS TREND DETECTIVE!",
+        text: "Boa noite a todos, membros da banca e avaliadores da NASA! Sou Marcus Vinicius, comandante do time MVP29, e essa é a nossa aplicação NASA STACK 2026.",
+        details: ["Comandante: Marcus Vinicius Mattos de Pinho", "Referência: Metodologia NASA Goddard (p < 0.05)", "Pouso Nominal & Nova Era v2.0"]
+      },
+      {
+        start: 10,
+        end: 20,
+        slideNum: 2,
+        title: "O PROBLEMA CRÍTICO",
+        subtitle: "EVENTOS EXTREMOS CUSTAM CENTENAS DE BILHÕES",
+        badge: "TELEMETRIA ORBITAL EM INTELIGÊNCIA EXECUTIVA",
+        text: "Eventos climáticos extremos já custam centenas de bilhões de dólares ao planeta. O problema não é a falta de dados: a frota multibilionária da NASA gera petabytes diários, mas esses dados permanecem dispersos, subutilizados e invisíveis no solo.",
+        details: ["Petabytes diários dispersos", "Prejuízos multibilionários em secas e enchentes", "Transformação em inteligência soberana"]
+      },
+      {
+        start: 20,
+        end: 35,
+        slideNum: 3,
+        title: "AS 4 PERGUNTAS MANDATÓRIAS",
+        subtitle: "RIGOR ESTATÍSTICO MANN-KENDALL (p < 0.05)",
+        badge: "GEOLOCALIZAÇÃO: SOROCABA · SP (23.50° S, 47.45° O)",
+        text: "Para isso, cravamos no código as perguntas mandatórias da NASA: o que muda; onde muda — com geolocalização precisa a partir daqui de Sorocaba; quanto muda em magnitude física; e se é estatisticamente significativo.",
+        details: ["1. O que muda? (Variável física)", "2. Onde muda? (Sorocaba / Biomas)", "3. Quanto muda? (Magnitude)", "4. É significativo? (Mann-Kendall p < 0.05)"]
+      },
+      {
+        start: 35,
+        end: 50,
+        slideNum: 4,
+        title: "A SOLUÇÃO: 6 DISPLAYS A 60 FPS",
+        subtitle: "PROTOCOLO MSN LOOPING & DIRETRIZ OPEN SCIENCE",
+        badge: "CONFORMIDADE NASA SPD-41a • CUSTO R$ 0,00",
+        text: "Eliminamos falsos positivos através do teste não paramétrico de Mann-Kendall, exigindo p-valor menor que 0.05. Desenvolvemos uma arquitetura inovadora de processamento sem custo de matéria-prima.",
+        details: ["6 Satélites Integrados em Tempo Real", "Renderização 60 FPS Anti-Crash", "100% de conformidade NASA SPD-41a"]
+      },
+      {
+        start: 50,
+        end: 65,
+        slideNum: 5,
+        title: "RIGOR CIENTÍFICO ABSOLUTO",
+        subtitle: "LAUDO DE IA DETERMINÍSTICA SEM ALUCINAÇÃO",
+        badge: "CALIBRAÇÃO CONTRA RUÍDO TÉRMICO E SAZONAL",
+        text: "Construímos uma arquitetura pioneira 50/50: 50% de tela superior com satélite em looping e 50% telemetria estatística ao vivo.",
+        details: ["Teste Matemático de Mann-Kendall (p < 0.05)", "Coeficiente Tau calibrado", "Laudo determinístico auditável"]
+      },
+      {
+        start: 65,
+        end: 85,
+        slideNum: 6,
+        title: "ARQUITETURA 50/50 & OS 6 SATÉLITES",
+        subtitle: "50% VÍDEO DO SATÉLITE + 50% TELEMETRIA ESTATÍSTICA",
+        badge: "SENSORES DA FRONTEIRA ESPACIAL DE 2026",
+        text: "Integramos seis sensores de ponta: MODIS para fogo, POWER para temperatura, EMIT com 285 bandas para minerais críticos, além de NISAR, GRACE-FO e PACE. Com o protocolo proprietário MSN Looping, mantivemos renderização fluida a 60 FPS.",
+        details: ["MODIS (Fogo & AOD)", "POWER (Temperatura Solo)", "EMIT (285 bandas Minerais)", "NISAR, GRACE-FO e PACE"]
+      },
+      {
+        start: 85,
+        end: 100,
+        slideNum: 7,
+        title: "IMPACTO FUNCIONAL & ESG",
+        subtitle: "40% ECONOMIA DE ÁGUA NA IRRIGAÇÃO DE PRECISÃO",
+        badge: "CONTRIBUIÇÃO DIRETA AOS ODS 6, 13 E 15 DA ONU",
+        text: "O impacto é direto: até 40% de economia de água na irrigação de precisão, cumprimento das metas ODS 6, 13 e 15 da ONU e bilhões destravados em valor ESG.",
+        details: ["40% economia de água no agro", "US$ 75B+ impacto econômico", "US$ 4.7B/ano economia em dados"]
+      },
+      {
+        start: 100,
+        end: 114,
+        slideNum: 8,
+        title: "O LANÇAMENTO DE SOROCABA",
+        subtitle: "LIVING LAB DE 8.500 m² NO PARQUE TECNOLÓGICO",
+        badge: "POUSO NOMINAL & CODE FREEZE ATIVO",
+        text: "Não é um protótipo conceitual: é uma aeronave autônoma com pouso nominal e code freeze. Temos hoje um Living Lab de 8.500 m² no Parque Tecnológico de Sorocaba para validação contínua da ciência. A ciência da NASA é o nosso motor. O futuro começa agora. Muito obrigado!",
+        details: ["Polo da SpaceTech Brasileira", "Living Lab de 8.500 m² no PTS", "Ciência Espacial. Riqueza Real."]
+      }
+    ];
+
+    // Desenha o frame atual no Canvas 1920x1080
+    function drawFrame(t) {
+      // 1. Fundo do Espaço Profundo
+      const bgGrad = ctx.createLinearGradient(0, 0, 1920, 1080);
+      bgGrad.addColorStop(0, '#020617');
+      bgGrad.addColorStop(0.5, '#061329');
+      bgGrad.addColorStop(1, '#020617');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1920, 1080);
+
+      // Grid cibernético de fundo sutil
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < 1920; x += 80) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, 1080);
+        ctx.stroke();
+      }
+      for (let y = 0; y < 1080; y += 80) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(1920, y);
+        ctx.stroke();
+      }
+
+      // Estrelas estáticas / pulsação
+      for (let i = 0; i < 40; i++) {
+        const sx = (i * 137.5) % 1920;
+        const sy = (i * 219.3) % 1080;
+        const sa = 0.3 + 0.5 * Math.sin(t * 2 + i);
+        ctx.fillStyle = `rgba(255, 255, 255, ${sa})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Encontra a cena atual
+      const scene = timeline.find(s => t >= s.start && t < s.end) || timeline[timeline.length - 1];
+
+      // 2. Barra de Topo do Vídeo (Branding NASA Space Apps Sorocaba)
+      ctx.fillStyle = 'rgba(6, 16, 34, 0.9)';
+      ctx.fillRect(80, 50, 1760, 90);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(80, 50, 1760, 90);
+
+      // Logo/Texto Esquerdo Topo
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 24px "JetBrains Mono", monospace';
+      ctx.fillText('🚀 NASA SPACE APPS CHALLENGE • SOROCABA 2026', 110, 105);
+
+      // Crachá Direito Topo
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 20px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`SLIDE 0${scene.slideNum} / 08 • POUSO NOMINAL`, 1810, 105);
+      ctx.textAlign = 'left';
+
+      // 3. Moldura Central do Slide
+      const cardGrad = ctx.createLinearGradient(80, 170, 1840, 850);
+      cardGrad.addColorStop(0, 'rgba(10, 25, 47, 0.85)');
+      cardGrad.addColorStop(1, 'rgba(4, 13, 26, 0.95)');
+      ctx.fillStyle = cardGrad;
+      ctx.fillRect(80, 170, 1760, 680);
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.6)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(80, 170, 1760, 680);
+
+      // Badge da Categoria
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(120, 210, 700, 38);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px "JetBrains Mono", monospace';
+      ctx.fillText(scene.badge, 135, 236);
+
+      // Título Principal do Slide
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 58px "Inter", sans-serif';
+      ctx.fillText(scene.title, 120, 315);
+
+      // Subtítulo
+      const subGrad = ctx.createLinearGradient(120, 340, 800, 380);
+      subGrad.addColorStop(0, '#38bdf8');
+      subGrad.addColorStop(1, '#f59e0b');
+      ctx.fillStyle = subGrad;
+      ctx.font = '800 28px "Inter", sans-serif';
+      ctx.fillText(scene.subtitle, 120, 365);
+
+      // Linha Divisória
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(120, 400);
+      ctx.lineTo(1800, 400);
+      ctx.stroke();
+
+      // Caixa de Destaques / Detalhes Técnicos (Cards em Grid)
+      scene.details.forEach((item, idx) => {
+        const bx = 120 + idx * 420;
+        const by = 430;
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.8)';
+        ctx.fillRect(bx, by, 390, 110);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx, by, 390, 110);
+
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 16px "JetBrains Mono", monospace';
+        ctx.fillText(`✓ ITEM 0${idx + 1}`, bx + 20, by + 35);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '600 18px "Inter", sans-serif';
+        ctx.fillText(item, bx + 20, by + 75);
+      });
+
+      // 4. Barra Inferior de Legendas Dinâmicas (Estilo Teleprompter / CapCut)
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.95)';
+      ctx.fillRect(80, 880, 1760, 150);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(80, 880, 1760, 150);
+
+      // Ícone e Título da Legenda
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 16px "JetBrains Mono", monospace';
+      ctx.fillText('🎙️ LOCUÇÃO DO COMANDANTE MARCUS VINICIUS (DEMO DAY):', 120, 915);
+
+      // Texto Falado no Momento
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '500 24px "Inter", sans-serif';
+      wrapText(ctx, `"${scene.text}"`, 120, 955, 1680, 34);
+
+      // Marca d'água discreta de canto
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.4)';
+      ctx.font = '14px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('TEAM MVP29 • PTS SOROCABA • NASA EARTH SCIENCE', 1800, 1015);
+      ctx.textAlign = 'left';
+    }
+
+    // Função auxiliar para quebrar texto no canvas
+    function wrapText(context, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let currentY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = context.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          context.fillText(line, x, currentY);
+          line = words[n] + ' ';
+          currentY += lineHeight;
+          if (currentY > y + lineHeight * 2) break; // limita a 3 linhas
+        } else {
+          line = testLine;
+        }
+      }
+      context.fillText(line, x, currentY);
+    }
+
+    // Loop de animação
+    let lastTimestamp = 0;
+    function animLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      if (isPlaying) {
+        currentTime += dt;
+        if (currentTime >= DURATION) {
+          currentTime = DURATION;
+          pararReproducao();
+        }
+      }
+
+      drawFrame(currentTime);
+      atualizarHUD();
+
+      if (isPlaying || isRecording) {
+        animFrame = requestAnimationFrame(animLoop);
+      }
+    }
+
+    function formatTime(s) {
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+    }
+
+    function atualizarHUD() {
+      document.getElementById('timeDisplay').innerText = `${formatTime(currentTime)} / ${formatTime(DURATION)}`;
+      const pct = (currentTime / DURATION) * 100;
+      document.getElementById('videoProgressBar').style.width = `${pct}%`;
+    }
+
+    function togglePlayPreview() {
+      if (isPlaying) {
+        pararReproducao();
+      } else {
+        iniciarReproducao();
+      }
+    }
+
+    function iniciarReproducao() {
+      if (currentTime >= DURATION) currentTime = 0;
+      isPlaying = true;
+      lastTimestamp = 0;
+      document.getElementById('playIcon').innerText = '⏸';
+      document.getElementById('playLabel').innerText = 'PAUSAR';
+      document.getElementById('recDot').className = 'w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping';
+      document.getElementById('hudStatus').innerText = 'PLAYING PREVIEW...';
+
+      // Dispara locução do navegador se não houver áudio customizado
+      if (!customAudio && 'speechSynthesis' in window) {
+        iniciarVozVirtual(currentTime);
+      } else if (customAudio) {
+        customAudio.currentTime = currentTime;
+        customAudio.play();
+      }
+
+      animFrame = requestAnimationFrame(animLoop);
+    }
+
+    function pararReproducao() {
+      isPlaying = false;
+      document.getElementById('playIcon').innerText = '▶';
+      document.getElementById('playLabel').innerText = 'REPRODUZIR PREVIEW';
+      document.getElementById('recDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+      document.getElementById('hudStatus').innerText = 'READY • 1080p 60 FPS';
+      if (speechSynth) speechSynth.cancel();
+      if (customAudio) customAudio.pause();
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+      }
+    }
+
+    function pularParaCena(t) {
+      currentTime = t;
+      drawFrame(currentTime);
+      atualizarHUD();
+      if (isPlaying) {
+        if (speechSynth) speechSynth.cancel();
+        iniciarVozVirtual(currentTime);
+      }
+    }
+
+    function iniciarVozVirtual(startTime) {
+      if (!('speechSynthesis' in window)) return;
+      speechSynth.cancel();
+      const scene = timeline.find(s => startTime >= s.start && startTime < s.end) || timeline[0];
+      synthUtterance = new SpeechSynthesisUtterance(scene.text);
+      synthUtterance.lang = 'pt-BR';
+      synthUtterance.rate = 1.08;
+      synthUtterance.pitch = 0.95;
+      speechSynth.speak(synthUtterance);
+    }
+
+    function carregarAudioDoUsuario(e) {
+      const file = e.target.files[0];
+      if (file) {
+        customAudio = new Audio(URL.createObjectURL(file));
+        mostrarToast('🎤 Áudio carregado com sucesso!');
+      }
+    }
+
+    // Gravação e download do vídeo WebM/MP4
+    function gravarEBaixarVideo() {
+      currentTime = 0;
+      recordedChunks = [];
+      const stream = canvas.captureStream(60); // 60 FPS
+
+      try {
+        mediaRecorder = new MediaRecorder(stream, {
+          mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm',
+          videoBitsPerSecond: 10000000 // 10 Mbps broadcast
+        });
+      } catch (err) {
+        mediaRecorder = new MediaRecorder(stream);
+      }
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        isRecording = false;
+        document.getElementById('recordLabel').innerText = 'GRAVAR & BAIXAR VÍDEO MP4/WEBM';
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `VIDEO_OFICIAL_DEMO_DAY_NASA_SPACE_APPS_2026_TIME_MVP29.webm`;
+        a.click();
+        mostrarToast('✅ Download do vídeo iniciado! Pronto para subir ao YouTube.');
+      };
+
+      isRecording = true;
+      document.getElementById('recordLabel').innerText = '🔴 GRAVANDO 60 FPS...';
+      mediaRecorder.start();
+      iniciarReproducao();
+    }
+
+    function copiarMetadadosYouTube() {
+      const texto = `NASA STACK BRASIL 2026 • DEMO DAY & PREMIAÇÃO | Space Apps Sorocaba • MVP29
+
+🚀 Acompanhe a apresentação oficial do projeto NASA STACK BRASIL 2026 (Aeronave Autônoma PROD-002-01) no Demo Day & Premiação do NASA Space Apps Challenge Sorocaba | A Próxima Fronteira!
+
+Comandante & Founder: Marcus Vinicius Mattos de Pinho (MVP HOLDING / MVP29)
+Protocolo Científico & Referência: NASA Goddard Space Flight Center (GSFC) Open Science
+Local: Parque Tecnológico de Sorocaba (Living Lab de 8.500 m²)
+Desafio Oficial: "Be An Earth Systems Trend Detective!"
+
+⏱️ MINUTAGEM DOS SLIDES:
+00:00 - Capa Oficial & Identidade Orbital
+00:10 - O Problema Crítico: Petabytes Dispersos
+00:20 - As 4 Perguntas Mandatórias da NASA & Mann-Kendall (p < 0.05)
+00:35 - A Solução: 6 Displays a 60 FPS & Diretriz NASA SPD-41a
+00:50 - Rigor Científico: IA Determinística sem Alucinação
+01:05 - Arquitetura 50/50: MODIS, POWER, EMIT 285 bandas, NISAR, GRACE-FO e PACE
+01:25 - Impacto Funcional: 40% Economia de Água & ODS 6, 13 e 15 da ONU
+01:40 - O Lançamento de Sorocaba: Living Lab 8.500 m² no Parque Tecnológico
+
+🔗 Links Oficiais:
+• Transmissão Oficial: https://www.youtube.com/live/gmqNZc3LjKM
+• Demonstração 30s: https://youtu.be/31zPVDrPiWg
+• Repositório Submetido: https://github.com/mviniciuspinho28-mvp29/NASA-STACK
+
+#NASASpaceApps #SpaceAppsSorocaba #DemoDay #Inovação #AProximaFronteira #NASA #EarthScience #MannKendall #SpaceTech #MVP29 #Sorocaba`;
+
+      navigator.clipboard.writeText(texto).then(() => {
+        mostrarToast('📋 Metadados copiados para a área de transferência!');
+      }).catch(() => {
+        mostrarToast('Erro ao copiar. Selecione manualmente.');
+      });
+    }
+
+    function mostrarToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.opacity = '1';
+      setTimeout(() => { t.style.opacity = '0'; }, 3000);
+    }
+
+    // Inicializa desenhando o primeiro frame
+    drawFrame(0);
+  </script>
+</body>
+</html>
