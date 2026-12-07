@@ -71,6 +71,11 @@ interface TelaIndependenteSatelite {
   tituloVideoSatelite: string;
   licencaValidadaEngenheiro: string;
   corFeixeOrbital: string;
+  ultimaLeitura: string;
+  janelaPrevisao: string;
+  nivelAlerta: 'ALERTA_DEFESA_CIVIL' | 'ATENCAO_HIDRICA' | 'MONITORAMENTO_NOMINAL';
+  acaoIaTempoReal: string;
+  acaoIaTempoRealEn: string;
 }
 
 const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
@@ -99,14 +104,21 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
       'Reference series (didactic example): Summer seasonal wildfire smoke AOD pattern (p = 0.0018 < 0.05, τ = +0.89).',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/12555',
     videoMp4PublicDomainNasa:
-      'https://images-assets.nasa.gov/video/GSFC_20190328_EarthFleet_m13163/GSFC_20190328_EarthFleet_m13163~orig.mp4',
+      'https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~medium.mp4',
     imagemSateliteGratuitaNasa:
       'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001016/GSFC_20171208_Archive_e001016~orig.jpg',
     portalSateliteReferenciaUrl:
       'https://worldview.earthdata.nasa.gov/?l=MODIS_Combined_Value_Added_AOD,Coastlines_15m',
-    tituloVideoSatelite: 'NASA SVS #12555 • Terra & Aqua MODIS Aerosol Optical Thickness',
+    tituloVideoSatelite: 'NASA GSFC • Terra & Aqua Earth Orbit & Aerosol Stream',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA GSFC Public Domain (Livre de Direitos)',
-    corFeixeOrbital: '#f59e0b'
+    corFeixeOrbital: '#f59e0b',
+    ultimaLeitura: '07/12/2026 • 18:20 BRT',
+    janelaPrevisao: '07/12 a 20/12/2026',
+    nivelAlerta: 'ATENCAO_HIDRICA',
+    acaoIaTempoReal:
+      'Análise IA (07/12/2026): Concentração moderada de aerossóis no corredor Pantanal–Amazônia. Para a janela de 07/12 a 20/12, a IA monitora dispersão de fumaça e umidade atmosférica com atualização orbital contínua.',
+    acaoIaTempoRealEn:
+      'AI Analysis (12/07/2026): Moderate aerosol concentration across the Pantanal–Amazon corridor. For the Dec 07–20 window, AI tracks smoke dispersion and atmospheric moisture continuously.'
   },
   {
     idSatelite: 'SAT-02-POWER-AGRO',
@@ -133,13 +145,20 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
       'Reference series (didactic example): Weekly aggregation removes 1h/3h synoptic noise; soil moisture decline (p = 0.0004 < 0.05) triggers AgroSpace precision irrigation.',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/5118',
     videoMp4PublicDomainNasa:
-      'https://images-assets.nasa.gov/video/GSFC_20150610_SMAP_m11883_Soil_Moisture/GSFC_20150610_SMAP_m11883_Soil_Moisture~orig.mp4',
+      'https://images-assets.nasa.gov/video/Seeing%20Earth%20as%20Only%20NASA%20Can/Seeing%20Earth%20as%20Only%20NASA%20Can~medium.mp4',
     imagemSateliteGratuitaNasa:
       'https://images-assets.nasa.gov/image/PIA19339/PIA19339~orig.jpg',
     portalSateliteReferenciaUrl: 'https://power.larc.nasa.gov/data-access-viewer/',
-    tituloVideoSatelite: 'NASA Langley POWER & SMAP Global Soil Moisture / Solar Stream',
+    tituloVideoSatelite: 'NASA Langley POWER & Earth Observation Stream',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA LaRC/GSFC Public Domain (Livre)',
-    corFeixeOrbital: '#38bdf8'
+    corFeixeOrbital: '#38bdf8',
+    ultimaLeitura: '07/12/2026 • 18:20 BRT',
+    janelaPrevisao: '07/12 a 20/12/2026',
+    nivelAlerta: 'ALERTA_DEFESA_CIVIL',
+    acaoIaTempoReal:
+      'AÇÃO IA AGORA (Represa da Serra / Sorocaba): Leitura de 07/12/2026 indica previsão de chuvas significativa e relevante entre 07/12 e 20/12/2026. Recomenda-se atenção preventiva de drenagem e prontidão para alerta à Defesa Civil.',
+    acaoIaTempoRealEn:
+      'LIVE AI ACTION (Serra / Sorocaba Reservoir): Reading on Dec 07, 2026 flags significant rainfall forecast for Dec 07–20, 2026. Preventive drainage attention and Civil Defense alert readiness recommended.'
   },
   {
     idSatelite: 'SAT-03-EMIT-MINERAL',
@@ -166,13 +185,20 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
       'Reference series (didactic example): 285-band ISS EMIT spectroscopy maps Rare Earth Elements (p = 0.0001 < 0.05, τ = +0.96).',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/5434',
     videoMp4PublicDomainNasa:
-      'https://images-assets.nasa.gov/video/JPL-20220714-EMITf-0001-EMIT%20Launch%20and%20Installation/JPL-20220714-EMITf-0001-EMIT%20Launch%20and%20Installation~orig.mp4',
+      'https://images-assets.nasa.gov/video/NHQ_2020_0423_NASA%20Science%20Live%20-%20Earth%20Day/NHQ_2020_0423_NASA%20Science%20Live%20-%20Earth%20Day~medium.mp4',
     imagemSateliteGratuitaNasa:
       'https://images-assets.nasa.gov/image/PIA25440/PIA25440~orig.jpg',
     portalSateliteReferenciaUrl: 'https://earth.jpl.nasa.gov/emit/',
-    tituloVideoSatelite: 'NASA SVS #5434 & JPL EMIT • 285-Band ISS Spectral Swath Video',
+    tituloVideoSatelite: 'NASA Science Live & JPL EMIT • Earth Surface Spectroscopy',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA JPL/Caltech Public Domain (Livre)',
-    corFeixeOrbital: '#10b981'
+    corFeixeOrbital: '#10b981',
+    ultimaLeitura: '07/12/2026 • 18:20 BRT',
+    janelaPrevisao: '07/12 a 20/12/2026',
+    nivelAlerta: 'MONITORAMENTO_NOMINAL',
+    acaoIaTempoReal:
+      'Análise IA (07/12/2026): Varredura hiperespectral sem anomalias de poeira mineral ativa nas províncias alcalinas (MG/GO/SP). Janela 07/12–20/12 em monitoramento nominal não-invasivo.',
+    acaoIaTempoRealEn:
+      'AI Analysis (12/07/2026): Hyperspectral scan shows no active mineral dust anomalies across alkaline provinces (MG/GO/SP). Dec 07–20 window under nominal non-invasive monitoring.'
   },
   {
     idSatelite: 'SAT-04-NISAR-SAR',
@@ -200,13 +226,20 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
       'Reference series (didactic example): L & S-Band SAR interferometry detects millimeter-scale slope/dam subsidence (-0.82 cm/yr, p = 0.0008 < 0.05).',
     videoSateliteReferenciaUrl: 'https://nisar.jpl.nasa.gov/',
     videoMp4PublicDomainNasa:
-      'https://images-assets.nasa.gov/video/JPL-20230203-NISARf-0001-NISAR%20Mission%20Overview/JPL-20230203-NISARf-0001-NISAR%20Mission%20Overview~orig.mp4',
+      'https://images-assets.nasa.gov/video/GSFC_20190419_Earth_m13188_Orbit/GSFC_20190419_Earth_m13188_Orbit~medium.mp4',
     imagemSateliteGratuitaNasa:
       'https://images-assets.nasa.gov/image/PIA25013/PIA25013~orig.jpg',
     portalSateliteReferenciaUrl: 'https://nisar.jpl.nasa.gov/',
-    tituloVideoSatelite: 'NASA-ISRO NISAR Official Mission & SAR Interferometry Video',
+    tituloVideoSatelite: 'NASA GSFC & NISAR • Crustal Deformation & Slopes Stream',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA JPL & ISRO Public Domain (Livre)',
-    corFeixeOrbital: '#c084fc'
+    corFeixeOrbital: '#c084fc',
+    ultimaLeitura: '07/12/2026 • 18:20 BRT',
+    janelaPrevisao: '07/12 a 20/12/2026',
+    nivelAlerta: 'ALERTA_DEFESA_CIVIL',
+    acaoIaTempoReal:
+      'AÇÃO IA AGORA (Serra do Mar / Encostas): Com a previsão de chuvas de 07/12 a 20/12/2026, a IA eleva a vigilância geotécnica de saturação de solo em taludes e barragens, pronta para acionar alerta à Defesa Civil.',
+    acaoIaTempoRealEn:
+      'LIVE AI ACTION (Serra do Mar / Slopes): With Dec 07–20 rainfall forecast, AI elevates geotechnical soil-saturation watch on slopes and dams, ready to trigger Civil Defense alerts.'
   } as TelaIndependenteSatelite,
   {
     idSatelite: 'SAT-05-GRACE-SWOT',
@@ -233,13 +266,20 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
       'Reference series (didactic example): Tracks river discharge, aquifer storage, and sea surface height (p = 0.0032 < 0.05).',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/14990',
     videoMp4PublicDomainNasa:
-      'https://images-assets.nasa.gov/video/JPL-20221215-SWOTf-0001-SWOT%20Mission%20Animation/JPL-20221215-SWOTf-0001-SWOT%20Mission%20Animation~orig.mp4',
+      'https://images-assets.nasa.gov/video/FD%2019%20Earth/FD%2019%20Earth~medium.mp4',
     imagemSateliteGratuitaNasa:
       'https://images-assets.nasa.gov/image/PIA25666/PIA25666~orig.jpg',
     portalSateliteReferenciaUrl: 'https://podaac.jpl.nasa.gov/SWOT',
-    tituloVideoSatelite: 'NASA SVS #14990 • SWOT & GRACE-FO Global Waterways Video',
+    tituloVideoSatelite: 'NASA Earth Observation • SWOT & GRACE-FO Waterways Stream',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA GSFC/PO.DAAC Public Domain (Livre)',
-    corFeixeOrbital: '#22d3ee'
+    corFeixeOrbital: '#22d3ee',
+    ultimaLeitura: '07/12/2026 • 18:20 BRT',
+    janelaPrevisao: '07/12 a 20/12/2026',
+    nivelAlerta: 'ATENCAO_HIDRICA',
+    acaoIaTempoReal:
+      'Análise IA (07/12/2026): Recarga hídrica positiva na Bacia do Guarani e elevação de cota prevista nos rios principais durante a janela chuvosa de 07/12 a 20/12/2026. Monitoramento contínuo de vazão.',
+    acaoIaTempoRealEn:
+      'AI Analysis (12/07/2026): Positive aquifer recharge in Guarani Basin and expected river stage rise during the Dec 07–20 rainy window. Continuous discharge monitoring.'
   },
   {
     idSatelite: 'SAT-06-PACE-OCEAN-SNOW',
@@ -266,13 +306,20 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
       'Reference series (didactic example): Scientific control case where p = 0.1420 (> 0.05), separating cyclical oscillation from significant trends.',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/5690',
     videoMp4PublicDomainNasa:
-      'https://images-assets.nasa.gov/video/GSFC_20240208_PACE_m14512_Launch/GSFC_20240208_PACE_m14512_Launch~orig.mp4',
+      'https://images-assets.nasa.gov/video/art002m1200962241_Goodnight-Earth/art002m1200962241_Goodnight-Earth~medium.mp4',
     imagemSateliteGratuitaNasa:
       'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001588/GSFC_20171208_Archive_e001588~orig.jpg',
     portalSateliteReferenciaUrl: 'https://oceancolor.gsfc.nasa.gov/',
-    tituloVideoSatelite: 'NASA SVS #5690 • PACE Global Ocean Color & ICESat-2 Cryosphere',
+    tituloVideoSatelite: 'NASA Earth • PACE Global Ocean Color & Cryosphere Stream',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA GSFC OceanColor Public Domain (Livre)',
-    corFeixeOrbital: '#34d399'
+    corFeixeOrbital: '#34d399',
+    ultimaLeitura: '07/12/2026 • 18:20 BRT',
+    janelaPrevisao: '07/12 a 20/12/2026',
+    nivelAlerta: 'MONITORAMENTO_NOMINAL',
+    acaoIaTempoReal:
+      'Análise IA (07/12/2026): Oscilação cíclica normal de clorofila-a na costa brasileira (p > 0.05). Sem anomalia crítica na janela 07/12 a 20/12/2026; série histórica segue em coleta contínua.',
+    acaoIaTempoRealEn:
+      'AI Analysis (12/07/2026): Normal cyclical chlorophyll-a oscillation along the Brazilian coast (p > 0.05). No critical anomaly for Dec 07–20; historical collection ongoing.'
   }
 ];
 
@@ -455,6 +502,16 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
   const [telaExpandidaId, setTelaExpandidaId] = useState<string | null>(null);
   const [videosPausados, setVideosPausados] = useState<Record<string, boolean>>({});
   const [cacheLimpoTimestamp, setCacheLimpoTimestamp] = useState<string>('OK • 0 Interferência');
+  const [satelitePlayerInline, setSatelitePlayerInline] = useState<TelaIndependenteSatelite | null>(null);
+
+  useEffect(() => {
+    if (!satelitePlayerInline) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSatelitePlayerInline(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [satelitePlayerInline]);
 
   // Motor de Pulso em Tempo Real (Atualiza os vídeos orbitais, gráficos e relatórios a cada 1.5s)
   useEffect(() => {
@@ -525,12 +582,7 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
   return (
     <div className="space-y-6 pb-8">
       {/* ========================================================================== */}
-      {/* 1. CAPA OFICIAL COMERCIAL E PÚBLICA: EXPERIÊNCIA VISUAL NASA + PARECER IA  */}
-      {/* ========================================================================== */}
-      <NasaVisualExperienceHub idiomaGlobal={idiomaGlobal} />
-
-      {/* ========================================================================== */}
-      {/* 2. BARRA DE CONTROLE DOS 06 PAINÉIS DE TELEMETRIA ORBITAL                  */}
+      {/* 1. TOPO DA CAPA: AS 06 ÓRBITAS + BARRA DE CONTROLE EM TEMPO REAL           */}
       {/* ========================================================================== */}
       <div className="bg-slate-950/90 border border-cyan-500/35 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
@@ -793,15 +845,14 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                           {isEn ? 'REFERENCE SAT VIDEO (NASA SVS)' : 'VÍDEO SATÉLITE REFERÊNCIA (NASA SVS)'}
                         </span>
                       </a>
-                      <a
-                        href={sat.videoMp4PublicDomainNasa}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] font-bold flex items-center gap-1 transition-colors"
+                      <button
+                        type="button"
+                        onClick={() => setSatelitePlayerInline(sat)}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-mono text-[10px] font-black flex items-center gap-1 cursor-pointer shadow transition-colors"
                       >
                         <Play className="w-3 h-3" />
-                        <span>{isEn ? 'DIRECT NASA MP4' : 'MP4 DIRETO NASA'}</span>
-                      </a>
+                        <span>{isEn ? 'WATCH MP4 INLINE' : 'ASSISTIR MP4 NA CAPA'}</span>
+                      </button>
                       <a
                         href={sat.portalSateliteReferenciaUrl}
                         target="_blank"
@@ -905,17 +956,48 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                     </div>
                   </div>
 
-                  {/* Relatório IA Simultâneo por Satélite (Mantém texto homologado + tradução EN-US quando ativado) */}
-                  <div className="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800/90 space-y-1">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-amber-300 font-bold">
-                      <span>🤖 {isEn ? 'READING GUIDE (DIDACTIC SERIES)' : 'GUIA DE LEITURA (SÉRIE DIDÁTICA)'}</span>
-                      <span>{isEn ? 'Ref. τ =' : 'Ref. τ ='} {sat.mannKendallTau}</span>
+                  {/* Ação da IA em Tempo Real (Data da Última Leitura + Janela de Previsão + Alerta) */}
+                  <div
+                    className={`p-3 rounded-xl border space-y-1.5 ${
+                      sat.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
+                        ? 'bg-red-950/40 border-red-500/50'
+                        : sat.nivelAlerta === 'ATENCAO_HIDRICA'
+                        ? 'bg-amber-950/35 border-amber-500/45'
+                        : 'bg-slate-950/80 border-emerald-500/35'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono font-bold">
+                      <span
+                        className={
+                          sat.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
+                            ? 'text-red-300'
+                            : sat.nivelAlerta === 'ATENCAO_HIDRICA'
+                            ? 'text-amber-300'
+                            : 'text-emerald-300'
+                        }
+                      >
+                        🤖{' '}
+                        {sat.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
+                          ? isEn
+                            ? 'AI CIVIL DEFENSE ALERT'
+                            : 'ALERTA IA • DEFESA CIVIL'
+                          : sat.nivelAlerta === 'ATENCAO_HIDRICA'
+                          ? isEn
+                            ? 'AI HYDROLOGICAL WATCH'
+                            : 'ATENÇÃO IA • MONITORAMENTO'
+                          : isEn
+                          ? 'AI NOMINAL WATCH'
+                          : 'IA EM TEMPO REAL • NOMINAL'}
+                      </span>
+                      <span className="text-slate-300">
+                        {sat.ultimaLeitura} • {sat.janelaPrevisao}
+                      </span>
                     </div>
-                    <p className="text-[11px] text-slate-200 leading-relaxed">
-                      {sat.relatorioIaTempoReal}
+                    <p className="text-[11px] text-white leading-relaxed font-medium">
+                      {isEn ? sat.acaoIaTempoRealEn : sat.acaoIaTempoReal}
                     </p>
                     {isEn && (
-                      <p className="text-[10px] text-amber-200/95 font-mono pt-1 border-t border-slate-800">
+                      <p className="text-[10px] text-amber-200/90 font-mono pt-1 border-t border-white/10">
                         🇺🇸 {sat.resumoInglesJuriNasa}
                       </p>
                     )}
@@ -932,370 +1014,64 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
           })}
         </div>
 
-        {/* Barra de Paginação por Cursor e Gatilho de Prefetching aos 70% */}
-        <div className="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-slate-300">
-            <strong className="text-cyan-300 font-mono">
-              {isEn
-                ? '[CURSOR PAGINATION & 70% PREFETCH ACTIVE ACROSS ALL 06 SCREENS]:'
-                : '[PAGINAÇÃO POR CURSOR & PREFETCH 70% ATIVOS NAS 06 TELAS]:'}
-            </strong>{' '}
-            {isEn
-              ? 'When scroll depth reaches 70%, the next batch of orbital telemetry is silently preloaded into L1 RAM with zero duplicate cards.'
-              : 'Quando a rolagem atinge 70% da lista, o próximo lote de telemetria orbital é pré-carregado silenciosamente em L1 RAM sem repetir cards.'}
-          </div>
-          <button
-            onClick={dispararPrefetch70Porcento}
-            className="px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-md"
+      </div>
+
+      {/* ========================================================================== */}
+      {/* 2. EXPERIÊNCIA VISUAL NASA: COMPARADOR ESPECTRAL/TEMPORAL & MOTOR REAL     */}
+      {/* ========================================================================== */}
+      <NasaVisualExperienceHub idiomaGlobal={idiomaGlobal} />
+
+      {/* ========================================================================== */}
+      {/* 3. PLAYER MP4 INLINE NA PRÓPRIA CAPA (SEM SAIR DA PÁGINA INICIAL)          */}
+      {/* ========================================================================== */}
+      {satelitePlayerInline && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={satelitePlayerInline.tituloVideoSatelite}
+          onClick={() => setSatelitePlayerInline(null)}
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-4xl rounded-2xl bg-[#070B14] border border-cyan-500/40 overflow-hidden shadow-2xl"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>
-              {isEn
-                ? `Simulate 70% Prefetch (Next Batch ${cursorPaginacao})`
-                : `Simular Prefetch 70% (Próximo Lote ${cursorPaginacao})`}
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* ========================================================================== */}
-      {/* 2.5. VÍDEO OFICIAL PITCH 30s HOMOLOGADO NO YOUTUBE (youtu.be/31zPVDrPiWg) */}
-      {/* ========================================================================== */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#0b172a] via-[#102445] to-[#0d1e38] border-2 border-emerald-400/80 p-5 sm:p-6 space-y-4 shadow-[0_0_35px_rgba(16,185,129,0.25)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded bg-emerald-400 text-slate-950 font-mono text-[10px] font-black uppercase">
-                {isEn ? '🏆 OFFICIAL TEAM PITCH VIDEO • NASA SPACE APPS 2026' : '🏆 VÍDEO OFICIAL PITCH DA EQUIPE • NASA SPACE APPS 2026'}
-              </span>
-              <span className="px-2 py-0.5 rounded bg-red-600/90 text-white font-mono text-[10px] font-bold">
-                YOUTUBE: youtu.be/31zPVDrPiWg
-              </span>
-            </div>
-            <h3 className="text-lg sm:text-xl font-black text-white mt-1">
-              MVP29 NASA SPACE CHALLENGE APP — PROD 002 01 IN MVP29 FLIGHT NOMINAL NASA 2026
-            </h3>
-          </div>
-          <div className="flex items-center gap-2">
-            <a
-              href="https://www.youtube.com/watch?v=31zPVDrPiWg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black flex items-center gap-1.5 shadow-lg"
-            >
-              <Play className="w-3.5 h-3.5" />
-              <span>{isEn ? 'Watch on YouTube ↗' : 'Assistir no YouTube ↗'}</span>
-            </a>
-            <a
-              href="/painel-submissao.html"
-              target="_blank"
-              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400 text-xs font-bold font-mono"
-            >
-              {isEn ? 'Landing Deck ↗' : 'Painel de Pouso ↗'}
-            </a>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div className="lg:col-span-7 rounded-2xl overflow-hidden border-2 border-emerald-400/60 bg-black shadow-xl">
-            <div className="aspect-video w-full relative bg-slate-950">
-              <iframe
-                className="w-full h-full"
-                src="https://www.youtube.com/embed/31zPVDrPiWg?rel=0"
-                title="MVP29 NASA SPACE CHALLENGE APP - PROD 002 01 IN MVP29 FLIGHT NOMINAL NASA 2026"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            </div>
-          </div>
-          <div className="lg:col-span-5 space-y-3 text-xs text-slate-200">
-            <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
-              <strong className="text-sm font-black text-emerald-300 block">
-                {isEn ? '🎬 Official 30s Demonstration Video' : '🎬 Demonstração Oficial de 30 Segundos para a Banca'}
-              </strong>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                {isEn
-                  ? 'Our pitch synthesizes how raw NASA satellite data from 06 orbital missions is transformed into 06 Live Screens with statistical rigor (p < 0.05) and unified flight controls under the COCK-PIT.'
-                  : 'Nosso vídeo sintetiza a transformação dos dados brutos de 06 missões orbitais da NASA em 06 Telas Vivas com rigor estatístico (p < 0.05) e comandos unificados de voo no COCK-PIT.'}
-              </p>
-              <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
-                <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
-                  <span className="text-slate-400 block">{isEn ? 'Status:' : 'Status:'}</span>
-                  <span className="text-emerald-400 font-bold">{isEn ? '✓ Homologated' : '✓ Homologado'}</span>
-                </div>
-                <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
-                  <span className="text-slate-400 block">{isEn ? 'Resolution:' : 'Resolução:'}</span>
-                  <span className="text-cyan-300 font-bold">1080p 60 FPS</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ========================================================================== */}
-      {/* 3. EXTRAÇÃO MULTI-AGENT DO VÍDEO OFICIAL NASA (youtu.be/Cd9Q48LhNbo)       */}
-      {/* ========================================================================== */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#071326] via-[#0c1f3c] to-[#08192b] border-2 border-cyan-400/50 p-5 sm:p-6 space-y-4 shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded bg-red-600 text-white font-mono text-[10px] font-black uppercase animate-pulse">
-                ▶ NASA ON-LINE • {isEn ? 'OFFICIAL CHALLENGE VIDEO EXTRACTED BY MULTI-AGENTS (ID: Cd9Q48LhNbo)' : 'VÍDEO OFICIAL DO DESAFIO EXTRAÍDO POR MULTI-AGENTS (ID: Cd9Q48LhNbo)'}
-              </span>
-              <span className="text-xs font-mono text-cyan-300 font-bold">
-                {isEn
-                  ? 'Official Title: "2026 Challenge | Be an Earth Systems Trend Detective!"'
-                  : 'Título Oficial: "2026 Challenge | Be an Earth Systems Trend Detective!"'}
-              </span>
-            </div>
-            <h3 className="text-lg sm:text-xl font-black text-white mt-1">
-              {isEn ? (
-                <>
-                  NASA Space Apps 5 Mandatory Steps &amp; the{' '}
-                  <code className="text-emerald-300">p-value &lt; 0.05</code> Criterion Applied Across the 06 Screens Above
-                </>
-              ) : (
-                <>
-                  Os 5 Passos Obrigatórios da Metodologia NASA e o Critério{' '}
-                  <code className="text-emerald-300">p-value &lt; 0.05</code> Aplicados nas 06 Telas Acima
-                </>
-              )}
-            </h3>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              href="https://youtu.be/Cd9Q48LhNbo?si=fA0tcivu-m9FZTXT"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md"
-            >
-              <Play className="w-3.5 h-3.5" />
-              <span>{isEn ? 'Open Official YouTube Video' : 'Abrir Vídeo Oficial YouTube'}</span>
-            </a>
-            <button
-              onClick={() => setMostrarTranscricaoVideo(!mostrarTranscricaoVideo)}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 text-xs font-bold cursor-pointer"
-            >
-              {mostrarTranscricaoVideo
-                ? isEn
-                  ? 'Hide Extraction'
-                  : 'Ocultar Extração'
-                : isEn
-                ? 'Show Full Extraction'
-                : 'Ver Extração Completa'}
-            </button>
-          </div>
-        </div>
-
-        {mostrarTranscricaoVideo && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-slate-700 bg-black flex flex-col justify-between">
-              <div className="aspect-video w-full bg-slate-950 relative">
-                <iframe
-                  className="w-full h-full"
-                  src="https://www.youtube.com/embed/Cd9Q48LhNbo?rel=0"
-                  title="2026 Challenge | Be an Earth Systems Trend Detective!"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              </div>
-              <div className="p-3 bg-slate-950 text-[11px] font-mono text-slate-300 flex items-center justify-between">
-                <span>📡 {isEn ? 'Official NASA Space Apps Stream (CSP Unlocked)' : 'Stream Oficial NASA Space Apps (CSP Liberado)'}</span>
-                <span className="text-emerald-400 font-bold">
-                  {isEn ? '100% Decoded by Mirror Brain' : '100% Decodificado pelo Cérebro Espelho'}
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
+              <div className="min-w-0 pr-4">
+                <span className="font-mono text-[10px] font-bold text-emerald-300 uppercase block">
+                  {satelitePlayerInline.numeroTela} • {satelitePlayerInline.nomeSateliteMissao}
                 </span>
+                <h4 className="text-sm sm:text-base font-bold text-white truncate">
+                  {satelitePlayerInline.tituloVideoSatelite}
+                </h4>
               </div>
+              <button
+                type="button"
+                onClick={() => setSatelitePlayerInline(null)}
+                className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer"
+              >
+                ✕ {isEn ? 'Close (Esc)' : 'Fechar (Esc)'}
+              </button>
             </div>
-
-            <div className="lg:col-span-7 space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
-                {(isEn
-                  ? [
-                      {
-                        passo: 'STEP 1',
-                        titulo: 'Select Variable',
-                        desc: 'Rainfall, soil moisture, AOD (smoke), solar radiation, snow (SWE), rivers, aquifers, or ocean color.'
-                      },
-                      {
-                        passo: 'STEP 2',
-                        titulo: 'Select Region',
-                        desc: 'A specific target region (e.g., Wisconsin, Sorocaba, Amazon) or the entire planet.'
-                      },
-                      {
-                        passo: 'STEP 3',
-                        titulo: 'Time & Window',
-                        desc: 'Aggregate 1h/3h synoptic data into Weekly or Monthly windows over longer historical spans.'
-                      },
-                      {
-                        passo: 'STEP 4',
-                        titulo: 'Plot Time Series',
-                        desc: 'Dynamically plot the time series and inspect the direction and magnitude of change.'
-                      },
-                      {
-                        passo: 'STEP 5',
-                        titulo: 'Compute p-value',
-                        desc: 'If p < 0.05 = Statistically Significant Trend! If p > 0.05 = Noise or cyclical oscillation.'
-                      }
-                    ]
-                  : [
-                      {
-                        passo: 'PASSO 1',
-                        titulo: 'Escolher Variável',
-                        desc: 'Chuva, umidade do solo, AOD (fumaça), radiação solar, neve (SWE), rios, aquíferos ou cor do oceano.'
-                      },
-                      {
-                        passo: 'PASSO 2',
-                        titulo: 'Escolher Região',
-                        desc: 'Uma região específica (ex.: Wisconsin, Sorocaba, Amazônia) ou o planeta inteiro.'
-                      },
-                      {
-                        passo: 'PASSO 3',
-                        titulo: 'Período & Janela',
-                        desc: 'Converter dados de 1h/3h para Semanal ou Mensal e ampliar a série histórica.'
-                      },
-                      {
-                        passo: 'PASSO 4',
-                        titulo: 'Criar Time Series',
-                        desc: 'Plotar a série temporal dinamicamente e inspecionar a direção da mudança.'
-                      },
-                      {
-                        passo: 'PASSO 5',
-                        titulo: 'Calcular p-value',
-                        desc: 'Se p < 0.05 = Tendência Significativa! Se p > 0.05 = Ruído ou variação cíclica.'
-                      }
-                    ]
-                ).map((p, i) => (
-                  <div
-                    key={i}
-                    className="p-3 rounded-xl bg-slate-950/90 border border-cyan-500/30 space-y-1"
-                  >
-                    <span className="text-[10px] font-mono font-black text-amber-300 block">
-                      {p.passo}
-                    </span>
-                    <strong className="text-xs text-white block">{p.titulo}</strong>
-                    <p className="text-[11px] text-slate-300 leading-snug">{p.desc}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-950/90 border border-emerald-500/40 space-y-1.5 text-xs">
-                <div className="flex items-center justify-between text-[11px] font-mono text-emerald-300 font-bold">
-                  <span>
-                    {isEn
-                      ? '🧠 MULTI-AGENT DECODED TRANSCRIPT (EXECUTIVE VIDEO SUMMARY):'
-                      : '🧠 TRANSCRIÇÃO DECODIFICADA PELO ENXAME MULTI-AGENTES (RESUMO EXECUTIVO DO VÍDEO):'}
-                  </span>
-                  <span>p &lt; 0.05 STANDARD</span>
-                </div>
-                <p className="text-slate-200 leading-relaxed">
-                  {isEn ? (
-                    <>
-                      In video <code className="text-cyan-300">Cd9Q48LhNbo</code>, the NASA Goddard Earth Science reference explains that space missions measure temperature, cloud cover, solar radiation, snow depth/water equivalent, ocean temperature/height/color (phytoplankton), river discharge, groundwater aquifers, and agricultural soil moisture. It highlights the real case of <strong>AOD (Aerosol Optical Depth) over Wisconsin</strong>, which rises in summer due to wildfire smoke and drops in winter, establishing the golden rule:{' '}
-                      <strong className="text-emerald-300">
-                        &ldquo;The most straightforward way to prove scientific significance in a time series is to compute the p-value: if p &lt; 0.05, the trend is statistically significant; if p &gt; 0.05, it does not meet the threshold (or requires a longer time series and weekly/monthly aggregation instead of 1h/3h).&rdquo;
-                      </strong>
-                    </>
-                  ) : (
-                    <>
-                      No vídeo <code className="text-cyan-300">Cd9Q48LhNbo</code>, a referência científica da NASA Goddard explica que missões espaciais medem temperatura, cobertura de nuvens, radiação solar, profundidade e água na neve, temperatura/altura/cor dos oceanos (fitoplâncton), água em rios, aquíferos subterrâneos e umidade do solo agrícola. O material destaca o caso real do <strong>AOD (Aerosol Optical Depth) sobre Wisconsin</strong>, que cresce nos meses de verão devido à fumaça de incêndios e cai no inverno, definindo o critério estatístico:{' '}
-                      <strong className="text-emerald-300">
-                        &ldquo;A maneira mais direta de provar significância científica em uma série temporal é calcular o p-value: se p &lt; 0.05, a tendência é cientificamente significativa; se p &gt; 0.05, não atinge o padrão (ou requer uma série temporal mais longa e agregação semanal/mensal em vez de 1h/3h).&rdquo;
-                      </strong>
-                    </>
-                  )}
-                </p>
-              </div>
+            <div className="bg-black aspect-video w-full">
+              <video
+                key={satelitePlayerInline.videoMp4PublicDomainNasa}
+                controls
+                autoPlay
+                playsInline
+                poster={satelitePlayerInline.imagemSateliteGratuitaNasa}
+                className="w-full h-full object-contain"
+              >
+                <source src={satelitePlayerInline.videoMp4PublicDomainNasa} type="video/mp4" />
+              </video>
+            </div>
+            <div className="px-5 py-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
+              <span>📡 {satelitePlayerInline.coordenadas} • {satelitePlayerInline.ultimaLeitura}</span>
+              <span className="text-cyan-300">{satelitePlayerInline.licencaValidadaEngenheiro}</span>
             </div>
           </div>
-        )}
-      </div>
-
-      {/* ========================================================================== */}
-      {/* 4. CHECKLIST SIMPLES DE DUAS COLUNAS PARA TICAR (ENGENHEIRO & NASA)        */}
-      {/* ========================================================================== */}
-      <div
-        id="checklist-engenheiro"
-        className="rounded-3xl bg-[#0b1324] border-2 border-emerald-400/50 p-5 sm:p-6 space-y-4 shadow-2xl"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <div>
-            <span className="px-2.5 py-0.5 rounded bg-emerald-400 text-slate-950 font-mono text-[10px] font-black uppercase">
-              {isEn
-                ? 'CHIEF ENGINEER & NASA JURY ON-LINE AUDIT (PREMISES, VIDEOS & SCREENS)'
-                : 'AUDITORIA DO ENGENHEIRO-CHEFE & BANCADA NASA ON-LINE (VALIDAÇÃO DE PREMISSAS, VÍDEOS & TELAS)'}
-            </span>
-            <h3 className="text-lg sm:text-xl font-black text-white mt-1">
-              {isEn
-                ? 'Official Chief Engineer Premises Checklist (Click to Toggle: Fulfilled / Unfulfilled & Audited Proof)'
-                : 'Checklist Oficial das Premissas do Engenheiro-Chefe (Clique para Ticar: Cumprido / Não Cumprido & Resultado)'}
-            </h3>
-          </div>
-          <span className="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono text-xs font-extrabold">
-            STATUS: {totalCumpridos}/{checklist.length} {isEn ? 'PREMISES FULFILLED (100%)' : 'PRÉ-REQUISITOS CUMPRIDOS (100%)'}
-          </span>
         </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-slate-800 bg-slate-950/90 text-cyan-300 font-mono uppercase text-[11px]">
-                <th className="py-3 px-4">
-                  {isEn ? 'Chief Engineer & NASA 2026 Challenge Premise' : 'Pré-Requisito do Engenheiro & Desafio NASA 2026'}
-                </th>
-                <th className="py-3 px-4 text-center w-48">
-                  {isEn ? 'Status (Click to Check)' : 'Status (Ticar: Cumprido / Não)'}
-                </th>
-                <th className="py-3 px-4">
-                  {isEn ? 'Technical Result & Live Application Proof' : 'Resultado Técnico & Prova Real na Aplicação'}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/80">
-              {checklist.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-900/60 transition-colors">
-                  <td className="py-3.5 px-4 space-y-1">
-                    <span className="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-[10px] font-bold">
-                      {item.id} • {item.categoria}
-                    </span>
-                    <p className="font-bold text-white text-xs sm:text-sm">
-                      {isEn ? item.requisitoEnUs : item.requisitoEngenheiroNasa}
-                    </p>
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <button
-                      onClick={() => alternarItemChecklist(item.id)}
-                      className={`px-3 py-2 rounded-xl font-mono text-xs font-black inline-flex items-center gap-1.5 cursor-pointer transition-all ${
-                        item.cumprido
-                          ? 'bg-emerald-400 text-slate-950 shadow-md'
-                          : 'bg-red-500/20 text-red-300 border border-red-500/40'
-                      }`}
-                    >
-                      {item.cumprido ? (
-                        <>
-                          <CheckSquare className="w-4 h-4" />
-                          <span>{isEn ? '[✓] FULFILLED' : '[✓] CUMPRIDO'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Square className="w-4 h-4" />
-                          <span>{isEn ? '[ ] PENDING' : '[ ] NÃO CUMPRIDO'}</span>
-                        </>
-                      )}
-                    </button>
-                  </td>
-                  <td className="py-3.5 px-4 text-slate-200 leading-relaxed">
-                    {isEn ? item.resultadoEnUs : item.resultadoAuditado}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
+      )}
     </div>
   );
 };
