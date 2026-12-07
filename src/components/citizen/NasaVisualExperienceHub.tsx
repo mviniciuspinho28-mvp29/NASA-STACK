@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -12,6 +12,7 @@ import {
   Maximize2,
   MoveHorizontal,
   Orbit,
+  Play,
   Satellite,
   ShieldCheck,
   Sparkles,
@@ -21,6 +22,7 @@ import type {
   NasaMediaGalleryItem,
   NasaVisualExperienceResponse,
 } from '@/app/api/nasa-media-live/route';
+import { NasaRealStatsLab } from './NasaRealStatsLab';
 
 interface NasaVisualExperienceHubProps {
   idiomaGlobal?: 'PT-BR' | 'EN-US';
@@ -28,6 +30,8 @@ interface NasaVisualExperienceHubProps {
 
 const INITIAL_FALLBACK: NasaVisualExperienceResponse = {
   origem: 'nasa-curated-fallback',
+  apodStatus: 'fallback',
+  imagesStatus: 'fallback',
   atualizadoEm: '2026-12-07T15:00:00.000Z',
   apod: {
     id: 'apod-earth-horizon',
@@ -50,7 +54,7 @@ const INITIAL_FALLBACK: NasaVisualExperienceResponse = {
       tituloEn: 'NASA SVS • Cinematic Orbital Data Visualization',
       fonte: 'Scientific Visualization Studio (GSFC)',
       categoria: 'SVS',
-      imagemUrl: '/nasa-shuttle-cockpit-cristal-o2.jpg',
+      imagemUrl: '/cockpit-titulo-oficial-ref.jpg',
       linkOficial: 'https://svs.gsfc.nasa.gov/31348/',
       descricao:
         'Transformação de séries brutas de satélites (MODIS, EMIT, NISAR, GRACE-FO) em modelos visuais cinematográficos.',
@@ -113,19 +117,26 @@ const INITIAL_FALLBACK: NasaVisualExperienceResponse = {
   ],
 };
 
+const getGibsDateD2 = () => {
+  const d = new Date(Date.now() - 2 * 86_400_000);
+  return d.toISOString().slice(0, 10);
+};
+
+const GIBS_DATE_D2 = getGibsDateD2();
+
 const VIEWSPACE_PRESETS = [
   {
     id: 'amazon-bands721',
-    labelPt: 'Amazônia • Espectro Visível (MODIS TrueColor) vs. Infravermelho Falsa-Cor (Bands 7-2-1)',
-    labelEn: 'Amazon • Visible Spectrum (MODIS TrueColor) vs. False-Color Infrared (Bands 7-2-1)',
+    labelPt: `Amazônia (${GIBS_DATE_D2}) • Espectro Visível (MODIS TrueColor) vs. Infravermelho Falsa-Cor (Bands 7-2-1)`,
+    labelEn: `Amazon (${GIBS_DATE_D2}) • Visible Spectrum (MODIS TrueColor) vs. False-Color Infrared (Bands 7-2-1)`,
     leftLabelPt: 'VISÍVEL NATURAL (MODIS TRUECOLOR)',
     leftLabelEn: 'NATURAL VISIBLE (MODIS TRUECOLOR)',
     rightLabelPt: 'INFRAVERMELHO FALSA-COR (MODIS BANDS 7-2-1)',
     rightLabelEn: 'FALSE-COLOR INFRARED (MODIS BANDS 7-2-1)',
     leftImgUrl:
-      'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-16,-74,2,-42&TIME=2025-09-15',
+      `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-16,-74,2,-42&TIME=${GIBS_DATE_D2}`,
     rightImgUrl:
-      'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_CorrectedReflectance_Bands721&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-16,-74,2,-42&TIME=2025-09-15',
+      `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_CorrectedReflectance_Bands721&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-16,-74,2,-42&TIME=${GIBS_DATE_D2}`,
     fallbackImg: '/nasa-shuttle-cockpit-cristal-o2.jpg',
     telemetry: 'NASA GIBS • MODIS Terra 250m/500m',
     aiSummaryPt:
@@ -163,7 +174,9 @@ export const NasaVisualExperienceHub: React.FC<NasaVisualExperienceHubProps> = (
   const [presetIdx, setPresetIdx] = useState<number>(0);
   const [portalAtivoIdx, setPortalAtivoIdx] = useState<number>(0);
   const [itemLightbox, setItemLightbox] = useState<NasaMediaGalleryItem | null>(null);
+  const [lightboxUseFallbackImg, setLightboxUseFallbackImg] = useState<boolean>(false);
   const [sliderImgError, setSliderImgError] = useState<boolean>(false);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -190,13 +203,40 @@ export const NasaVisualExperienceHub: React.FC<NasaVisualExperienceHubProps> = (
   const portalAtual = data.portais3D[portalAtivoIdx] || data.portais3D[0];
   const todosItensGaleria = [data.apod, ...data.galeria];
 
-  const navegarLightbox = (delta: number) => {
+  const navegarLightbox = useCallback(
+    (delta: number) => {
+      if (!itemLightbox) return;
+      const idx = todosItensGaleria.findIndex((i) => i.id === itemLightbox.id);
+      if (idx < 0) return;
+      const next = (idx + delta + todosItensGaleria.length) % todosItensGaleria.length;
+      setLightboxUseFallbackImg(false);
+      setItemLightbox(todosItensGaleria[next]);
+    },
+    [itemLightbox, todosItensGaleria]
+  );
+
+  useEffect(() => {
     if (!itemLightbox) return;
-    const idx = todosItensGaleria.findIndex((i) => i.id === itemLightbox.id);
-    if (idx < 0) return;
-    const next = (idx + delta + todosItensGaleria.length) % todosItensGaleria.length;
-    setItemLightbox(todosItensGaleria[next]);
-  };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeBtnRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setItemLightbox(null);
+      } else if (e.key === 'ArrowLeft') {
+        navegarLightbox(-1);
+      } else if (e.key === 'ArrowRight') {
+        navegarLightbox(1);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [itemLightbox, navegarLightbox]);
 
   return (
     <section
@@ -210,10 +250,26 @@ export const NasaVisualExperienceHub: React.FC<NasaVisualExperienceHubProps> = (
             <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-mono text-[10px] font-bold tracking-widest uppercase">
               NASA STACK BRASIL • EARTH OBSERVATION HUB
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-mono text-[10px] font-bold">
-              {data.origem === 'nasa-api-live'
-                ? '● LIVE NASA APIS CONNECTED'
-                : '● DETERMINISTIC NASA ARCHIVE'}
+            <span
+              className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold border ${
+                data.apodStatus === 'live' || data.apodStatus === 'video'
+                  ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                  : data.imagesStatus === 'live'
+                  ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300'
+                  : 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+              }`}
+            >
+              {data.apodStatus === 'live' || data.apodStatus === 'video'
+                ? isEn
+                  ? '● LIVE NASA APOD + IMAGES'
+                  : '● LIVE NASA APOD + IMAGENS'
+                : data.imagesStatus === 'live'
+                ? isEn
+                  ? '● LIVE NASA IMAGES (APOD CONTINGENCY)'
+                  : '● IMAGENS NASA LIVE (APOD CONTINGÊNCIA)'
+                : isEn
+                ? '● OFFLINE CURATED CONTINGENCY'
+                : '● CONTINGÊNCIA LOCAL CURADA'}
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight uppercase text-white">
@@ -357,6 +413,9 @@ export const NasaVisualExperienceHub: React.FC<NasaVisualExperienceHubProps> = (
             </p>
           </div>
         </div>
+
+        {/* LABORATÓRIO ESTATÍSTICO REAL: MANN-KENDALL + DECLIVE DE SEN (NASA POWER 1981–ATUAL) */}
+        <NasaRealStatsLab isEn={isEn} />
       </div>
 
       {/* 3. NASA'S EYES 3D + APOD & EARTH OBSERVATORY GALLERY */}
@@ -436,7 +495,10 @@ export const NasaVisualExperienceHub: React.FC<NasaVisualExperienceHubProps> = (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setItemLightbox(item)}
+                onClick={() => {
+                  setLightboxUseFallbackImg(false);
+                  setItemLightbox(item);
+                }}
                 className="group relative rounded-xl overflow-hidden border border-white/10 bg-black text-left cursor-pointer aspect-[4/3] focus:outline-none focus:ring-2 focus:ring-cyan-400"
               >
                 <img
@@ -448,6 +510,7 @@ export const NasaVisualExperienceHub: React.FC<NasaVisualExperienceHubProps> = (
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
                 <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/75 border border-white/15 font-mono text-[9px] font-bold text-amber-300">
                   {item.categoria}
+                  {item.mediaType === 'video' ? ' • VIDEO' : ''}
                 </span>
                 <span className="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                   <Maximize2 className="w-3.5 h-3.5" />
@@ -511,21 +574,42 @@ export const NasaVisualExperienceHub: React.FC<NasaVisualExperienceHubProps> = (
                 </h4>
               </div>
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={() => setItemLightbox(null)}
-                aria-label="Close"
-                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
+                aria-label={isEn ? 'Close lightbox (Esc)' : 'Fechar visualização (Esc)'}
+                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="bg-black flex items-center justify-center max-h-[68vh]">
+            <div className="bg-black flex items-center justify-center max-h-[68vh] relative">
               <img
-                src={itemLightbox.imagemUrl}
+                src={
+                  lightboxUseFallbackImg
+                    ? itemLightbox.imagemUrl
+                    : itemLightbox.imagemHdUrl || itemLightbox.imagemUrl
+                }
+                onError={() => {
+                  if (!lightboxUseFallbackImg && itemLightbox.imagemHdUrl) {
+                    setLightboxUseFallbackImg(true);
+                  }
+                }}
                 alt={isEn ? itemLightbox.tituloEn : itemLightbox.titulo}
                 className="w-full max-h-[68vh] object-contain"
               />
+              {itemLightbox.mediaType === 'video' && itemLightbox.videoUrl && (
+                <a
+                  href={itemLightbox.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="absolute bottom-4 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center gap-2 shadow-xl"
+                >
+                  <Play className="w-4 h-4" />
+                  <span>{isEn ? 'Watch Official APOD Video' : 'Assistir Vídeo Oficial APOD'}</span>
+                </a>
+              )}
             </div>
 
             <div className="px-5 py-3.5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -539,22 +623,22 @@ export const NasaVisualExperienceHub: React.FC<NasaVisualExperienceHubProps> = (
                   rel="noopener noreferrer"
                   className="px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-mono text-xs font-bold flex items-center gap-1"
                 >
-                  <span>NASA SOURCE</span>
+                  <span>{isEn ? 'NASA SOURCE' : 'FONTE NASA'}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
                 <button
                   type="button"
                   onClick={() => navegarLightbox(-1)}
-                  className="p-2 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
-                  aria-label="Previous"
+                  className="p-2 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  aria-label={isEn ? 'Previous item' : 'Item anterior'}
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => navegarLightbox(1)}
-                  className="p-2 rounded-lg bg-cyan-400 text-slate-950 hover:bg-cyan-300 cursor-pointer"
-                  aria-label="Next"
+                  className="p-2 rounded-lg bg-cyan-400 text-slate-950 hover:bg-cyan-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  aria-label={isEn ? 'Next item' : 'Próximo item'}
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>

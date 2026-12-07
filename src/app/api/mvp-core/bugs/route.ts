@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { timingSafeEqual } from 'node:crypto';
 import {
   verificarRateLimitSeguranca,
   sanitizarInputSeguranca,
@@ -14,7 +15,10 @@ function autorizadoAdmin(request: NextRequest): boolean {
   const adminKey = process.env.MVP_ADMIN_KEY;
   if (!adminKey) return false;
   const headerKey = request.headers.get('x-mvp-admin-key');
-  return Boolean(headerKey && headerKey === adminKey);
+  if (!headerKey) return false;
+  const a = Buffer.from(headerKey, 'utf8');
+  const b = Buffer.from(adminKey, 'utf8');
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export async function GET(request: NextRequest) {

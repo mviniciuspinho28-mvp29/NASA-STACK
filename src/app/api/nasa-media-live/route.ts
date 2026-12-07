@@ -7,6 +7,9 @@ export interface NasaMediaGalleryItem {
   fonte: string;
   categoria: 'APOD' | 'Earth Observatory' | 'SVS' | 'NASA Images';
   imagemUrl: string;
+  imagemHdUrl?: string;
+  mediaType?: 'image' | 'video';
+  videoUrl?: string;
   linkOficial: string;
   descricao: string;
   descricaoEn: string;
@@ -15,6 +18,8 @@ export interface NasaMediaGalleryItem {
 
 export interface NasaVisualExperienceResponse {
   origem: 'nasa-api-live' | 'nasa-curated-fallback';
+  apodStatus: 'live' | 'video' | 'fallback';
+  imagesStatus: 'live' | 'fallback';
   atualizadoEm: string;
   apod: NasaMediaGalleryItem;
   galeria: NasaMediaGalleryItem[];
@@ -51,7 +56,7 @@ const CURATED_FALLBACK_GALERIA: NasaMediaGalleryItem[] = [
     tituloEn: 'NASA SVS • Cinematic Orbital Data Visualization',
     fonte: 'Scientific Visualization Studio (GSFC)',
     categoria: 'SVS',
-    imagemUrl: '/nasa-shuttle-cockpit-cristal-o2.jpg',
+    imagemUrl: '/cockpit-titulo-oficial-ref.jpg',
     linkOficial: 'https://svs.gsfc.nasa.gov/31348/',
     descricao:
       'Transformação de séries brutas de satélites (MODIS, EMIT, NISAR, GRACE-FO) em modelos visuais cinematográficos para análise científica.',
@@ -135,25 +140,34 @@ const PORTAIS_3D_OFICIAIS = [
 export async function GET() {
   const apiKey = process.env.NASA_API_KEY || 'DEMO_KEY';
   let origem: NasaVisualExperienceResponse['origem'] = 'nasa-curated-fallback';
+  let apodStatus: NasaVisualExperienceResponse['apodStatus'] = 'fallback';
+  let imagesStatus: NasaVisualExperienceResponse['imagesStatus'] = 'fallback';
   let apod = CURATED_FALLBACK_APOD;
   const galeria: NasaMediaGalleryItem[] = [...CURATED_FALLBACK_GALERIA];
 
   try {
     const apodRes = await fetch(
-      `https://api.nasa.gov/planetary/apod?api_key=${encodeURIComponent(apiKey)}`,
-      { signal: AbortSignal.timeout(4500) }
+      `https://api.nasa.gov/planetary/apod?api_key=${encodeURIComponent(apiKey)}&thumbs=true`,
+      { signal: AbortSignal.timeout(4500), next: { revalidate: 3600 } }
     );
     if (apodRes.ok) {
       const data = await apodRes.json();
-      if (data?.url && data?.media_type === 'image') {
+      if (data?.url && (data?.media_type === 'image' || data?.media_type === 'video')) {
         origem = 'nasa-api-live';
+        const isVideo = data.media_type === 'video';
+        apodStatus = isVideo ? 'video' : 'live';
         apod = {
           id: `apod-${data.date || 'today'}`,
           titulo: data.title || CURATED_FALLBACK_APOD.titulo,
           tituloEn: data.title || CURATED_FALLBACK_APOD.tituloEn,
-          fonte: 'NASA APOD API (api.nasa.gov)',
+          fonte: isVideo ? 'NASA APOD Video (api.nasa.gov)' : 'NASA APOD API (api.nasa.gov)',
           categoria: 'APOD',
-          imagemUrl: data.hdurl || data.url,
+          mediaType: isVideo ? 'video' : 'image',
+          videoUrl: isVideo ? data.url : undefined,
+          imagemUrl: isVideo
+            ? data.thumbnail_url || '/nasa-shuttle-cockpit-cristal-o2.jpg'
+            : data.url,
+          imagemHdUrl: isVideo ? undefined : data.hdurl || data.url,
           linkOficial: 'https://apod.nasa.gov/apod/astropix.html',
           descricao: data.explanation
             ? String(data.explanation).slice(0, 260) + '...'
@@ -172,25 +186,31 @@ export async function GET() {
   try {
     const imgRes = await fetch(
       'https://images-api.nasa.gov/search?q=Earth%20satellite%20hurricane%20observatory&media_type=image&page_size=4',
-      { signal: AbortSignal.timeout(4500) }
+      { signal: AbortSignal.timeout(4500), next: { revalidate: 3600 } }
     );
     if (imgRes.ok) {
       const json = await imgRes.json();
       const items = json?.collection?.items;
       if (Array.isArray(items) && items.length > 0) {
         origem = 'nasa-api-live';
+        imagesStatus = 'live';
         const apiItems: NasaMediaGalleryItem[] = [];
         for (const entry of items.slice(0, 4)) {
           const meta = entry?.data?.[0];
           const link = entry?.links?.[0]?.href;
           if (meta?.nasa_id && link) {
+            const hdLink = String(link).includes('~thumb.')
+              ? String(link).replace('~thumb.', '~large.')
+              : String(link);
             apiItems.push({
               id: `nasa-img-${meta.nasa_id}`,
               titulo: meta.title || 'NASA Earth Observation',
               tituloEn: meta.title || 'NASA Earth Observation',
               fonte: `NASA Images API • ${meta.center || 'NASA'}`,
               categoria: 'NASA Images',
+              mediaType: 'image',
               imagemUrl: link,
+              imagemHdUrl: hdLink,
               linkOficial: `https://images.nasa.gov/details/${meta.nasa_id}`,
               descricao: meta.description
                 ? String(meta.description).slice(0, 200) + '...'
@@ -213,6 +233,8 @@ export async function GET() {
 
   const response: NasaVisualExperienceResponse = {
     origem,
+    apodStatus,
+    imagesStatus,
     atualizadoEm: new Date().toISOString(),
     apod,
     galeria: galeria.slice(0, 6),
