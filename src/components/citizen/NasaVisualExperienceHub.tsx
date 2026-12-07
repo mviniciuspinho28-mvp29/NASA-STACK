@@ -23,6 +23,7 @@ import type {
   NasaVisualExperienceResponse,
 } from '@/app/api/nasa-media-live/route';
 import { NasaRealStatsLab } from './NasaRealStatsLab';
+import { NasaAskEarthWidget } from './NasaAskEarthWidget';
 
 interface NasaVisualExperienceHubProps {
   idiomaGlobal?: 'PT-BR' | 'EN-US';
@@ -162,6 +163,44 @@ const VIEWSPACE_PRESETS = [
       'Leitura da IA (MVP Core): A comparação entre o relevo físico (esquerda) e o mosaico VIIRS Black Marble (direita) revela a concentração urbana, eixos rodoviários e demanda energética noturna em todo o território brasileiro e Cone Sul.',
     aiSummaryEn:
       'AI Translation (MVP Core): Comparing physical terrain (left) against the VIIRS Black Marble mosaic (right) highlights urban concentration, highway corridors, and nighttime energy footprint across Brazil and South America.'
+  },
+  {
+    id: 'rondonia-temporal-2002-2025',
+    labelPt: 'Comparador Temporal • Rondônia / Amazônia (Agosto 2002 vs. Agosto 2025)',
+    labelEn: 'Temporal Comparator • Rondônia / Amazon (August 2002 vs. August 2025)',
+    leftLabelPt: 'AGOSTO 2002 (MODIS TRUECOLOR)',
+    leftLabelEn: 'AUGUST 2002 (MODIS TRUECOLOR)',
+    rightLabelPt: 'AGOSTO 2025 (MODIS TRUECOLOR)',
+    rightLabelEn: 'AUGUST 2025 (MODIS TRUECOLOR)',
+    leftImgUrl:
+      'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-13.5,-66.5,-8.0,-59.5&TIME=2002-08-15',
+    rightImgUrl:
+      'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-13.5,-66.5,-8.0,-59.5&TIME=2025-08-15',
+    fallbackImg: '/nasa-shuttle-cockpit-cristal-o2.jpg',
+    telemetry: 'NASA GIBS Time Machine • MODIS Terra 2002 ⇄ 2025',
+    aiSummaryPt:
+      'Leitura Temporal (MVP Core): Deslize o controle para comparar a mesma região de Rondônia em 15/08/2002 (esquerda) e 15/08/2025 (direita) na mesma camada MODIS TrueColor, evidenciando 23 anos de evolução territorial.',
+    aiSummaryEn:
+      'Temporal Reading (MVP Core): Slide to compare the exact same region of Rondônia on Aug 15, 2002 (left) vs. Aug 15, 2025 (right) using the same MODIS TrueColor layer, revealing 23 years of land-cover change.'
+  },
+  {
+    id: 'pantanal-temporal-2005-2025',
+    labelPt: 'Comparador Temporal • Pantanal (Setembro 2005 vs. Setembro 2025 • Bands 7-2-1)',
+    labelEn: 'Temporal Comparator • Pantanal (September 2005 vs. September 2025 • Bands 7-2-1)',
+    leftLabelPt: 'SETEMBRO 2005 (BANDS 7-2-1)',
+    leftLabelEn: 'SEPTEMBER 2005 (BANDS 7-2-1)',
+    rightLabelPt: 'SETEMBRO 2025 (BANDS 7-2-1)',
+    rightLabelEn: 'SEPTEMBER 2025 (BANDS 7-2-1)',
+    leftImgUrl:
+      'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_CorrectedReflectance_Bands721&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-20.5,-59.5,-15.5,-54.5&TIME=2005-09-15',
+    rightImgUrl:
+      'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_CorrectedReflectance_Bands721&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-20.5,-59.5,-15.5,-54.5&TIME=2025-09-15',
+    fallbackImg: '/cockpit-titulo-oficial-ref.jpg',
+    telemetry: 'NASA GIBS Time Machine • MODIS Bands 7-2-1 (2005 ⇄ 2025)',
+    aiSummaryPt:
+      'Leitura Temporal (MVP Core): Comparação infravermelha (Bands 7-2-1) do Pantanal em 2005 vs. 2025, destacando cicatrizes térmicas, áreas alagadas e alteração da cobertura vegetal ao longo de duas décadas.',
+    aiSummaryEn:
+      'Temporal Reading (MVP Core): Infrared (Bands 7-2-1) comparison of the Pantanal in 2005 vs. 2025, highlighting burn scars, wetlands, and vegetation shifts across two decades.'
   },
 ];
 
@@ -416,6 +455,9 @@ export const NasaVisualExperienceHub: React.FC<NasaVisualExperienceHubProps> = (
 
         {/* LABORATÓRIO ESTATÍSTICO REAL: MANN-KENDALL + DECLIVE DE SEN (NASA POWER 1981–ATUAL) */}
         <NasaRealStatsLab isEn={isEn} />
+
+        {/* PERGUNTE À TERRA: MVP CORE + NASA POWER */}
+        <NasaAskEarthWidget isEn={isEn} />
       </div>
 
       {/* 3. NASA'S EYES 3D + APOD & EARTH OBSERVATORY GALLERY */}
