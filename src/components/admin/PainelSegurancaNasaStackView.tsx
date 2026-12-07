@@ -192,7 +192,7 @@ export const PainelSegurancaNasaStackView: React.FC<PainelSegurancaNasaStackView
           </div>
           <p className="text-base font-extrabold text-slate-900">Sincronia Automática</p>
           <p className="text-[11px] text-slate-600">
-            Árvore <code>MVP29/</code> integrada (Prod #01 Prof. Nil + Prod #02 NASA Stack Brasil 2026).
+            Árvore <code>MVP29/</code> integrada (Prod #01 Gabinete Digital + Prod #02 NASA Stack Brasil 2026).
           </p>
         </div>
 

@@ -56,14 +56,8 @@ interface TelaIndependenteSatelite {
   unidade: string;
   resolucaoTemporal: '1h ( Horária )' | '3h ( Sinótica )' | 'Semanal (7d)' | 'Mensal (30d)';
   serieBase: number[];
-  tendenciaDirecao: 'ASCENDENTE (+)' | 'DESCENDENTE (-)' | 'SAZONAL VERÃO (+)' | 'ESTÁVEL (~)';
-  deltaAtual: string;
-  pValorCalculado: number;
-  mannKendallTau: number;
   blurHashCor: string;
   formatoImagemCdn: string;
-  relatorioIaTempoReal: string;
-  resumoInglesJuriNasa: string;
   // Campos de Vídeo 50% da Tela Validados pelo Engenheiro & Multi-Agents (100% Domínio Público NASA)
   videoSateliteReferenciaUrl: string;
   videoMp4PublicDomainNasa: string;
@@ -72,11 +66,6 @@ interface TelaIndependenteSatelite {
   tituloVideoSatelite: string;
   licencaValidadaEngenheiro: string;
   corFeixeOrbital: string;
-  ultimaLeitura: string;
-  janelaPrevisao: string;
-  nivelAlerta: 'ALERTA_DEFESA_CIVIL' | 'ATENCAO_HIDRICA' | 'MONITORAMENTO_NOMINAL';
-  acaoIaTempoReal: string;
-  acaoIaTempoRealEn: string;
 }
 
 const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
@@ -93,16 +82,8 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     unidade: 'τ_aerosol (550nm)',
     resolucaoTemporal: 'Mensal (30d)',
     serieBase: [0.18, 0.24, 0.35, 0.49, 0.62, 0.78, 0.91, 0.96],
-    tendenciaDirecao: 'SAZONAL VERÃO (+)',
-    deltaAtual: '+142,0% nos meses de verão/seca',
-    pValorCalculado: 0.0018,
-    mannKendallTau: 0.89,
     blurHashCor: 'from-amber-600/30 via-orange-900/40 to-slate-950',
     formatoImagemCdn: '?width=400&format=webp&cache=L1_RAM',
-    relatorioIaTempoReal:
-      'IA Multi-Agent (CTCI-SAT-01): Confirmado o fenômeno citado no vídeo oficial da NASA (Cd9Q48LhNbo): o AOD sobe drasticamente nos meses de verão por incêndios florestais e cai no inverno. Como p = 0.0018 (< 0.05), a tendência sazonal de verão é ESTATISTICAMENTE SIGNIFICATIVA.',
-    resumoInglesJuriNasa:
-      'Reference series (didactic example): Summer seasonal wildfire smoke AOD pattern (p = 0.0018 < 0.05, τ = +0.89).',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/12555',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~medium.mp4',
@@ -113,13 +94,6 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     tituloVideoSatelite: 'NASA GSFC • Terra & Aqua Earth Orbit & Aerosol Stream',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA GSFC Public Domain (Livre de Direitos)',
     corFeixeOrbital: '#f59e0b',
-    ultimaLeitura: '07/12/2026 • 18:20 BRT',
-    janelaPrevisao: '07/12 a 20/12/2026',
-    nivelAlerta: 'ATENCAO_HIDRICA',
-    acaoIaTempoReal:
-      'Análise IA (07/12/2026): Concentração moderada de aerossóis no corredor Pantanal–Amazônia. Para a janela de 07/12 a 20/12, a IA monitora dispersão de fumaça e umidade atmosférica com atualização orbital contínua.',
-    acaoIaTempoRealEn:
-      'AI Analysis (12/07/2026): Moderate aerosol concentration across the Pantanal–Amazon corridor. For the Dec 07–20 window, AI tracks smoke dispersion and atmospheric moisture continuously.'
   },
   {
     idSatelite: 'SAT-02-POWER-AGRO',
@@ -134,16 +108,8 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     unidade: 'kWh/m²/dia & % Vol.',
     resolucaoTemporal: 'Semanal (7d)',
     serieBase: [78, 74, 71, 68, 63, 59, 55, 52],
-    tendenciaDirecao: 'DESCENDENTE (-)',
-    deltaAtual: '-18,4% umidade no interior | -40% uso de água c/ IA',
-    pValorCalculado: 0.0004,
-    mannKendallTau: -0.86,
     blurHashCor: 'from-cyan-600/30 via-sky-900/40 to-slate-950',
     formatoImagemCdn: '?width=400&format=avif&cache=L1_RAM',
-    relatorioIaTempoReal:
-      'IA Multi-Agent (AGY-ORBIT-01): Séries semanais/mensais eliminam o ruído de 1h/3h apontado no vídeo da NASA. O teste p = 0.0004 (< 0.05) comprova tendência significativa de déficit hídrico no interior paulista, acionando irrigação de precisão AgroSpace.',
-    resumoInglesJuriNasa:
-      'Reference series (didactic example): Weekly aggregation removes 1h/3h synoptic noise; soil moisture decline (p = 0.0004 < 0.05) triggers AgroSpace precision irrigation.',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/5118',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/Seeing%20Earth%20as%20Only%20NASA%20Can/Seeing%20Earth%20as%20Only%20NASA%20Can~medium.mp4',
@@ -153,13 +119,6 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     tituloVideoSatelite: 'NASA Langley POWER & Earth Observation Stream',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA LaRC/GSFC Public Domain (Livre)',
     corFeixeOrbital: '#38bdf8',
-    ultimaLeitura: '07/12/2026 • 18:20 BRT',
-    janelaPrevisao: '07/12 a 20/12/2026',
-    nivelAlerta: 'ALERTA_DEFESA_CIVIL',
-    acaoIaTempoReal:
-      'AÇÃO IA AGORA (Represa da Serra / Sorocaba): Leitura de 07/12/2026 indica previsão de chuvas significativa e relevante entre 07/12 e 20/12/2026. Recomenda-se atenção preventiva de drenagem e prontidão para alerta à Defesa Civil.',
-    acaoIaTempoRealEn:
-      'LIVE AI ACTION (Serra / Sorocaba Reservoir): Reading on Dec 07, 2026 flags significant rainfall forecast for Dec 07–20, 2026. Preventive drainage attention and Civil Defense alert readiness recommended.'
   },
   {
     idSatelite: 'SAT-03-EMIT-MINERAL',
@@ -174,16 +133,8 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     unidade: 'Índice Espectral (0–100)',
     resolucaoTemporal: 'Mensal (30d)',
     serieBase: [18, 29, 41, 56, 70, 82, 93, 99],
-    tendenciaDirecao: 'ASCENDENTE (+)',
-    deltaAtual: '+485,4% Expansão Mapeamento Limpo Terras Raras',
-    pValorCalculado: 0.0001,
-    mannKendallTau: 0.96,
     blurHashCor: 'from-emerald-600/30 via-teal-900/40 to-slate-950',
     formatoImagemCdn: '?width=400&format=webp&cache=L1_RAM',
-    relatorioIaTempoReal:
-      'IA Multi-Agent (CFO-VAL-01): Maior significância estatística do painel (p = 0.0001 < 0.05). Demonstra crescimento consistente de +485,4% em reservas auditadas via órbita sem perfuração destrutiva.',
-    resumoInglesJuriNasa:
-      'Reference series (didactic example): 285-band ISS EMIT spectroscopy maps Rare Earth Elements (p = 0.0001 < 0.05, τ = +0.96).',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/5434',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/NHQ_2020_0423_NASA%20Science%20Live%20-%20Earth%20Day/NHQ_2020_0423_NASA%20Science%20Live%20-%20Earth%20Day~medium.mp4',
@@ -193,13 +144,6 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     tituloVideoSatelite: 'NASA Science Live & JPL EMIT • Earth Surface Spectroscopy',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA JPL/Caltech Public Domain (Livre)',
     corFeixeOrbital: '#10b981',
-    ultimaLeitura: '07/12/2026 • 18:20 BRT',
-    janelaPrevisao: '07/12 a 20/12/2026',
-    nivelAlerta: 'MONITORAMENTO_NOMINAL',
-    acaoIaTempoReal:
-      'Análise IA (07/12/2026): Varredura hiperespectral sem anomalias de poeira mineral ativa nas províncias alcalinas (MG/GO/SP). Janela 07/12–20/12 em monitoramento nominal não-invasivo.',
-    acaoIaTempoRealEn:
-      'AI Analysis (12/07/2026): Hyperspectral scan shows no active mineral dust anomalies across alkaline provinces (MG/GO/SP). Dec 07–20 window under nominal non-invasive monitoring.'
   },
   {
     idSatelite: 'SAT-04-NISAR-SAR',
@@ -214,17 +158,9 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     unidade: 'cm / ano (Resolução 0,4 cm)',
     resolucaoTemporal: 'Semanal (7d)',
     serieBase: [50, 46, 43, 39, 35, 31, 27, 23],
-    tendenciaDirecao: 'DESCENDENTE (-)',
-    deltaAtual: '-0,82 cm/ano subsidência em talude monitorado',
-    pValorCalculado: 0.0008,
-    mannKendallTau: -0.91,
     blurHashCor: 'from-purple-600/30 via-indigo-900/40 to-slate-950',
     formatoImagemCdn: '?width=400&format=avif&cache=L1_RAM',
-    relatorioIaTempoReal:
-      'IA Multi-Agent (CJGG-SHIELD-01): Tendência de recalque estrutural altamente significativa (p = 0.0008 < 0.05). Emite alerta automático preventivo com 90 dias de antecedência para a Defesa Civil 4.0.',
     resumoInglesJlesJuriNasa: '',
-    resumoInglesJuriNasa:
-      'Reference series (didactic example): L & S-Band SAR interferometry detects millimeter-scale slope/dam subsidence (-0.82 cm/yr, p = 0.0008 < 0.05).',
     videoSateliteReferenciaUrl: 'https://nisar.jpl.nasa.gov/',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/GSFC_20190419_Earth_m13188_Orbit/GSFC_20190419_Earth_m13188_Orbit~medium.mp4',
@@ -234,13 +170,6 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     tituloVideoSatelite: 'NASA GSFC & NISAR • Crustal Deformation & Slopes Stream',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA JPL & ISRO Public Domain (Livre)',
     corFeixeOrbital: '#c084fc',
-    ultimaLeitura: '07/12/2026 • 18:20 BRT',
-    janelaPrevisao: '07/12 a 20/12/2026',
-    nivelAlerta: 'ALERTA_DEFESA_CIVIL',
-    acaoIaTempoReal:
-      'AÇÃO IA AGORA (Serra do Mar / Encostas): Com a previsão de chuvas de 07/12 a 20/12/2026, a IA eleva a vigilância geotécnica de saturação de solo em taludes e barragens, pronta para acionar alerta à Defesa Civil.',
-    acaoIaTempoRealEn:
-      'LIVE AI ACTION (Serra do Mar / Slopes): With Dec 07–20 rainfall forecast, AI elevates geotechnical soil-saturation watch on slopes and dams, ready to trigger Civil Defense alerts.'
   } as TelaIndependenteSatelite,
   {
     idSatelite: 'SAT-05-GRACE-SWOT',
@@ -255,16 +184,8 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     unidade: 'cm Equivalente H₂O',
     resolucaoTemporal: 'Mensal (30d)',
     serieBase: [38, 42, 47, 53, 58, 64, 71, 77],
-    tendenciaDirecao: 'ASCENDENTE (+)',
-    deltaAtual: '+4,2 cm recarga em zona sul do Aquífero | +3,4 mm/ano Nível do Mar',
-    pValorCalculado: 0.0032,
-    mannKendallTau: 0.84,
     blurHashCor: 'from-blue-600/30 via-cyan-900/40 to-slate-950',
     formatoImagemCdn: '?width=400&format=webp&cache=L2_DISK',
-    relatorioIaTempoReal:
-      'IA Multi-Agent (CTCI-SAT-01): Atende diretamente ao trecho do vídeo da NASA sobre água transportada por rios, água armazenada no subsolo e altura da superfície oceânica (p = 0.0032 < 0.05).',
-    resumoInglesJuriNasa:
-      'Reference series (didactic example): Tracks river discharge, aquifer storage, and sea surface height (p = 0.0032 < 0.05).',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/14990',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/FD%2019%20Earth/FD%2019%20Earth~medium.mp4',
@@ -274,13 +195,6 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     tituloVideoSatelite: 'NASA Earth Observation • SWOT & GRACE-FO Waterways Stream',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA GSFC/PO.DAAC Public Domain (Livre)',
     corFeixeOrbital: '#22d3ee',
-    ultimaLeitura: '07/12/2026 • 18:20 BRT',
-    janelaPrevisao: '07/12 a 20/12/2026',
-    nivelAlerta: 'ATENCAO_HIDRICA',
-    acaoIaTempoReal:
-      'Análise IA (07/12/2026): Recarga hídrica positiva na Bacia do Guarani e elevação de cota prevista nos rios principais durante a janela chuvosa de 07/12 a 20/12/2026. Monitoramento contínuo de vazão.',
-    acaoIaTempoRealEn:
-      'AI Analysis (12/07/2026): Positive aquifer recharge in Guarani Basin and expected river stage rise during the Dec 07–20 rainy window. Continuous discharge monitoring.'
   },
   {
     idSatelite: 'SAT-06-PACE-OCEAN-SNOW',
@@ -295,16 +209,8 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     unidade: 'mg/m³ & mm SWE',
     resolucaoTemporal: 'Semanal (7d)',
     serieBase: [44, 45, 43, 46, 44, 45, 47, 46],
-    tendenciaDirecao: 'ESTÁVEL (~)',
-    deltaAtual: '+1,2% oscilação natural cíclica (Necessita Série Mais Longa)',
-    pValorCalculado: 0.142,
-    mannKendallTau: 0.18,
     blurHashCor: 'from-teal-600/30 via-emerald-950/40 to-slate-950',
     formatoImagemCdn: '?width=400&format=avif&cache=L2_DISK',
-    relatorioIaTempoReal:
-      'IA Multi-Agent (MKT-CHANNEL-01): Exemplo didático crucial do vídeo da NASA! Aqui p = 0.1420 (> 0.05), portanto NÃO É ESTATISTICAMENTE SIGNIFICATIVO na janela curta — demonstrando que o nosso motor distingue tendência real de variação cíclica normal!',
-    resumoInglesJuriNasa:
-      'Reference series (didactic example): Scientific control case where p = 0.1420 (> 0.05), separating cyclical oscillation from significant trends.',
     videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/5690',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/art002m1200962241_Goodnight-Earth/art002m1200962241_Goodnight-Earth~medium.mp4',
@@ -314,13 +220,6 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     tituloVideoSatelite: 'NASA Earth • PACE Global Ocean Color & Cryosphere Stream',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA GSFC OceanColor Public Domain (Livre)',
     corFeixeOrbital: '#34d399',
-    ultimaLeitura: '07/12/2026 • 18:20 BRT',
-    janelaPrevisao: '07/12 a 20/12/2026',
-    nivelAlerta: 'MONITORAMENTO_NOMINAL',
-    acaoIaTempoReal:
-      'Análise IA (07/12/2026): Oscilação cíclica normal de clorofila-a na costa brasileira (p > 0.05). Sem anomalia crítica na janela 07/12 a 20/12/2026; série histórica segue em coleta contínua.',
-    acaoIaTempoRealEn:
-      'AI Analysis (12/07/2026): Normal cyclical chlorophyll-a oscillation along the Brazilian coast (p > 0.05). No critical anomaly for Dec 07–20; historical collection ongoing.'
   }
 ];
 
@@ -720,7 +619,8 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
               })
               .join(' ');
 
-            const significativo = sat.pValorCalculado < 0.05;
+            // Sem p fixo: a cor indica apenas se a série exibida é real (ao vivo) ou ilustrativa.
+            const significativo = usandoSerieReal;
             const scanX = pausado ? 180 : 40 + ((tickTempoReal * 28 + idx * 55) % 280);
             const satX = pausado ? 180 : 35 + ((tickTempoReal * 22 + idx * 45) % 290);
             const satY = 38 + Math.sin((tickTempoReal + idx) * 0.6) * 14;
@@ -948,8 +848,8 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                             ? `LIVE SERIES • ${live?.valorPrincipal}`
                             : `SÉRIE REAL AO VIVO • ${live?.valorPrincipal}`
                           : isEn
-                          ? `Didactic reference series • p=${sat.pValorCalculado.toFixed(4)}`
-                          : `Série de referência didática • p=${sat.pValorCalculado.toFixed(4)}`}
+                          ? 'Illustrative series (no live reading)'
+                          : 'Série ilustrativa (sem leitura ao vivo)'}
                       </span>
                     </div>
 
@@ -998,14 +898,18 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
 
                     <div className="flex items-center justify-between text-[10px] font-mono text-slate-300 pt-1 border-t border-slate-900">
                       <span>📍 {sat.regiaoMonitorada}</span>
-                      <strong className="text-emerald-300">{sat.deltaAtual}</strong>
+                      <strong className={usandoSerieReal ? 'text-emerald-300' : 'text-amber-300'}>
+                        {usandoSerieReal
+                          ? isEn ? 'Real data' : 'Dado real'
+                          : isEn ? 'Illustrative' : 'Ilustrativo'}
+                      </strong>
                     </div>
                   </div>
 
                   {/* Leitura & Ação da IA em Tempo Real (100% Real ou "Não sei" honesto na data exata) */}
                   <div
                     className={`p-3 rounded-xl border space-y-1.5 ${
-                      live?.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
+                      live?.nivelAlerta === 'CHUVA_FORTE_PREVISTA'
                         ? 'bg-red-950/40 border-red-500/50'
                         : live?.nivelAlerta === 'ATENCAO_HIDRICA'
                         ? 'bg-amber-950/35 border-amber-500/45'
@@ -1017,7 +921,7 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                     <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono font-bold">
                       <span
                         className={
-                          live?.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
+                          live?.nivelAlerta === 'CHUVA_FORTE_PREVISTA'
                             ? 'text-red-300'
                             : live?.nivelAlerta === 'ATENCAO_HIDRICA'
                             ? 'text-amber-300'
@@ -1035,10 +939,10 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                           ? isEn
                             ? 'NO LIVE READING'
                             : 'SEM LEITURA AO VIVO'
-                          : live.nivelAlerta === 'ALERTA_DEFESA_CIVIL'
+                          : live.nivelAlerta === 'CHUVA_FORTE_PREVISTA'
                           ? isEn
-                            ? 'LIVE AI • CIVIL DEFENSE WATCH'
-                            : 'IA AO VIVO • ATENÇÃO DEFESA CIVIL'
+                            ? 'FORECAST • HEAVY RAIN (NOT AN OFFICIAL ALERT)'
+                            : 'PREVISÃO • CHUVA FORTE (NÃO É ALERTA OFICIAL)'
                           : live.nivelAlerta === 'ATENCAO_HIDRICA'
                           ? isEn
                             ? 'LIVE AI • ELEVATED WATCH'
@@ -1080,7 +984,9 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                   {/* Rodapé Técnico de Otimização de Imagem/Cache do Card */}
                   <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1">
                     <span>CDN: {sat.formatoImagemCdn}</span>
-                    <span className="text-cyan-300 font-bold">{sat.tendenciaDirecao}</span>
+                    <span className="text-cyan-300 font-bold">
+                      {isEn ? 'Trend test: Real Stats Lab' : 'Teste de tendência: Laboratório Estatístico'}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1140,7 +1046,10 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
               </video>
             </div>
             <div className="px-5 py-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
-              <span>📡 {satelitePlayerInline.coordenadas} • {satelitePlayerInline.ultimaLeitura}</span>
+              <span>📡 {satelitePlayerInline.coordenadas}
+                {liveCards[satelitePlayerInline.idSatelite]?.atualizadoEmBrt
+                  ? ` • ${liveCards[satelitePlayerInline.idSatelite]?.atualizadoEmBrt}`
+                  : ''}</span>
               <span className="text-cyan-300">{satelitePlayerInline.licencaValidadaEngenheiro}</span>
             </div>
           </div>

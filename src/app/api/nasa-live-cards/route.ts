@@ -7,7 +7,7 @@ export interface LiveCardTelemetry {
   atualizadoEmIso: string;
   atualizadoEmBrt: string;
   janelaPrevisao: string;
-  nivelAlerta: 'ALERTA_DEFESA_CIVIL' | 'ATENCAO_HIDRICA' | 'MONITORAMENTO_NOMINAL' | 'INDISPONIVEL';
+  nivelAlerta: 'CHUVA_FORTE_PREVISTA' | 'ATENCAO_HIDRICA' | 'MONITORAMENTO_NOMINAL' | 'INDISPONIVEL';
   valorPrincipal: string;
   serieReal?: number[];
   resumoPt: string;
@@ -134,7 +134,9 @@ export async function GET(request: NextRequest) {
       dates.length >= 2
         ? `${formatDateBr(dates[0])} a ${formatDateBr(dates[dates.length - 1])}`
         : '14 dias';
-    const alertaChuva = total14d >= 80 || maxDaily >= 30;
+    // Limiar de chuva forte em um único dia (50 mm/dia). Acumulado de 14 dias não dispara aviso:
+    // 80 mm em 14 dias é volume normal no verão de Sorocaba.
+    const alertaChuva = maxDaily >= 50;
 
     cards['SAT-02-POWER-AGRO'] = {
       idSatelite: 'SAT-02-POWER-AGRO',
@@ -143,7 +145,7 @@ export async function GET(request: NextRequest) {
       atualizadoEmIso,
       atualizadoEmBrt,
       janelaPrevisao: janela,
-      nivelAlerta: alertaChuva ? 'ALERTA_DEFESA_CIVIL' : 'MONITORAMENTO_NOMINAL',
+      nivelAlerta: alertaChuva ? 'CHUVA_FORTE_PREVISTA' : 'MONITORAMENTO_NOMINAL',
       valorPrincipal: `${Number(cur?.temperature_2m ?? 0).toFixed(1)}°C agora | ${total14d.toFixed(
         1
       )} mm (14d)`,
@@ -154,18 +156,18 @@ export async function GET(request: NextRequest) {
         1
       )} mm (pico de ${maxDaily.toFixed(1)} mm em ${peakDate}). ${
         alertaChuva
-          ? 'Previsão de chuvas significativa e relevante: atenção preventiva e prontidão para eventual alerta à Defesa Civil.'
-          : 'Sem volume crítico previsto para Defesa Civil nesta janela.'
-      }`,
+          ? 'Há previsão de chuva forte (50 mm ou mais em um dia). Isto é uma previsão meteorológica, não um alerta oficial: siga a Defesa Civil (199) e o Cemaden.'
+          : 'Sem previsão de chuva forte (50 mm ou mais em um dia) nesta janela.'
+      } Fonte: modelo de previsão, não alerta oficial.`,
       resumoEn: `Live reading at ${atualizadoEmBrt} (Sorocaba/Serra Reservoir): ${Number(
         cur?.temperature_2m ?? 0
       ).toFixed(1)}°C now. For ${janela}, cumulative forecast is ${total14d.toFixed(
         1
       )} mm (peak ${maxDaily.toFixed(1)} mm on ${peakDate}). ${
         alertaChuva
-          ? 'Significant rainfall forecast: preventive attention and Civil Defense readiness recommended.'
-          : 'No critical rainfall volume forecast for Civil Defense in this window.'
-      }`,
+          ? 'Heavy rain forecast (50 mm or more in one day). This is a weather forecast, not an official alert: follow Civil Defense (199) and Cemaden.'
+          : 'No heavy rain (50 mm or more in one day) forecast in this window.'
+      } Source: forecast model, not an official alert.`,
     };
   } else {
     cards['SAT-02-POWER-AGRO'] = {
@@ -217,7 +219,7 @@ export async function GET(request: NextRequest) {
       dates.length >= 2
         ? `${formatDateBr(dates[0])} a ${formatDateBr(dates[dates.length - 1])}`
         : '14 dias';
-    const riscoChuva = total14d >= 90 || maxDaily >= 35;
+    const riscoChuva = maxDaily >= 50;
 
     cards['SAT-04-NISAR-SAR'] = {
       idSatelite: 'SAT-04-NISAR-SAR',
@@ -226,15 +228,15 @@ export async function GET(request: NextRequest) {
       atualizadoEmIso,
       atualizadoEmBrt,
       janelaPrevisao: janela,
-      nivelAlerta: riscoChuva ? 'ALERTA_DEFESA_CIVIL' : 'MONITORAMENTO_NOMINAL',
+      nivelAlerta: riscoChuva ? 'CHUVA_FORTE_PREVISTA' : 'MONITORAMENTO_NOMINAL',
       valorPrincipal: `Chuva 14d: ${total14d.toFixed(1)} mm (InSAR N/D)`,
       serieReal: rains.slice(0, 8).map((v) => Number(v.toFixed(1))),
       resumoPt: `Em ${atualizadoEmBrt}: não sei informar deformação InSAR em tempo real (sem stream público contínuo do NISAR). Porém, a previsão real de chuvas na região (${janela}) soma ${total14d.toFixed(
         1
-      )} mm${riscoChuva ? ' — atenção preventiva para saturação de encostas (Defesa Civil).' : '.'}`,
+      )} mm${riscoChuva ? ', com previsão de chuva forte (50 mm ou mais em um dia). Isto é previsão, não alerta oficial: siga a Defesa Civil (199) e o Cemaden.' : '.'}`,
       resumoEn: `At ${atualizadoEmBrt}: live InSAR deformation is unavailable (no continuous NISAR stream). However, real 14-day rainfall forecast (${janela}) totals ${total14d.toFixed(
         1
-      )} mm${riscoChuva ? ' — preventive slope saturation watch (Civil Defense).' : '.'}`,
+      )} mm${riscoChuva ? ', with heavy rain forecast (50 mm or more in one day). Forecast only, not an official alert: follow Civil Defense (199) and Cemaden.' : '.'}`,
     };
   } else {
     cards['SAT-04-NISAR-SAR'] = {

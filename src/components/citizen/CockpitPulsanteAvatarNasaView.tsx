@@ -174,9 +174,9 @@ const AMBIENTES_COCKPIT_PULSANTE: AmbienteCockpit[] = [
     textoBotaoProfundo: 'Ver Matriz Completa dos 5 Produtos Derivados',
     metricasVitais: [
       { rotulo: 'Produtos Derivados', valor: '05 Ativos', detalhe: 'Clima, Agro, Edu, Bio, Minerais' },
-      { rotulo: 'Arena Phygital', valor: '8.500 m²', detalhe: 'Sorocaba/SP (200 Leads Reais)' },
+      { rotulo: 'Arena Phygital', valor: '8.500 m²', detalhe: 'Sorocaba/SP (MVP28)' },
       { rotulo: 'Economia Hídrica', valor: '-40% Água', detalhe: 'AgroSpace p/ Produtor Rural' },
-      { rotulo: 'OPEX Cloud Total', valor: 'R$ 150/mês', detalhe: 'Margem Bruta > 90% (Damodaran)' }
+      { rotulo: 'Dados Abertos', valor: 'APIs NASA', detalhe: 'Domínio público (17 U.S.C. § 105)' }
     ],
     cardsSinteticos: [
       {
@@ -209,7 +209,7 @@ const AMBIENTES_COCKPIT_PULSANTE: AmbienteCockpit[] = [
           'Entregue na nuvem ou em Appliance Físico (MVP-OS Box com Kernel Linux próprio), pronto para governos, escolas e centros de pesquisa no mundo todo.',
         imagemNasaUrl:
           'https://images-assets.nasa.gov/image/jsc2023e061544/jsc2023e061544~medium.jpg',
-        fonteOficial: 'MVP HOLDING • Doutrina CFO Aswath Damodaran',
+        fonteOficial: 'MVP HOLDING',
         linkProva: 'https://www.nasa.gov/technology/'
       }
     ]

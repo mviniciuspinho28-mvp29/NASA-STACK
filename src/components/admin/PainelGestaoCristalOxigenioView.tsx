@@ -274,12 +274,12 @@ const ORQUESTRACAO_CONSELHOS_DESTINO = [
     entregavelPronto: 'Nave Autônoma Pronta + CSP Estrito + SVG/Canvas Eco-Mode 60 FPS'
   },
   {
-    conselho: '3. 💰 Conselho CFO (Escola Aswath Damodaran)',
+    conselho: '3. 💰 Conselho CFO',
     callsignNasa: 'RESOURCES & MISSION ECONOMY',
     nivelOxigenio: '100% NOMINAL',
     missaoEmCurso:
-      'Blindar a sustentabilidade financeira: Custo de APIs R$ 0,00 + OPEX Cloud R$ 150/mês + Margem Bruta 90–96% nos 5 Derivados + Tração Real (ALESP + 200 Leads Arena 8.500m²).',
-    entregavelPronto: 'Valuation & Unit Economics auditados para o júri global'
+      'Sustentabilidade financeira com dados abertos e gratuitos da NASA (domínio público) e infraestrutura enxuta. Indicadores financeiros detalhados ficam em área interna reservada.',
+    entregavelPronto: 'Modelo de negócio enxuto (detalhes internos reservados)'
   },
   {
     conselho: '4. 🎯 CEO de Marketing, Growth & Editora (MVP Publishing)',
@@ -455,7 +455,7 @@ export const PainelGestaoCristalOxigenioView: React.FC<PainelGestaoCristalOxigen
           </div>
         </div>
 
-        {/* CARD 2 (5 Colunas): CREDENCIAL FÍSICA DO ENGENHEIRO & DR. JAMES ACKER (NASA GODDARD) */}
+        {/* CARD 2 (5 Colunas): REFERÊNCIA CIENTÍFICA PÚBLICA (VÍDEO DO DESAFIO NASA — SEM VÍNCULO INSTITUCIONAL) */}
         <div className="lg:col-span-5 rounded-3xl bg-gradient-to-br from-[#071a24] via-[#0d2838] to-[#06131c] border-2 border-emerald-400 p-5 flex flex-col justify-between gap-3 shadow-[0_0_50px_rgba(16,185,129,0.2)] relative">
           <div className="w-24 h-3.5 mx-auto -mt-7 mb-1 rounded-full bg-gradient-to-r from-slate-400 via-white to-slate-400 border-2 border-slate-700 shadow" />
 
@@ -463,8 +463,8 @@ export const PainelGestaoCristalOxigenioView: React.FC<PainelGestaoCristalOxigen
             <div className="flex items-center justify-between border-b border-emerald-500/30 pb-2">
               <span className="px-2.5 py-0.5 rounded bg-emerald-400 text-slate-950 font-mono text-[10px] font-black uppercase">
                 {isEn
-                  ? '🛰️ PHYSICAL SCIENTIFIC CREDENTIAL #02 • CHIEF ENGINEER & NASA GSFC'
-                  : '🛰️ CREDENCIAL FÍSICA #02 • ENGENHEIRO & NASA GSFC'}
+                  ? '🛰️ SCIENTIFIC REFERENCE • NASA CHALLENGE VIDEO'
+                  : '🛰️ REFERÊNCIA CIENTÍFICA • VÍDEO DO DESAFIO NASA'}
               </span>
               <span className="text-[10px] font-mono text-cyan-300 font-bold">
                 ✓ ENG-CHIEF-MVP29-002
@@ -472,31 +472,28 @@ export const PainelGestaoCristalOxigenioView: React.FC<PainelGestaoCristalOxigen
             </div>
 
             <div className="grid grid-cols-12 gap-3.5 items-center">
-              <div className="col-span-5 rounded-2xl overflow-hidden border-2 border-emerald-400 h-44 bg-slate-950 shadow-lg relative">
-                <img
-                  src="/avatar-engenheiro-acker.jpg"
-                  alt="Dr. James Acker — Senior Support Scientist at NASA Goddard Space Flight Center"
-                  className="w-full h-full object-cover object-center"
-                />
+              <div className="col-span-5 rounded-2xl overflow-hidden border-2 border-emerald-400 h-44 bg-slate-950 shadow-lg relative flex items-center justify-center">
+                <span className="text-6xl" aria-hidden="true">🛰️</span>
                 <div className="absolute bottom-0 inset-x-0 bg-slate-950/85 p-1 text-center">
                   <span className="text-[9px] font-mono text-emerald-300 font-bold">
-                    NASA GODDARD GSFC
+                    {isEn ? 'PUBLIC REFERENCE' : 'REFERÊNCIA PÚBLICA'}
                   </span>
                 </div>
               </div>
 
               <div className="col-span-7 space-y-1.5 text-xs">
                 <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[9px] font-black">
-                  IDENTIDADE CIENTÍFICA REVELADA (Cd9Q48LhNbo)
+                  {isEn ? 'CHALLENGE VIDEO (Cd9Q48LhNbo)' : 'VÍDEO DO DESAFIO (Cd9Q48LhNbo)'}
                 </span>
                 <h3 className="text-base font-black text-white leading-tight">
-                  Dr. James Acker &amp; Engenheiro-Chefe MVP29
+                  {isEn ? 'Method from the official NASA challenge' : 'Método do desafio oficial da NASA'}
                 </h3>
-                <p className="text-[11px] text-emerald-300 font-bold">
-                  Senior Support Scientist at NASA&apos;s Goddard Space Flight Center
-                </p>
                 <p className="text-[11px] text-slate-200 leading-snug">
-                  Mentor científico oficial do desafio <em>&ldquo;Be an Earth Systems Trend Detective!&rdquo;</em> ao lado do nosso <strong>Engenheiro-Chefe Residente</strong> e dos <strong>5 Conselhos (Multi-Agents)</strong>.
+                  {isEn ? (
+                    <>We follow the method presented in NASA&apos;s public video for the <em>&ldquo;Be an Earth Systems Trend Detective!&rdquo;</em> challenge. MVP29 has no affiliation with NASA or with the scientists who appear in the video.</>
+                  ) : (
+                    <>Seguimos o método apresentado no vídeo público da NASA para o desafio <em>&ldquo;Be an Earth Systems Trend Detective!&rdquo;</em>. A MVP29 não tem vínculo com a NASA nem com os cientistas que aparecem no vídeo.</>
+                  )}
                 </p>
               </div>
             </div>
@@ -635,10 +632,10 @@ export const PainelGestaoCristalOxigenioView: React.FC<PainelGestaoCristalOxigen
               },
               {
                 mfd: isEn ? 'MFD-07 • DAMODARAN CFO' : 'MFD-07 • CFO DAMODARAN',
-                kpi: isEn ? 'MARGIN 90%–96%' : 'MARGEM 90%–96%',
-                resumo: isEn ? 'Data $0.00 + Cloud $30/mo | Closed Pipeline + 200 Arena Leads' : 'Dados R$ 0,00 + Cloud R$ 150/mês | ALESP Fechado + 200 Leads Arena',
+                kpi: isEn ? 'LEAN MODEL' : 'MODELO ENXUTO',
+                resumo: isEn ? 'Open NASA data (public domain) | Financial details kept internal' : 'Dados abertos NASA (domínio público) | Detalhes financeiros reservados',
                 abaAlvo: 'orquestracao_destino' as const,
-                status: 'R$ 3.66M A3'
+                status: isEn ? 'INTERNAL' : 'INTERNO'
               },
               {
                 mfd: isEn ? 'MFD-08 • MARKETING CEO' : 'MFD-08 • CEO MARKETING',
