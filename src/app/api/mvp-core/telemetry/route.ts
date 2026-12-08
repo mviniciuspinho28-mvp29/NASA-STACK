@@ -32,7 +32,7 @@ const TELEMETRIA_PADRAO_6_SATELITES = [
     unidade: 'AOD 550nm',
     pValue: 0.0018,
     significativo: true,
-    status: 'ALERTA_PLUMA_QUEIMADA'
+    status: 'ILUSTRATIVO_PLUMA_QUEIMADA'
   },
   {
     id: 'TEL-02-POWER',
@@ -54,7 +54,7 @@ const TELEMETRIA_PADRAO_6_SATELITES = [
     unidade: 'ppm Ce/Nd',
     pValue: 0.0001,
     significativo: true,
-    status: 'ASSINATURA_MINERAL_CONFIRMADA'
+    status: 'ILUSTRATIVO_ASSINATURA_MINERAL'
   },
   {
     id: 'TEL-04-NISAR',

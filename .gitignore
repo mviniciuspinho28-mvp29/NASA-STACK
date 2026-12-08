@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# governanca local (nao versionar em repositorio publico)
+CHECKPOINT_KPI_ROTA_01_ENGINE.md

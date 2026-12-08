@@ -75,7 +75,7 @@ export const REGISTRO_DIREITO_INTELECTUAL_MVP29 = {
         '73.19-0-02 — Marketing Intelligence, Promoção e Live Marketing Phygital'
       ],
       produtosAtivos: [
-        'Produto #01 (MVP29-PROD-001 — Política Passado a Limpo): Gabinete Inteligente do Vereador Professor Nil (168 atos oficiais da Câmara de Araçoiaba da Serra reconhecidos)',
+        'Produto #01 (MVP29-PROD-001): Gabinete Digital (GovTech parlamentar)',
         'Produto #02 (MVP29-PROD-002 — NASA STACK BRASIL 2026): Central Ao Vivo SERVIR/EOS + Radar NISAR + Defesa Planetária DART/Hera (Novembro 2026)'
       ]
     }
