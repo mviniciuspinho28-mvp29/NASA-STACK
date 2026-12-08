@@ -29,7 +29,18 @@ import {
   MODULOS_CENTRAL_AO_VIVO_MVP01,
   REGISTRO_DIREITO_INTELECTUAL_MVP29
 } from '../../lib/nasaStackService';
-import { OrbitalGlobe3DCanvas, type GlobeLayer } from './OrbitalGlobe3DCanvas';
+import dynamic from 'next/dynamic';
+import type { GlobeLayer } from './OrbitalGlobe3DCanvas';
+
+// Three.js (~550 KB) só é baixado quando o globo aparece (P2, auditoria 08/12/2026)
+const OrbitalGlobe3DCanvas = dynamic(() => import('./OrbitalGlobe3DCanvas').then((m) => m.OrbitalGlobe3DCanvas), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full max-w-[460px] aspect-square rounded-full bg-slate-900/80 border border-amber-400/30 flex items-center justify-center text-[11px] font-mono text-cyan-300 animate-pulse">
+      Carregando globo 3D…
+    </div>
+  ),
+});
 
 interface CapaGloboGoogleEarthViewProps {
   onAbrirCentralMultimidia: (moduloId?: 'servir_eos' | 'nisar_radar' | 'dart_hera_2026') => void;
@@ -293,7 +304,18 @@ export const CapaGloboGoogleEarthView: React.FC<CapaGloboGoogleEarthViewProps> =
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              🌍 Óptico Real (Blue Marble)
+              🌍 Blue Marble (dia e noite reais)
+            </button>
+            <button
+              onClick={() => setCamadaSatelite('today_modis')}
+              className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer ${
+                camadaSatelite === 'today_modis'
+                  ? 'bg-sky-300 text-slate-950 shadow-sm'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+              title="Imagem mais recente publicada pela NASA (GIBS / MODIS Terra). A data aparece abaixo do globo."
+            >
+              🛰️ Imagem do Dia (NASA GIBS)
             </button>
             <button
               onClick={() => setCamadaSatelite('relief')}

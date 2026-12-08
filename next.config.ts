@@ -30,6 +30,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Texturas do Globo 3D (~2,9 MB): cache de 30 dias no navegador (P2, auditoria 08/12/2026)
+        source: "/textures/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           {
