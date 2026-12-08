@@ -639,9 +639,7 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
             return (
               <div
                 key={sat.idSatelite}
-                className={`rounded-3xl bg-gradient-to-br ${sat.blurHashCor} border-2 ${
-                  significativo ? 'border-cyan-400/60' : 'border-amber-400/60'
-                } overflow-hidden flex flex-col justify-between shadow-2xl transition-all ${
+                className={`rounded-3xl bg-gradient-to-br ${sat.blurHashCor} border border-amber-400/80 ring-1 ring-amber-300/40 overflow-hidden flex flex-col justify-between shadow-[0_0_24px_rgba(251,191,36,0.14)] transition-all ${
                   expandida ? 'md:col-span-2 xl:col-span-3' : 'min-h-[640px]'
                 }`}
               >
