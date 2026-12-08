@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 export interface GlobeTargetPin {
   id: string;
@@ -18,56 +20,44 @@ interface OrbitalGlobe3DCanvasProps {
   zoom: number;
 }
 
-interface OrbitingSatellite {
+interface OrbitingSatelliteSpec {
   name: string;
   inclinationDeg: number;
+  ascNodeDeg: number;
   phaseOffset: number;
   speed: number;
-  altitudeRatio: number;
-  color: string;
+  radius: number;
+  color: number;
+  hex: string;
 }
 
-const ORBIT_FLEET: OrbitingSatellite[] = [
-  { name: 'ISS', inclinationDeg: 51.6, phaseOffset: 0.2, speed: 0.55, altitudeRatio: 1.14, color: '#38bdf8' },
-  { name: 'NISAR', inclinationDeg: 98.4, phaseOffset: 1.7, speed: 0.38, altitudeRatio: 1.18, color: '#34d399' },
-  { name: 'MODIS', inclinationDeg: 98.2, phaseOffset: 3.1, speed: 0.34, altitudeRatio: 1.16, color: '#facc15' },
-  { name: 'GRACE-FO', inclinationDeg: 89.0, phaseOffset: 4.4, speed: 0.42, altitudeRatio: 1.21, color: '#a78bfa' },
-  { name: 'PACE', inclinationDeg: 98.0, phaseOffset: 5.5, speed: 0.31, altitudeRatio: 1.19, color: '#fb7185' },
+const ORBIT_FLEET: OrbitingSatelliteSpec[] = [
+  { name: 'ISS', inclinationDeg: 51.6, ascNodeDeg: 20, phaseOffset: 0.2, speed: 0.45, radius: 1.15, color: 0x38bdf8, hex: '#38bdf8' },
+  { name: 'NISAR', inclinationDeg: 98.4, ascNodeDeg: 75, phaseOffset: 1.7, speed: 0.34, radius: 1.21, color: 0x34d399, hex: '#34d399' },
+  { name: 'MODIS', inclinationDeg: 98.2, ascNodeDeg: 135, phaseOffset: 3.1, speed: 0.30, radius: 1.18, color: 0xfacc15, hex: '#facc15' },
+  { name: 'GRACE-FO', inclinationDeg: 89.0, ascNodeDeg: 210, phaseOffset: 4.4, speed: 0.38, radius: 1.24, color: 0xa78bfa, hex: '#a78bfa' },
+  { name: 'PACE', inclinationDeg: 98.0, ascNodeDeg: 290, phaseOffset: 5.5, speed: 0.28, radius: 1.20, color: 0xfb7185, hex: '#fb7185' },
 ];
 
 const DEG2RAD = Math.PI / 180;
 
-function projectLatLon(
-  latDeg: number,
-  lonDeg: number,
-  rotLonDeg: number,
-  rotLatDeg: number,
-  radius: number,
-  cx: number,
-  cy: number
-) {
-  const lat = latDeg * DEG2RAD;
-  const lon = (lonDeg - rotLonDeg) * DEG2RAD;
-  const tilt = rotLatDeg * DEG2RAD;
-
-  const x0 = Math.cos(lat) * Math.sin(lon);
-  const y0 = Math.sin(lat);
-  const z0 = Math.cos(lat) * Math.cos(lon);
-
-  const y1 = y0 * Math.cos(tilt) - z0 * Math.sin(tilt);
-  const z1 = y0 * Math.sin(tilt) + z0 * Math.cos(tilt);
-
-  return {
-    x: cx + x0 * radius,
-    y: cy - y1 * radius,
-    z: z1,
-    visible: z1 > -0.05,
-  };
+/**
+ * Converte latitude/longitude (graus) para coordenadas 3D na esfera Three.js.
+ * Alinhado com o mapeamento equiretangular padrão (SphereGeometry).
+ */
+function latLonToVector3(latDeg: number, lonDeg: number, radius: number): THREE.Vector3 {
+  const phi = (90 - latDeg) * DEG2RAD;
+  const theta = (lonDeg + 180) * DEG2RAD;
+  const x = -radius * Math.sin(phi) * Math.cos(theta);
+  const z = radius * Math.sin(phi) * Math.sin(theta);
+  const y = radius * Math.cos(phi);
+  return new THREE.Vector3(x, y, z);
 }
 
 /**
- * Globo 3D Ortográfico Interativo em Canvas HTML5 (60 FPS, zero dependências externas).
- * Inspirado na visualização de órbitas e sinais vitais de referência pública, com arquitetura 100% original MVP29.
+ * Globo 3D WebGL Interativo em Three.js (60 FPS, texturas locais NASA Blue/Black Marble,
+ * atmosfera Fresnel, OrbitControls com inércia/zoom e frota orbital 3D).
+ * Arquitetura 100% original MVP29.
  */
 export const OrbitalGlobe3DCanvas: React.FC<OrbitalGlobe3DCanvasProps> = ({
   pins,
@@ -77,300 +67,405 @@ export const OrbitalGlobe3DCanvas: React.FC<OrbitalGlobe3DCanvasProps> = ({
   autoRotate,
   zoom,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const rotRef = useRef<{ lon: number; lat: number }>({ lon: -48, lat: -15 });
-  const dragRef = useRef<{ active: boolean; x: number; y: number; moved: boolean }>({
-    active: false,
-    x: 0,
-    y: 0,
-    moved: false,
-  });
-  const [hoveredPin, setHoveredPin] = useState<string | null>(null);
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
+  const [webglError, setWebglError] = useState<string | null>(null);
 
-  // Centraliza suavemente quando o usuário seleciona um pin na barra lateral
+  // Refs para sincronizar props sem recriar o contexto WebGL
+  const onSelectPinRef = useRef(onSelectPin);
+  onSelectPinRef.current = onSelectPin;
+  const autoRotateRef = useRef(autoRotate);
+  autoRotateRef.current = autoRotate;
+  const selectedPinIdRef = useRef(selectedPinId);
+  selectedPinIdRef.current = selectedPinId;
+
+  const sceneRefs = useRef<{
+    camera?: THREE.PerspectiveCamera;
+    controls?: OrbitControls;
+    earthMat?: THREE.MeshPhongMaterial;
+    textures?: {
+      blue: THREE.Texture;
+      night: THREE.Texture;
+      topo: THREE.Texture;
+      water: THREE.Texture;
+    };
+    pinMeshes?: Array<{ id: string; label: string; mesh: THREE.Mesh; ring: THREE.Mesh }>;
+    targetCamPos?: THREE.Vector3 | null;
+  }>({});
+
+  // Inicialização única do motor WebGL Three.js
   useEffect(() => {
-    const target = pins.find((p) => p.id === selectedPinId);
-    if (target) {
-      rotRef.current = {
-        lon: target.lon,
-        lat: Math.max(-45, Math.min(45, target.lat * 0.65)),
-      };
+    const container = mountRef.current;
+    if (!container) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch {
+      setWebglError('WebGL indisponível neste navegador.');
+      return;
     }
-  }, [selectedPinId, pins]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const width = container.clientWidth || 440;
+    const height = container.clientHeight || 440;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
 
-    let animId = 0;
-    let t = 0;
+    const scene = new THREE.Scene();
 
-    const render = () => {
-      t += 0.016;
-      if (autoRotate && !dragRef.current.active) {
-        rotRef.current.lon = (rotRef.current.lon + 0.14) % 360;
-      }
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    // Inicia voltado para o Brasil/América do Sul (-23.5, -47.6)
+    const initPos = latLonToVector3(-15, -52, 2.85 / Math.max(0.7, zoom));
+    camera.position.copy(initPos);
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const size = canvas.clientWidth || 400;
-      if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
-        canvas.width = size * dpr;
-        canvas.height = size * dpr;
-      }
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.minDistance = 1.55;
+    controls.maxDistance = 4.8;
+    controls.rotateSpeed = 0.65;
+    controls.zoomSpeed = 0.8;
+    controls.autoRotate = autoRotateRef.current;
+    controls.autoRotateSpeed = 0.55;
 
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, size, size);
+    // Iluminação solar realista + luz ambiente espacial
+    const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.85);
+    scene.add(ambientLight);
+    const sunLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    sunLight.position.set(5, 2.5, 4);
+    scene.add(sunLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
+    rimLight.position.set(-4, -2, -4);
+    scene.add(rimLight);
 
-      const cx = size / 2;
-      const cy = size / 2;
-      const radius = size * 0.34 * Math.max(0.8, Math.min(1.25, zoom));
+    // Campo de estrelas 3D
+    const starCount = 1200;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const r = 16 + Math.random() * 18;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      starPositions[i * 3 + 2] = r * Math.cos(phi);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.06, transparent: true, opacity: 0.75 });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
 
-      // Halo atmosférico externo conforme camada ativa
-      const haloColor =
-        layer === 'infrared_nisar'
-          ? 'rgba(16, 185, 129, 0.28)'
-          : layer === 'night_lights'
-          ? 'rgba(245, 158, 11, 0.26)'
-          : 'rgba(56, 189, 248, 0.32)';
+    // Carregamento instantâneo das texturas locais em public/textures/
+    const texLoader = new THREE.TextureLoader();
+    const blueTex = texLoader.load('/textures/earth-blue-marble.jpg');
+    blueTex.colorSpace = THREE.SRGBColorSpace;
+    const nightTex = texLoader.load('/textures/earth-night.jpg');
+    nightTex.colorSpace = THREE.SRGBColorSpace;
+    const topoTex = texLoader.load('/textures/earth-topology.png');
+    const waterTex = texLoader.load('/textures/earth-water.png');
 
-      const halo = ctx.createRadialGradient(cx, cy, radius * 0.85, cx, cy, radius * 1.28);
-      halo.addColorStop(0, haloColor);
-      halo.addColorStop(1, 'rgba(2, 6, 17, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius * 1.28, 0, Math.PI * 2);
-      ctx.fill();
+    // Esfera da Terra 3D
+    const earthGeo = new THREE.SphereGeometry(1, 64, 64);
+    const earthMat = new THREE.MeshPhongMaterial({
+      map: blueTex,
+      bumpMap: topoTex,
+      bumpScale: 0.025,
+      specularMap: waterTex,
+      specular: new THREE.Color(0x38bdf8),
+      shininess: 18,
+    });
+    const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+    scene.add(earthMesh);
 
-      // Esfera base do planeta
-      const sphereGrad = ctx.createRadialGradient(
-        cx - radius * 0.35,
-        cy - radius * 0.35,
-        radius * 0.1,
-        cx,
-        cy,
-        radius
+    // Atmosfera Fresnel 3D
+    const atmosGeo = new THREE.SphereGeometry(1.065, 64, 64);
+    const atmosMat = new THREE.ShaderMaterial({
+      vertexShader: `
+        varying vec3 vNormal;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vNormal;
+        void main() {
+          float intensity = pow(0.66 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2);
+          gl_FragColor = vec4(0.22, 0.74, 0.98, 1.0) * intensity * 0.95;
+        }
+      `,
+      blending: THREE.AdditiveBlending,
+      side: THREE.BackSide,
+      transparent: true,
+      depthWrite: false,
+    });
+    const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+    scene.add(atmosMesh);
+
+    // Órbitas e Satélites 3D
+    const satObjects: Array<{ mesh: THREE.Mesh; spec: OrbitingSatelliteSpec; q: THREE.Quaternion }> = [];
+    ORBIT_FLEET.forEach((spec) => {
+      const q = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(spec.inclinationDeg * DEG2RAD, spec.ascNodeDeg * DEG2RAD, 0, 'YXZ')
       );
-      if (layer === 'infrared_nisar') {
-        sphereGrad.addColorStop(0, '#0f5132');
-        sphereGrad.addColorStop(0.55, '#062c24');
-        sphereGrad.addColorStop(1, '#020c0e');
-      } else if (layer === 'night_lights') {
-        sphereGrad.addColorStop(0, '#1e1b4b');
-        sphereGrad.addColorStop(0.55, '#0b1026');
-        sphereGrad.addColorStop(1, '#02040a');
-      } else {
-        sphereGrad.addColorStop(0, '#0ea5e9');
-        sphereGrad.addColorStop(0.45, '#073660');
-        sphereGrad.addColorStop(1, '#020b1c');
+
+      const ringPts: THREE.Vector3[] = [];
+      const segments = 96;
+      for (let i = 0; i < segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        const p = new THREE.Vector3(Math.cos(a) * spec.radius, 0, Math.sin(a) * spec.radius).applyQuaternion(q);
+        ringPts.push(p);
       }
+      const orbitGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
+      const orbitMat = new THREE.LineBasicMaterial({ color: spec.color, transparent: true, opacity: 0.28 });
+      const orbitLine = new THREE.LineLoop(orbitGeo, orbitMat);
+      scene.add(orbitLine);
 
-      ctx.fillStyle = sphereGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fill();
+      const satGeo = new THREE.SphereGeometry(0.022, 16, 16);
+      const satMat = new THREE.MeshBasicMaterial({ color: spec.color });
+      const satMesh = new THREE.Mesh(satGeo, satMat);
+      scene.add(satMesh);
+      satObjects.push({ mesh: satMesh, spec, q });
+    });
 
-      // Grade geodésica 3D (paralelos e meridianos)
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.clip();
+    // Pinos Interativos 3D na superfície
+    const pinMeshes: Array<{ id: string; label: string; mesh: THREE.Mesh; ring: THREE.Mesh }> = [];
+    pins.forEach((pin) => {
+      const pos = latLonToVector3(pin.lat, pin.lon, 1.018);
+      const pinGeo = new THREE.SphereGeometry(0.024, 16, 16);
+      const pinMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+      const pinMesh = new THREE.Mesh(pinGeo, pinMat);
+      pinMesh.position.copy(pos);
+      scene.add(pinMesh);
 
-      const gridColor =
-        layer === 'infrared_nisar'
-          ? 'rgba(52, 211, 153, 0.25)'
-          : layer === 'night_lights'
-          ? 'rgba(251, 191, 36, 0.22)'
-          : 'rgba(125, 211, 252, 0.24)';
-      ctx.strokeStyle = gridColor;
-      ctx.lineWidth = 0.8;
-
-      for (let lat = -60; lat <= 60; lat += 30) {
-        ctx.beginPath();
-        let started = false;
-        for (let lon = -180; lon <= 180; lon += 6) {
-          const p = projectLatLon(lat, lon, rotRef.current.lon, rotRef.current.lat, radius, cx, cy);
-          if (p.z > 0) {
-            if (!started) {
-              ctx.moveTo(p.x, p.y);
-              started = true;
-            } else {
-              ctx.lineTo(p.x, p.y);
-            }
-          } else {
-            started = false;
-          }
-        }
-        ctx.stroke();
-      }
-
-      for (let lon = -180; lon < 180; lon += 30) {
-        ctx.beginPath();
-        let started = false;
-        for (let lat = -90; lat <= 90; lat += 6) {
-          const p = projectLatLon(lat, lon, rotRef.current.lon, rotRef.current.lat, radius, cx, cy);
-          if (p.z > 0) {
-            if (!started) {
-              ctx.moveTo(p.x, p.y);
-              started = true;
-            } else {
-              ctx.lineTo(p.x, p.y);
-            }
-          } else {
-            started = false;
-          }
-        }
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // Borda da atmosfera
-      ctx.strokeStyle = haloColor;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Órbitas e satélites animados em 3D
-      ORBIT_FLEET.forEach((sat) => {
-        const inc = sat.inclinationDeg * DEG2RAD;
-        const rOrbit = radius * sat.altitudeRatio;
-
-        ctx.strokeStyle = `${sat.color}33`;
-        ctx.lineWidth = 1;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.12) {
-          const ox = rOrbit * Math.cos(a);
-          const oy = rOrbit * Math.sin(a) * Math.cos(inc);
-          if (a === 0) ctx.moveTo(cx + ox, cy + oy);
-          else ctx.lineTo(cx + ox, cy + oy);
-        }
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        const angle = sat.phaseOffset + t * sat.speed;
-        const sx = cx + rOrbit * Math.cos(angle);
-        const sy = cy + rOrbit * Math.sin(angle) * Math.cos(inc);
-        const sz = Math.sin(angle) * Math.sin(inc);
-
-        if (sz > -0.35) {
-          ctx.fillStyle = sat.color;
-          ctx.beginPath();
-          ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.font = 'bold 9px monospace';
-          ctx.fillStyle = '#e2e8f0';
-          ctx.fillText(sat.name, sx + 6, sy + 3);
-        }
+      const ringGeo = new THREE.RingGeometry(0.032, 0.048, 24);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0x34d399,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.85,
       });
+      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      ringMesh.position.copy(pos);
+      ringMesh.lookAt(pos.clone().multiplyScalar(2));
+      scene.add(ringMesh);
 
-      // Pins georreferenciados reais em 3D
-      pins.forEach((pin) => {
-        const proj = projectLatLon(
-          pin.lat,
-          pin.lon,
-          rotRef.current.lon,
-          rotRef.current.lat,
-          radius,
-          cx,
-          cy
-        );
-        if (!proj.visible) return;
-        const isSelected = pin.id === selectedPinId;
-        const isHover = pin.id === hoveredPin;
+      pinMeshes.push({ id: pin.id, label: pin.label, mesh: pinMesh, ring: ringMesh });
+    });
 
-        if (isSelected) {
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(proj.x, proj.y, 11 + Math.sin(t * 4) * 2, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = isSelected ? '#facc15' : isHover ? '#67e8f9' : '#22d3ee';
-        ctx.beginPath();
-        ctx.arc(proj.x, proj.y, isSelected ? 6 : 4.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        const shortLabel = pin.label.split('(')[0].trim();
-        ctx.font = 'bold 10px monospace';
-        ctx.fillStyle = isSelected ? '#fef08a' : '#cffafe';
-        ctx.fillText(shortLabel, proj.x + 8, proj.y + 3);
-      });
-
-      ctx.restore();
-      animId = requestAnimationFrame(render);
+    sceneRefs.current = {
+      camera,
+      controls,
+      earthMat,
+      textures: { blue: blueTex, night: nightTex, topo: topoTex, water: waterTex },
+      pinMeshes,
+      targetCamPos: null,
     };
 
-    animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
-  }, [pins, selectedPinId, hoveredPin, layer, autoRotate, zoom]);
+    // Raycaster para clique e hover nos pinos 3D
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
 
-  const findPinAt = (clientX: number, clientY: number): string | null => {
-    const canvas = canvasRef.current;
-    if (!canvas) return null;
-    const rect = canvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    const size = rect.width;
-    const radius = size * 0.34 * Math.max(0.8, Math.min(1.25, zoom));
-    const cx = size / 2;
-    const cy = size / 2;
+    const updatePointer = (e: PointerEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    };
 
-    for (const pin of pins) {
-      const proj = projectLatLon(
-        pin.lat,
-        pin.lon,
-        rotRef.current.lon,
-        rotRef.current.lat,
-        radius,
-        cx,
-        cy
-      );
-      if (proj.visible && Math.hypot(x - proj.x, y - proj.y) < 16) {
-        return pin.id;
+    const handlePointerDown = (e: PointerEvent) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      sceneRefs.current.targetCamPos = null; // Usuário assumiu o controle
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      updatePointer(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(pinMeshes.map((p) => p.mesh));
+      if (hits.length > 0) {
+        const found = pinMeshes.find((p) => p.mesh === hits[0].object);
+        setHoveredLabel(found ? found.label : null);
+        renderer.domElement.style.cursor = 'pointer';
+      } else {
+        setHoveredLabel(null);
+        renderer.domElement.style.cursor = 'grab';
       }
+    };
+
+    const handlePointerUp = (e: PointerEvent) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return;
+      updatePointer(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(pinMeshes.map((p) => p.mesh));
+      if (hits.length > 0) {
+        const found = pinMeshes.find((p) => p.mesh === hits[0].object);
+        if (found) onSelectPinRef.current(found.id);
+      }
+    };
+
+    renderer.domElement.addEventListener('pointerdown', handlePointerDown);
+    renderer.domElement.addEventListener('pointermove', handlePointerMove);
+    renderer.domElement.addEventListener('pointerup', handlePointerUp);
+
+    // Resize responsivo
+    const handleResize = () => {
+      if (!container) return;
+      const w = container.clientWidth || 440;
+      const h = container.clientHeight || 440;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    };
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
+
+    // Loop de renderização 60 FPS
+    let animId = 0;
+    const clock = new THREE.Clock();
+
+    const animate = () => {
+      animId = requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      controls.autoRotate = autoRotateRef.current;
+
+      // Interpolação suave quando usuário clica em um alvo na barra lateral
+      if (sceneRefs.current.targetCamPos) {
+        camera.position.lerp(sceneRefs.current.targetCamPos, 0.08);
+        if (camera.position.distanceTo(sceneRefs.current.targetCamPos) < 0.02) {
+          sceneRefs.current.targetCamPos = null;
+        }
+      }
+
+      controls.update();
+
+      // Atualiza posição 3D dos satélites em órbita
+      satObjects.forEach(({ mesh, spec, q }) => {
+        const angle = elapsed * spec.speed + spec.phaseOffset;
+        const pos = new THREE.Vector3(
+          Math.cos(angle) * spec.radius,
+          0,
+          Math.sin(angle) * spec.radius
+        ).applyQuaternion(q);
+        mesh.position.copy(pos);
+      });
+
+      // Destaque pulsante do pino selecionado
+      pinMeshes.forEach((p) => {
+        const isSelected = p.id === selectedPinIdRef.current;
+        const mat = p.mesh.material as THREE.MeshBasicMaterial;
+        const rMat = p.ring.material as THREE.MeshBasicMaterial;
+        if (isSelected) {
+          mat.color.setHex(0x34d399);
+          const pulse = 1 + Math.sin(elapsed * 4) * 0.22;
+          p.ring.scale.set(pulse, pulse, 1);
+          rMat.opacity = 0.9;
+        } else {
+          mat.color.setHex(0xfbbf24);
+          p.ring.scale.set(0.75, 0.75, 1);
+          rMat.opacity = 0.45;
+        }
+      });
+
+      renderer.render(scene, camera);
+    };
+
+    animate();
+
+    return () => {
+      cancelAnimationFrame(animId);
+      resizeObserver.disconnect();
+      renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
+      renderer.domElement.removeEventListener('pointermove', handlePointerMove);
+      renderer.domElement.removeEventListener('pointerup', handlePointerUp);
+      controls.dispose();
+      earthGeo.dispose();
+      earthMat.dispose();
+      atmosGeo.dispose();
+      atmosMat.dispose();
+      starGeo.dispose();
+      starMat.dispose();
+      blueTex.dispose();
+      nightTex.dispose();
+      topoTex.dispose();
+      waterTex.dispose();
+      renderer.dispose();
+    };
+  }, [pins]);
+
+  // Atualiza camada visual (Dia / Radar NISAR / Luzes Noturnas)
+  useEffect(() => {
+    const { earthMat, textures } = sceneRefs.current;
+    if (!earthMat || !textures) return;
+    if (layer === 'night_lights') {
+      earthMat.map = textures.night;
+      earthMat.color.setHex(0xffffff);
+      earthMat.emissive.setHex(0x1e293b);
+      earthMat.emissiveMap = textures.night;
+      earthMat.emissiveIntensity = 0.9;
+    } else if (layer === 'infrared_nisar') {
+      earthMat.map = textures.topo;
+      earthMat.color.setHex(0x2dd4bf);
+      earthMat.emissive.setHex(0x0f172a);
+      earthMat.emissiveMap = null;
+      earthMat.emissiveIntensity = 0.25;
+    } else {
+      earthMat.map = textures.blue;
+      earthMat.color.setHex(0xffffff);
+      earthMat.emissive.setHex(0x000000);
+      earthMat.emissiveMap = null;
+      earthMat.emissiveIntensity = 0;
     }
-    return null;
-  };
+    earthMat.needsUpdate = true;
+  }, [layer]);
+
+  // Voo suave para o pino selecionado ou ajuste de zoom pelos botões
+  useEffect(() => {
+    const { camera } = sceneRefs.current;
+    if (!camera) return;
+    const target = pins.find((p) => p.id === selectedPinId);
+    const dist = Math.max(1.6, Math.min(4.5, 2.85 / Math.max(0.65, zoom)));
+    if (target) {
+      sceneRefs.current.targetCamPos = latLonToVector3(target.lat, target.lon, dist);
+    }
+  }, [selectedPinId, zoom, pins]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      onPointerDown={(e) => {
-        dragRef.current = { active: true, x: e.clientX, y: e.clientY, moved: false };
-      }}
-      onPointerMove={(e) => {
-        if (dragRef.current.active) {
-          const dx = e.clientX - dragRef.current.x;
-          const dy = e.clientY - dragRef.current.y;
-          if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragRef.current.moved = true;
-          rotRef.current.lon = (rotRef.current.lon - dx * 0.35) % 360;
-          rotRef.current.lat = Math.max(-65, Math.min(65, rotRef.current.lat + dy * 0.3));
-          dragRef.current.x = e.clientX;
-          dragRef.current.y = e.clientY;
-        } else {
-          setHoveredPin(findPinAt(e.clientX, e.clientY));
-        }
-      }}
-      onPointerUp={(e) => {
-        const wasMoved = dragRef.current.moved;
-        dragRef.current.active = false;
-        if (!wasMoved) {
-          const hit = findPinAt(e.clientX, e.clientY);
-          if (hit) onSelectPin(hit);
-        }
-      }}
-      onPointerLeave={() => {
-        dragRef.current.active = false;
-        setHoveredPin(null);
-      }}
-      className="w-full h-full cursor-grab active:cursor-grabbing touch-none"
-      title="Arraste para girar o Globo 3D ou clique em um marcador orbital"
-    />
+    <div className="relative flex flex-col items-center justify-center w-full">
+      {webglError ? (
+        <div className="w-full max-w-[440px] aspect-square rounded-full bg-slate-900 border border-amber-400/50 flex items-center justify-center p-6 text-center text-xs font-mono text-amber-300">
+          {webglError}
+        </div>
+      ) : (
+        <div
+          ref={mountRef}
+          className="w-full max-w-[460px] aspect-square rounded-full overflow-hidden shadow-[0_0_55px_rgba(14,165,233,0.22)] border border-amber-400/40 select-none"
+        />
+      )}
+
+      {hoveredLabel && (
+        <div className="pointer-events-none mt-2 px-3 py-1 rounded-full bg-slate-900/95 border border-amber-400/70 text-[11px] font-mono text-amber-200 shadow-lg">
+          📍 {hoveredLabel}
+        </div>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[10px] font-mono text-slate-300">
+        {ORBIT_FLEET.map((s) => (
+          <span
+            key={s.name}
+            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-900/80 border border-slate-700"
+          >
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: s.hex }} />
+            {s.name}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 };
