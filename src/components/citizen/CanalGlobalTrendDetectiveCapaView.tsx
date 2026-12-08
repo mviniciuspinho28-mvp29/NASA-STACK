@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { NasaVisualExperienceHub } from './NasaVisualExperienceHub';
 import type { LiveCardTelemetry } from '@/app/api/nasa-live-cards/route';
+import type { NasaVideoMetadataItem } from '@/app/api/nasa-media-live/route';
 
 export interface CanalGlobalTrendDetectiveCapaViewProps {
   onNavegarModulo?: (
@@ -406,6 +407,7 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
   const [liveCards, setLiveCards] = useState<Record<string, LiveCardTelemetry>>({});
   const [liveLoading, setLiveLoading] = useState<boolean>(true);
   const [liveUpdatedAt, setLiveUpdatedAt] = useState<string>('');
+  const [nasaVideosMeta, setNasaVideosMeta] = useState<NasaVideoMetadataItem[]>([]);
 
   const carregarLeiturasAoVivo = async () => {
     setLiveLoading(true);
@@ -434,6 +436,14 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
 
   useEffect(() => {
     carregarLeiturasAoVivo();
+    fetch('/api/nasa-media-live')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (Array.isArray(json?.videosOrbitais)) {
+          setNasaVideosMeta(json.videosOrbitais);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -655,15 +665,18 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                       loop
                       muted
                       playsInline
+                      preload="metadata"
                       poster={sat.imagemSateliteGratuitaNasa}
-                      className="absolute inset-0 w-full h-full object-cover opacity-55 mix-blend-screen pointer-events-none"
+                      onClick={() => setSatelitePlayerInline(sat)}
+                      title={isEn ? 'Click to expand NASA MP4' : 'Clique para expandir o MP4 oficial da NASA'}
+                      className="absolute inset-0 w-full h-full object-cover opacity-85 cursor-pointer transition-transform duration-500 hover:scale-105"
                     >
                       <source src={sat.videoMp4PublicDomainNasa} type="video/mp4" />
                     </video>
                   )}
 
-                  {/* Gradiente Escuro Orbital para Contraste Perfeito da Tela */}
-                  <div className="absolute inset-0 bg-gradient-to-b from-slate-950/90 via-slate-950/35 to-slate-950/95 pointer-events-none" />
+                  {/* Gradiente Escuro Orbital Sutil (preserva nitidez do vídeo NASA no centro) */}
+                  <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-transparent to-slate-950/90 pointer-events-none" />
 
                   {/* Camada Vetorial de Vídeo Orbital Ao Vivo 60 FPS (Garante movimento fluido 100% do tempo mesmo offline) */}
                   <svg
@@ -1038,6 +1051,7 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                 key={satelitePlayerInline.videoMp4PublicDomainNasa}
                 controls
                 autoPlay
+                loop
                 playsInline
                 poster={satelitePlayerInline.imagemSateliteGratuitaNasa}
                 className="w-full h-full object-contain"
@@ -1045,13 +1059,50 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
                 <source src={satelitePlayerInline.videoMp4PublicDomainNasa} type="video/mp4" />
               </video>
             </div>
-            <div className="px-5 py-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300">
-              <span>📡 {satelitePlayerInline.coordenadas}
-                {liveCards[satelitePlayerInline.idSatelite]?.atualizadoEmBrt
-                  ? ` • ${liveCards[satelitePlayerInline.idSatelite]?.atualizadoEmBrt}`
-                  : ''}</span>
-              <span className="text-cyan-300">{satelitePlayerInline.licencaValidadaEngenheiro}</span>
-            </div>
+            {(() => {
+              const matchedMeta = nasaVideosMeta.find((v) =>
+                satelitePlayerInline.videoMp4PublicDomainNasa.includes(encodeURIComponent(v.nasaId)) ||
+                satelitePlayerInline.videoMp4PublicDomainNasa.includes(v.nasaId)
+              );
+              return (
+                <div className="px-5 py-3 border-t border-white/10 space-y-2 text-xs font-mono text-slate-300">
+                  {matchedMeta && (
+                    <div className="p-2.5 rounded-xl bg-slate-900/90 border border-cyan-500/20 space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span className="text-emerald-300 font-bold">
+                          🛰️ {matchedMeta.titulo} ({matchedMeta.centro} • {matchedMeta.data})
+                        </span>
+                        <a
+                          href={matchedMeta.linkOficial}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-cyan-300 hover:underline flex items-center gap-1"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          <span>images.nasa.gov</span>
+                        </a>
+                      </div>
+                      <p className="text-[11px] font-sans text-slate-300 leading-relaxed">
+                        {matchedMeta.descricao}
+                      </p>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      📡 {satelitePlayerInline.coordenadas}
+                      {liveCards[satelitePlayerInline.idSatelite]?.atualizadoEmBrt
+                        ? ` • ${liveCards[satelitePlayerInline.idSatelite]?.atualizadoEmBrt}`
+                        : ''}
+                    </span>
+                    <span className="text-cyan-300">
+                      {isEn
+                        ? 'Credit: NASA — Public Domain (17 U.S.C. § 105) • No NASA endorsement'
+                        : 'Crédito: NASA — Domínio Público (17 U.S.C. § 105) • Sem vínculo/endosso da NASA'}
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}

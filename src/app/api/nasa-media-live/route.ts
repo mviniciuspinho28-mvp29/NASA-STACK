@@ -16,6 +16,16 @@ export interface NasaMediaGalleryItem {
   data: string;
 }
 
+export interface NasaVideoMetadataItem {
+  nasaId: string;
+  titulo: string;
+  centro: string;
+  data: string;
+  descricao: string;
+  linkOficial: string;
+  creditoObrigatorio: string;
+}
+
 export interface NasaVisualExperienceResponse {
   origem: 'nasa-api-live' | 'nasa-curated-fallback';
   apodStatus: 'live' | 'video' | 'fallback';
@@ -23,6 +33,7 @@ export interface NasaVisualExperienceResponse {
   atualizadoEm: string;
   apod: NasaMediaGalleryItem;
   galeria: NasaMediaGalleryItem[];
+  videosOrbitais?: NasaVideoMetadataItem[];
   portais3D: {
     id: string;
     nome: string;
@@ -33,6 +44,24 @@ export interface NasaVisualExperienceResponse {
     badge: string;
   }[];
 }
+
+const NASA_CREDIT_STANDARD =
+  'Crédito: NASA — Domínio Público (17 U.S.C. § 105) • Sem vínculo ou endosso institucional da NASA.';
+
+const FEATURED_ORBITAL_VIDEO_IDS = [
+  'GSFC_20140421_EarthOrbit_m11525',
+  'Seeing Earth as Only NASA Can',
+  'NHQ_2020_0423_NASA Science Live - Earth Day',
+  'GSFC_20190419_Earth_m13188_Orbit',
+  'FD 19 Earth',
+  'art002m1200962241_Goodnight-Earth',
+];
+
+let nasaMediaMemoryCache: {
+  data: NasaVisualExperienceResponse;
+  expiresAt: number;
+} | null = null;
+const CACHE_TTL_MS = 15 * 60 * 1000; // 15 min cache para suportar milhares de acessos simultâneos
 
 const CURATED_FALLBACK_APOD: NasaMediaGalleryItem = {
   id: 'apod-earth-horizon',
@@ -138,6 +167,15 @@ const PORTAIS_3D_OFICIAIS = [
  * com fallback determinístico de alta disponibilidade.
  */
 export async function GET() {
+  if (nasaMediaMemoryCache && Date.now() < nasaMediaMemoryCache.expiresAt) {
+    return NextResponse.json(nasaMediaMemoryCache.data, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800',
+        'X-MVP29-Cache': 'HIT-MEMORY',
+      },
+    });
+  }
+
   const apiKey = process.env.NASA_API_KEY || 'DEMO_KEY';
   let origem: NasaVisualExperienceResponse['origem'] = 'nasa-curated-fallback';
   let apodStatus: NasaVisualExperienceResponse['apodStatus'] = 'fallback';
@@ -231,6 +269,42 @@ export async function GET() {
     // Mantém acervo local curado
   }
 
+  // Busca metadados oficiais dos vídeos orbitais na NASA Image & Video Library API (com falha segura)
+  const videosOrbitais: NasaVideoMetadataItem[] = [];
+  try {
+    const videoResults = await Promise.allSettled(
+      FEATURED_ORBITAL_VIDEO_IDS.map(async (vidQuery) => {
+        const res = await fetch(
+          `https://images-api.nasa.gov/search?q=${encodeURIComponent(vidQuery)}&media_type=video&page_size=1`,
+          { signal: AbortSignal.timeout(3500), next: { revalidate: 3600 } }
+        );
+        if (!res.ok) return null;
+        const json = await res.json();
+        const item = json?.collection?.items?.[0];
+        const meta = item?.data?.[0];
+        if (!meta?.nasa_id) return null;
+        return {
+          nasaId: String(meta.nasa_id),
+          titulo: String(meta.title || vidQuery),
+          centro: String(meta.center || 'NASA'),
+          data: meta.date_created ? String(meta.date_created).slice(0, 10) : '2026',
+          descricao: meta.description
+            ? String(meta.description).slice(0, 280) + (String(meta.description).length > 280 ? '...' : '')
+            : 'Registro audiovisual oficial da NASA em domínio público.',
+          linkOficial: `https://images.nasa.gov/details/${encodeURIComponent(String(meta.nasa_id))}`,
+          creditoObrigatorio: NASA_CREDIT_STANDARD,
+        } satisfies NasaVideoMetadataItem;
+      })
+    );
+    for (const r of videoResults) {
+      if (r.status === 'fulfilled' && r.value) {
+        videosOrbitais.push(r.value);
+      }
+    }
+  } catch {
+    // Contingência determinística
+  }
+
   const response: NasaVisualExperienceResponse = {
     origem,
     apodStatus,
@@ -238,12 +312,19 @@ export async function GET() {
     atualizadoEm: new Date().toISOString(),
     apod,
     galeria: galeria.slice(0, 6),
+    videosOrbitais,
     portais3D: PORTAIS_3D_OFICIAIS,
+  };
+
+  nasaMediaMemoryCache = {
+    data: response,
+    expiresAt: Date.now() + CACHE_TTL_MS,
   };
 
   return NextResponse.json(response, {
     headers: {
       'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800',
+      'X-MVP29-Cache': 'MISS-POPULATED',
     },
   });
 }

@@ -29,6 +29,7 @@ import {
   MODULOS_CENTRAL_AO_VIVO_MVP01,
   REGISTRO_DIREITO_INTELECTUAL_MVP29
 } from '../../lib/nasaStackService';
+import { OrbitalGlobe3DCanvas } from './OrbitalGlobe3DCanvas';
 
 interface CapaGloboGoogleEarthViewProps {
   onAbrirCentralMultimidia: (moduloId?: 'servir_eos' | 'nisar_radar' | 'dart_hera_2026') => void;
@@ -313,83 +314,26 @@ export const CapaGloboGoogleEarthView: React.FC<CapaGloboGoogleEarthViewProps> =
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 px-4 sm:px-6 py-4 items-center flex-1">
           {/* Coluna Esquerda / Central (7 cols): O Globo Terrestre 3D com Pins Clicáveis */}
           <div className="lg:col-span-7 flex flex-col items-center justify-center relative py-4">
-            {/* Anéis Orbitais Externos */}
-            <div className="relative w-[310px] h-[310px] sm:w-[430px] sm:h-[430px] flex items-center justify-center">
-              <div className="absolute inset-[-18px] rounded-full border border-dashed border-cyan-500/30 animate-spin [animation-duration:45s] pointer-events-none" />
-              <div className="absolute inset-[-36px] rounded-full border border-emerald-500/15 pointer-events-none" />
-
-              {/* Esfera 3D do Planeta Terra com Atmosfera e Textura Oficial NASA Blue Marble */}
-              <div
-                style={{
-                  transform: `scale(${zoomNivel})`,
-                  filter:
-                    camadaSatelite === 'infrared_nisar'
-                      ? 'hue-rotate(115deg) saturate(1.6) contrast(1.15)'
-                      : camadaSatelite === 'night_lights'
-                      ? 'hue-rotate(240deg) contrast(1.3) brightness(0.9)'
-                      : 'none'
+            {/* Globo 3D Orbital Interativo (Arquitetura Original MVP29 • Inspiração Sinais Vitais da Terra) */}
+            <div className="relative w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] flex items-center justify-center">
+              <OrbitalGlobe3DCanvas
+                pins={PONTOS_NO_GLOBO_GOOGLE_EARTH.map((p) => ({
+                  id: p.id,
+                  label: p.tituloCurto,
+                  lat: p.lat,
+                  lon: p.lon,
+                }))}
+                selectedPinId={pontoSelecionado.id}
+                onSelectPin={(id) => {
+                  const found = PONTOS_NO_GLOBO_GOOGLE_EARTH.find((p) => p.id === id);
+                  if (found) setPontoSelecionado(found);
                 }}
-                className="relative w-full h-full rounded-full overflow-hidden shadow-[inset_-35px_-25px_70px_rgba(0,0,0,0.88),inset_20px_20px_50px_rgba(56,189,248,0.35),0_0_70px_rgba(14,165,233,0.35)] border-2 border-cyan-400/50 transition-all duration-500 bg-[#04152d]"
-              >
-                {/* Textura Fotográfica Oficial da Terra (NASA Blue Marble) + Grade Lat/Lon SVG */}
-                <div
-                  className="absolute inset-0 bg-cover bg-center transition-transform duration-300"
-                  style={{
-                    backgroundImage: `url('https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57723/globe_west_2048.jpg')`,
-                    transform: `rotate(${rotacaoGlobo * 0.08}deg) scale(1.06)`
-                  }}
-                />
-
-                {/* Grade Geodésica Estilo Google Earth (Meridianos e Paralelos) */}
-                <svg
-                  viewBox="0 0 200 200"
-                  className="absolute inset-0 w-full h-full opacity-35 pointer-events-none"
-                >
-                  <circle cx="100" cy="100" r="98" fill="none" stroke="#38bdf8" strokeWidth="0.6" />
-                  <ellipse cx="100" cy="100" rx="70" ry="98" fill="none" stroke="#38bdf8" strokeWidth="0.4" />
-                  <ellipse cx="100" cy="100" rx="40" ry="98" fill="none" stroke="#38bdf8" strokeWidth="0.4" />
-                  <line x1="2" y1="100" x2="198" y2="100" stroke="#facc15" strokeWidth="0.5" strokeDasharray="3,3" />
-                  <line x1="100" y1="2" x2="100" y2="198" stroke="#38bdf8" strokeWidth="0.4" />
-                  <ellipse cx="100" cy="100" rx="98" ry="45" fill="none" stroke="#38bdf8" strokeWidth="0.4" />
-                </svg>
-
-                {/* Brilho Atmosférico Specular */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-slate-950/75 via-transparent to-cyan-300/20 pointer-events-none" />
-
-                {/* MARCADORES INTERATIVOS CLICÁVEIS NO GLOBO */}
-                {PONTOS_NO_GLOBO_GOOGLE_EARTH.map((ponto) => {
-                  const ativo = pontoSelecionado.id === ponto.id;
-                  return (
-                    <button
-                      key={ponto.id}
-                      type="button"
-                      onClick={() => setPontoSelecionado(ponto)}
-                      style={{
-                        left: `${ponto.posXPercent}%`,
-                        top: `${ponto.posYPercent}%`
-                      }}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer z-20 focus:outline-none"
-                      title={`${ponto.tituloCurto} — Clique para inspecionar`}
-                    >
-                      <span
-                        className={`block rounded-full transition-all ${
-                          ativo
-                            ? 'w-5 h-5 bg-amber-400 ring-8 ring-amber-400/35 scale-125'
-                            : 'w-3.5 h-3.5 bg-cyan-300 hover:bg-amber-300 ring-4 ring-cyan-400/30 hover:scale-125'
-                        }`}
-                      />
-                      <span
-                        className={`mt-1 px-2 py-0.5 rounded-md text-[9px] font-mono font-extrabold whitespace-nowrap block shadow-lg transition-all ${
-                          ativo
-                            ? 'bg-amber-400 text-slate-950 scale-105'
-                            : 'bg-slate-950/90 text-cyan-200 border border-cyan-500/40 opacity-90 group-hover:opacity-100'
-                        }`}
-                      >
-                        {ponto.tituloCurto.split('(')[0]}
-                      </span>
-                    </button>
-                  );
-                })}
+                layer={camadaSatelite}
+                autoRotate={autoRotacao}
+                zoom={zoomNivel}
+              />
+              <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-slate-950/85 border border-cyan-500/30 text-[10px] font-mono text-cyan-300 pointer-events-none">
+                🛰️ ARRASTE PARA GIRAR 3D • CLIQUE NOS PINS
               </div>
 
               {/* Controles de Câmera Estilo Google Earth (Inferior Direito do Globo) */}
