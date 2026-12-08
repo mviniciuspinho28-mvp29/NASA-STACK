@@ -24,6 +24,8 @@ import {
   Presentation
 } from 'lucide-react';
 import { NasaVisualExperienceHub } from './NasaVisualExperienceHub';
+import { FutureHeroBanner } from '../visual/FutureHeroBanner';
+import { OrbitalRouletteShowcase } from '../visual/OrbitalRouletteShowcase';
 import type { LiveCardTelemetry } from '@/app/api/nasa-live-cards/route';
 import type { NasaVideoMetadataItem } from '@/app/api/nasa-media-live/route';
 
@@ -521,8 +523,25 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
     window.speechSynthesis.speak(u);
   };
 
+  const scrollToSixScreens = () => {
+    if (typeof window === 'undefined') return;
+    const el = document.getElementById('grade-seis-telas');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="space-y-6 pb-8">
+      {/* ========================================================================== */}
+      {/* 0. CAPA HERO FUTURISTA (KPI VISUAL MVP29 — LINEAR / APPLE / LOCOMOTIVE)   */}
+      {/* ========================================================================== */}
+      <FutureHeroBanner
+        isEn={isEn}
+        cycleNumber={tickTempoReal + 120}
+        liveUpdatedAt={liveUpdatedAt}
+        onNavegarModulo={onNavegarModulo}
+        onScrollToGrid={scrollToSixScreens}
+      />
+
       {/* ========================================================================== */}
       {/* 1. TOPO DA CAPA: AS 06 ÓRBITAS + BARRA DE CONTROLE EM TEMPO REAL           */}
       {/* ========================================================================== */}
@@ -575,7 +594,7 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
       {/* ========================================================================== */}
       {/* 2. ABAIXO DO TOPO/TÍTULO: AS 06 TELAS DE SATÉLITES (50% VÍDEO / 50% DADOS) */}
       {/* ========================================================================== */}
-      <div className="space-y-4">
+      <div id="grade-seis-telas" className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <span className="text-[11px] font-mono uppercase text-cyan-400 font-extrabold block">
@@ -609,401 +628,18 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
           </div>
         </div>
 
-        {/* GRID RESPONSIVO DAS 06 TELAS (CADA CARD TEM 50% DE ESPAÇO PARA O VÍDEO DO SATÉLITE E 50% PARA O CONTEÚDO HOMOLOGADO) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {telasFiltradas.map((sat, idx) => {
-            const pausado = !!videosPausados[sat.idSatelite];
-            const live = liveCards[sat.idSatelite];
-            const serieViva =
-              live?.serieReal && live.serieReal.length >= 4 ? live.serieReal : sat.serieBase;
-            const usandoSerieReal = Boolean(live?.serieReal && live.serieReal.length >= 4);
-            const maxVal = Math.max(...serieViva, 1);
-            const minVal = Math.min(...serieViva, 0);
-            const amplitude = Math.max(maxVal - minVal, 0.1);
-
-            const pontosPolyline = serieViva
-              .map((v, i) => {
-                const x = 18 + (i / Math.max(serieViva.length - 1, 1)) * 324;
-                const y = 78 - ((v - minVal) / amplitude) * 58;
-                return `${x.toFixed(1)},${y.toFixed(1)}`;
-              })
-              .join(' ');
-
-            // Sem p fixo: a cor indica apenas se a série exibida é real (ao vivo) ou ilustrativa.
-            const significativo = usandoSerieReal;
-            const scanX = pausado ? 180 : 40 + ((tickTempoReal * 28 + idx * 55) % 280);
-            const satX = pausado ? 180 : 35 + ((tickTempoReal * 22 + idx * 45) % 290);
-            const satY = 38 + Math.sin((tickTempoReal + idx) * 0.6) * 14;
-            const expandida = telaExpandidaId === sat.idSatelite;
-
-            return (
-              <div
-                key={sat.idSatelite}
-                className={`rounded-3xl bg-gradient-to-br ${sat.blurHashCor} border border-amber-400/80 ring-1 ring-amber-300/40 overflow-hidden flex flex-col justify-between shadow-[0_0_24px_rgba(251,191,36,0.14)] transition-all ${
-                  expandida ? 'md:col-span-2 xl:col-span-3' : 'min-h-[640px]'
-                }`}
-              >
-                {/* ================================================================ */}
-                {/* METADE SUPERIOR (50% DO CARD): TELA DE VÍDEO DO SATÉLITE NASA    */}
-                {/* ================================================================ */}
-                <div className="relative h-[310px] sm:h-[320px] w-full bg-slate-950 border-b-2 border-cyan-500/40 overflow-hidden flex flex-col justify-between select-none">
-                  {/* Imagem Gratuita Oficial da NASA de Fundo + Vídeo HTML5 Nativo */}
-                  <div
-                    className="absolute inset-0 bg-cover bg-center opacity-55 transition-transform duration-1000"
-                    style={{
-                      backgroundImage: `url('${sat.imagemSateliteGratuitaNasa}')`,
-                      transform: pausado ? 'scale(1)' : `scale(${1.02 + (tickTempoReal % 4) * 0.01})`
-                    }}
-                  />
-
-                  {!pausado && (
-                    <video
-                      key={sat.videoMp4PublicDomainNasa}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      preload="metadata"
-                      poster={sat.imagemSateliteGratuitaNasa}
-                      onClick={() => setSatelitePlayerInline(sat)}
-                      title={isEn ? 'Click to expand NASA MP4' : 'Clique para expandir o MP4 oficial da NASA'}
-                      className="absolute inset-0 w-full h-full object-cover opacity-85 cursor-pointer transition-transform duration-500 hover:scale-105"
-                    >
-                      <source src={sat.videoMp4PublicDomainNasa} type="video/mp4" />
-                    </video>
-                  )}
-
-                  {/* Gradiente Escuro Orbital Sutil (preserva nitidez do vídeo NASA no centro) */}
-                  <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-transparent to-slate-950/90 pointer-events-none" />
-
-                  {/* Camada Vetorial de Vídeo Orbital Ao Vivo 60 FPS (Garante movimento fluido 100% do tempo mesmo offline) */}
-                  <svg
-                    viewBox="0 0 360 190"
-                    className="absolute inset-0 w-full h-full pointer-events-none"
-                    preserveAspectRatio="none"
-                  >
-                    <line x1="0" y1="50" x2="360" y2="50" stroke="#22d3ee" strokeOpacity="0.15" />
-                    <line x1="0" y1="100" x2="360" y2="100" stroke="#22d3ee" strokeOpacity="0.15" />
-                    <line x1="0" y1="150" x2="360" y2="150" stroke="#22d3ee" strokeOpacity="0.15" />
-                    <line x1="90" y1="0" x2="90" y2="190" stroke="#22d3ee" strokeOpacity="0.15" />
-                    <line x1="180" y1="0" x2="180" y2="190" stroke="#22d3ee" strokeOpacity="0.15" />
-                    <line x1="270" y1="0" x2="270" y2="190" stroke="#22d3ee" strokeOpacity="0.15" />
-
-                    <path
-                      d="M 10 65 Q 180 10 350 65"
-                      fill="none"
-                      stroke={sat.corFeixeOrbital}
-                      strokeWidth="1.5"
-                      strokeDasharray="5 4"
-                      strokeOpacity="0.8"
-                    />
-
-                    <polygon
-                      points={`${satX},${satY} ${Math.max(10, scanX - 45)},175 ${Math.min(350, scanX + 45)},175`}
-                      fill={sat.corFeixeOrbital}
-                      fillOpacity="0.22"
-                    />
-                    <line
-                      x1={satX}
-                      y1={satY}
-                      x2={scanX}
-                      y2={175}
-                      stroke={sat.corFeixeOrbital}
-                      strokeWidth="2"
-                    />
-
-                    <circle
-                      cx={scanX}
-                      cy={165}
-                      r="14"
-                      fill="none"
-                      stroke={sat.corFeixeOrbital}
-                      strokeWidth="1.5"
-                      strokeDasharray="3 2"
-                    />
-                    <circle cx={scanX} cy={165} r="4.5" fill="#10b981" />
-
-                    <g transform={`translate(${satX}, ${satY})`}>
-                      <rect x="-16" y="-4" width="10" height="8" fill="#38bdf8" rx="1" />
-                      <rect x="6" y="-4" width="10" height="8" fill="#38bdf8" rx="1" />
-                      <rect x="-5" y="-6" width="10" height="12" fill="#f8fafc" rx="2" />
-                      <circle cx="0" cy="0" r="3" fill={sat.corFeixeOrbital} />
-                    </g>
-                  </svg>
-
-                  {/* Topo da Tela de Vídeo: Identificação da Tela + Selo de Validação do Engenheiro */}
-                  <div className="relative z-10 p-3 flex flex-wrap items-center justify-between gap-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="px-2.5 py-1 rounded-lg bg-red-600 text-white font-mono text-[10px] font-black uppercase flex items-center gap-1 shadow">
-                        <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                        <span>📺 {sat.numeroTela} • LIVE SAT VIDEO</span>
-                      </span>
-                      <span className="px-2 py-0.5 rounded-lg bg-slate-950/90 border border-emerald-400/50 text-emerald-300 font-mono text-[9px] font-bold">
-                        {isEn ? '✓ ENGINEER VALIDATED' : '✓ VALIDADO ENGENHEIRO'}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => alternarPlayVideoTela(sat.idSatelite)}
-                        className="px-2 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-cyan-400/50 text-cyan-300 font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer"
-                        title="Pausar ou reproduzir vídeo da Tela"
-                      >
-                        {pausado ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-                        <span>{pausado ? 'PLAY' : '60 FPS'}</span>
-                      </button>
-                      <button
-                        onClick={() =>
-                          setTelaExpandidaId(expandida ? null : sat.idSatelite)
-                        }
-                        className="p-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-amber-400/50 text-amber-300 cursor-pointer"
-                        title="Expandir ou recolher Tela"
-                      >
-                        {expandida ? (
-                          <Minimize2 className="w-3.5 h-3.5" />
-                        ) : (
-                          <Maximize2 className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Centro da Tela de Vídeo: Coordenadas e Feixe do Satélite Referência */}
-                  <div className="relative z-10 px-3.5 py-1 flex items-center justify-between text-[10px] font-mono text-cyan-200">
-                    <span className="bg-slate-950/80 px-2 py-0.5 rounded border border-cyan-500/30">
-                      📡 {sat.coordenadas}
-                    </span>
-                    <span className="bg-slate-950/80 px-2 py-0.5 rounded border border-amber-500/30 text-amber-300 font-bold">
-                      {sat.licencaValidadaEngenheiro}
-                    </span>
-                  </div>
-
-                  {/* Base da Tela de Vídeo (Links Diretos para o Vídeo Oficial e Portal do Satélite Referência) */}
-                  <div className="relative z-10 p-3 bg-slate-950/90 border-t border-slate-800/90 space-y-1.5">
-                    <div className="text-[11px] font-extrabold text-white truncate flex items-center gap-1.5">
-                      <Film className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                      <span className="truncate">{sat.tituloVideoSatelite}</span>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <a
-                        href={sat.videoSateliteReferenciaUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-mono text-[10px] font-black flex items-center gap-1 shadow transition-colors"
-                      >
-                        <ExternalLink className="w-3 h-3" />
-                        <span>
-                          {isEn ? 'REFERENCE SAT VIDEO (NASA SVS)' : 'VÍDEO SATÉLITE REFERÊNCIA (NASA SVS)'}
-                        </span>
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => setSatelitePlayerInline(sat)}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-mono text-[10px] font-black flex items-center gap-1 cursor-pointer shadow transition-colors"
-                      >
-                        <Play className="w-3 h-3" />
-                        <span>{isEn ? 'WATCH MP4 INLINE' : 'ASSISTIR MP4 NA CAPA'}</span>
-                      </button>
-                      <a
-                        href={sat.portalSateliteReferenciaUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold flex items-center gap-1 transition-colors"
-                      >
-                        <span>{isEn ? 'LIVE DATA' : 'DADOS AO VIVO'}</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                {/* ================================================================ */}
-                {/* METADE INFERIOR (50% DO CARD): DESCRIÇÃO, CITAÇÃO, GRÁFICO E IA  */}
-                {/* (100% PRESERVADO CONFORME HOMOLOGADO PELO COMANDANTE)            */}
-                {/* ================================================================ */}
-                <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-                  {/* Cabeçalho Homologado do Satélite */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="px-2 py-0.5 rounded bg-slate-950/90 text-cyan-300 font-mono text-[10px] font-black flex items-center gap-1">
-                        <Satellite className="w-3 h-3 text-emerald-400 animate-pulse" />
-                        <span>{sat.idSatelite}</span>
-                      </span>
-                      <span className="text-[10px] font-mono text-slate-400">
-                        {sat.codigoCursor} • {sat.resolucaoTemporal}
-                      </span>
-                    </div>
-
-                    <h4 className="text-sm font-black text-white leading-snug">
-                      {sat.nomeSateliteMissao}
-                    </h4>
-                    <p className="text-[10px] font-mono text-cyan-200 truncate">
-                      API: {sat.endpointApiOficial}
-                    </p>
-                  </div>
-
-                  {/* Gráfico de Série Temporal Independente em Tempo Real (Passo 4 do Vídeo da NASA) */}
-                  <div className="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1.5">
-                    <div className="flex items-center justify-between text-[10px] font-mono">
-                      <span className="text-slate-300 font-bold truncate max-w-[190px]">
-                        {sat.variavelMedida}
-                      </span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded font-black ${
-                          usandoSerieReal
-                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                            : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                        }`}
-                      >
-                        {usandoSerieReal
-                          ? isEn
-                            ? `LIVE SERIES • ${live?.valorPrincipal}`
-                            : `SÉRIE REAL AO VIVO • ${live?.valorPrincipal}`
-                          : isEn
-                          ? 'Illustrative series (no live reading)'
-                          : 'Série ilustrativa (sem leitura ao vivo)'}
-                      </span>
-                    </div>
-
-                    <svg viewBox="0 0 360 90" className="w-full h-20">
-                      <line
-                        x1="12"
-                        y1="45"
-                        x2="348"
-                        y2="45"
-                        stroke="#1e293b"
-                        strokeDasharray="3 3"
-                      />
-                      <polyline
-                        fill="none"
-                        stroke={significativo ? '#22d3ee' : '#f59e0b'}
-                        strokeWidth="3"
-                        points={pontosPolyline}
-                      />
-                      {serieViva.map((v, i) => {
-                        const x = 18 + (i / Math.max(serieViva.length - 1, 1)) * 324;
-                        const y = 78 - ((v - minVal) / amplitude) * 58;
-                        return (
-                          <g key={i}>
-                            <circle
-                              cx={x}
-                              cy={y}
-                              r={i === serieViva.length - 1 ? 4.5 : 2.5}
-                              fill={i === serieViva.length - 1 ? '#10b981' : '#38bdf8'}
-                            />
-                            {i === serieViva.length - 1 && (
-                              <text
-                                x={x - 28}
-                                y={Math.max(y - 8, 12)}
-                                fill="#6ee7b7"
-                                fontSize="9"
-                                fontFamily="monospace"
-                                fontWeight="bold"
-                              >
-                                {v} {sat.unidade.split(' ')[0]}
-                              </text>
-                            )}
-                          </g>
-                        );
-                      })}
-                    </svg>
-
-                    <div className="flex items-center justify-between text-[10px] font-mono text-slate-300 pt-1 border-t border-slate-900">
-                      <span>📍 {sat.regiaoMonitorada}</span>
-                      <strong className={usandoSerieReal ? 'text-emerald-300' : 'text-amber-300'}>
-                        {usandoSerieReal
-                          ? isEn ? 'Real data' : 'Dado real'
-                          : isEn ? 'Illustrative' : 'Ilustrativo'}
-                      </strong>
-                    </div>
-                  </div>
-
-                  {/* Leitura & Ação da IA em Tempo Real (100% Real ou "Não sei" honesto na data exata) */}
-                  <div
-                    className={`p-3 rounded-xl border space-y-1.5 ${
-                      live?.nivelAlerta === 'CHUVA_FORTE_PREVISTA'
-                        ? 'bg-red-950/40 border-red-500/50'
-                        : live?.nivelAlerta === 'ATENCAO_HIDRICA'
-                        ? 'bg-amber-950/35 border-amber-500/45'
-                        : live?.nivelAlerta === 'INDISPONIVEL' || !live
-                        ? 'bg-slate-900/90 border-slate-700'
-                        : 'bg-slate-950/80 border-emerald-500/35'
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono font-bold">
-                      <span
-                        className={
-                          live?.nivelAlerta === 'CHUVA_FORTE_PREVISTA'
-                            ? 'text-red-300'
-                            : live?.nivelAlerta === 'ATENCAO_HIDRICA'
-                            ? 'text-amber-300'
-                            : live?.nivelAlerta === 'INDISPONIVEL' || !live
-                            ? 'text-slate-300'
-                            : 'text-emerald-300'
-                        }
-                      >
-                        🤖{' '}
-                        {liveLoading
-                          ? isEn
-                            ? 'LOADING LIVE READING...'
-                            : 'CONSULTANDO LEITURA REAL...'
-                          : !live
-                          ? isEn
-                            ? 'NO LIVE READING'
-                            : 'SEM LEITURA AO VIVO'
-                          : live.nivelAlerta === 'CHUVA_FORTE_PREVISTA'
-                          ? isEn
-                            ? 'FORECAST • HEAVY RAIN (NOT AN OFFICIAL ALERT)'
-                            : 'PREVISÃO • CHUVA FORTE (NÃO É ALERTA OFICIAL)'
-                          : live.nivelAlerta === 'ATENCAO_HIDRICA'
-                          ? isEn
-                            ? 'LIVE AI • ELEVATED WATCH'
-                            : 'IA AO VIVO • ATENÇÃO'
-                          : live.nivelAlerta === 'INDISPONIVEL'
-                          ? isEn
-                            ? 'NO LIVE ORBITAL STREAM'
-                            : 'SEM STREAM ORBITAL AO VIVO'
-                          : isEn
-                          ? 'LIVE AI • NOMINAL'
-                          : 'IA AO VIVO • NOMINAL'}
-                      </span>
-                      <span className="text-slate-300">
-                        {live?.atualizadoEmBrt || liveUpdatedAt || '...'}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-white leading-relaxed font-medium">
-                      {liveLoading
-                        ? isEn
-                          ? 'Fetching exact real-time data for this coordinate...'
-                          : 'Consultando dados exatos em tempo real para esta coordenada...'
-                        : live
-                        ? isEn
-                          ? live.resumoEn
-                          : live.resumoPt
-                        : isEn
-                        ? `Cannot report live satellite conditions at ${liveUpdatedAt || 'this moment'}.`
-                        : `Não sei informar o que está acontecendo neste satélite no momento (${
-                            liveUpdatedAt || 'sem conexão'
-                          }).`}
-                    </p>
-                    {live?.fonteReal && (
-                      <div className="text-[10px] font-mono text-cyan-300/90 pt-1 border-t border-white/10">
-                        📡 {isEn ? 'Source:' : 'Fonte:'} {live.fonteReal} • {live.janelaPrevisao}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Rodapé Técnico de Otimização de Imagem/Cache do Card */}
-                  <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1">
-                    <span>CDN: {sat.formatoImagemCdn}</span>
-                    <span className="text-cyan-300 font-bold">
-                      {isEn ? 'Trend test: Real Stats Lab' : 'Teste de tendência: Laboratório Estatístico'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        {/* ROLETA SPOTLIGHT DAS 06 TELAS (PADRÃO NOVASTUDIO + FILETES DOURADOS) */}
+        <OrbitalRouletteShowcase
+          telas={telasFiltradas}
+          liveCards={liveCards}
+          liveLoading={liveLoading}
+          videosPausados={videosPausados}
+          tickTempoReal={tickTempoReal}
+          liveUpdatedAt={liveUpdatedAt}
+          isEn={isEn}
+          onAlternarPlayVideo={alternarPlayVideoTela}
+          onAbrirPlayerInline={setSatelitePlayerInline}
+        />
 
       </div>
 

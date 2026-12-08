@@ -9,11 +9,12 @@
     "build": "next build --webpack",
     "start": "next start -p 3002",
     "lint": "eslint",
-    "test": "node --test tests/orbital.test.mjs"
+    "test": "node --test tests/orbital.test.mjs tests/visualHero.test.mjs"
   },
   "dependencies": {
     "@types/three": "^0.187.0",
     "lucide-react": "^1.56.0",
+    "motion": "^15.0.2",
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
