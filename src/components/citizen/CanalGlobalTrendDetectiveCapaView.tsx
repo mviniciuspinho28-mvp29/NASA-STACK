@@ -538,6 +538,9 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
         isEn={isEn}
         cycleNumber={tickTempoReal + 120}
         liveUpdatedAt={liveUpdatedAt}
+        liveCards={liveCards}
+        liveLoading={liveLoading}
+        telemetriaImagemUrl={TELAS_INDEPENDENTES_SATELITES_NASA[0].imagemSateliteGratuitaNasa}
         onNavegarModulo={onNavegarModulo}
         onScrollToGrid={scrollToSixScreens}
       />

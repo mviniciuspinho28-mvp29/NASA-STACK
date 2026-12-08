@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import type { LiveCardTelemetry } from '@/app/api/nasa-live-cards/route';
+import { nasaThumbUrl } from '@/lib/visual/heroConfig';
 
 export interface SatelliteScreenItem {
   idSatelite: string;
@@ -461,50 +462,64 @@ export function OrbitalRouletteShowcase<T extends SatelliteScreenItem>({
               <motion.button
                 key={sat.idSatelite}
                 type="button"
+                layout
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: 'spring', stiffness: 280, damping: 24 }}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => setActiveIndex(idx)}
-                whileHover={{ y: -2 }}
-                className="group relative text-left rounded-2xl border border-amber-400/55 hover:border-amber-300 bg-slate-950/85 hover:bg-slate-900/90 p-3.5 transition-all cursor-pointer overflow-hidden flex items-center justify-between gap-3 shadow-[0_0_20px_rgba(251,191,36,0.08)]"
+                whileHover={{ y: -5 }}
+                className="group relative min-h-[150px] text-left rounded-2xl border border-amber-400/45 hover:border-fuchsia-300/60 bg-gradient-to-br from-fuchsia-600/15 via-[#0d0920] to-[#070410] p-4 transition-[border-color,box-shadow] duration-300 cursor-pointer overflow-hidden flex items-stretch justify-between gap-4 shadow-[0_0_20px_rgba(251,191,36,0.08)] hover:shadow-[0_0_44px_-10px_rgba(217,70,239,0.55)]"
               >
                 {/* Filete dourado superior no card menor */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute top-0 left-4 right-4 h-[1px] bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"
                 />
+                {/* Brilho nebular do card */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-10 -bottom-10 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(168,85,247,0.28),transparent_70%)] blur-2xl transition-opacity opacity-60 group-hover:opacity-100"
+                />
 
-                <div className="space-y-1.5 min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-black">
-                      {sat.numeroTela}
-                    </span>
-                    <span className="text-[10px] font-mono text-slate-400 truncate">
-                      {sat.resolucaoTemporal}
-                    </span>
+                <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-between gap-2">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-black">
+                        {sat.numeroTela}
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-400 truncate">
+                        {sat.resolucaoTemporal}
+                      </span>
+                    </div>
+                    <h5 className="text-sm sm:text-base font-bold text-white leading-snug line-clamp-2 group-hover:text-fuchsia-100 transition-colors">
+                      {sat.nomeSateliteMissao}
+                    </h5>
+                    <p className="text-[11px] text-slate-400 line-clamp-1">{sat.variavelMedida}</p>
                   </div>
-                  <h5 className="text-sm font-bold text-white truncate group-hover:text-amber-200 transition-colors">
-                    {sat.nomeSateliteMissao}
-                  </h5>
-                  <p className="text-[11px] text-slate-400 truncate">{sat.variavelMedida}</p>
-                  <div className="flex items-center gap-2 pt-0.5">
-                    <span className="inline-flex items-center gap-1 rounded-md bg-gradient-to-r from-fuchsia-500/20 to-violet-500/20 border border-fuchsia-400/35 px-2 py-0.5 text-[10px] font-bold text-fuchsia-200">
-                      {isEn ? 'Spotlight card' : 'Destacar card'}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-gradient-to-r from-fuchsia-500 to-violet-500 px-2.5 py-1 text-[10px] font-bold text-white shadow-[0_6px_16px_-6px_rgba(217,70,239,0.8)] transition-transform group-hover:translate-x-0.5">
+                      {isEn ? 'Spotlight' : 'Destacar'}
                       <ArrowUpRight className="w-3 h-3" />
                     </span>
                     {subLive?.valorPrincipal && (
-                      <span className="text-[10px] font-mono text-emerald-300 font-bold">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-300 font-bold truncate">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         {subLive.valorPrincipal}
                       </span>
                     )}
                   </div>
                 </div>
 
-                {/* Miniatura visual do satélite à direita */}
-                <div className="w-24 h-20 rounded-xl border border-amber-400/40 overflow-hidden bg-slate-900 shrink-0 relative">
+                {/* Miniatura visual do satélite à direita (miniatura leve NASA ~small) */}
+                <div className="relative z-10 w-28 sm:w-32 shrink-0 self-center aspect-square rounded-2xl border border-white/15 overflow-hidden bg-slate-900 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.9)]">
                   <img
-                    src={sat.imagemSateliteGratuitaNasa}
+                    src={nasaThumbUrl(sat.imagemSateliteGratuitaNasa)}
                     alt={sat.nomeSateliteMissao}
-                    className="w-full h-full object-cover opacity-85 group-hover:scale-110 transition-transform duration-500"
+                    loading="lazy"
+                    className="w-full h-full object-cover opacity-90 group-hover:scale-110 transition-transform duration-700"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-fuchsia-500/10" />
                 </div>
               </motion.button>
             );
