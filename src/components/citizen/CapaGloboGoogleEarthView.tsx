@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Globe,
   Rocket,
@@ -29,7 +29,7 @@ import {
   MODULOS_CENTRAL_AO_VIVO_MVP01,
   REGISTRO_DIREITO_INTELECTUAL_MVP29
 } from '../../lib/nasaStackService';
-import { OrbitalGlobe3DCanvas } from './OrbitalGlobe3DCanvas';
+import { OrbitalGlobe3DCanvas, type GlobeLayer } from './OrbitalGlobe3DCanvas';
 
 interface CapaGloboGoogleEarthViewProps {
   onAbrirCentralMultimidia: (moduloId?: 'servir_eos' | 'nisar_radar' | 'dart_hera_2026') => void;
@@ -181,9 +181,25 @@ export const CapaGloboGoogleEarthView: React.FC<CapaGloboGoogleEarthViewProps> =
     PONTOS_NO_GLOBO_GOOGLE_EARTH[0]
   );
   const [zoomNivel, setZoomNivel] = useState<number>(1);
-  const [rotacaoGlobo, setRotacaoGlobo] = useState<number>(0);
+  const [resetCamera, setResetCamera] = useState<number>(0);
   const [autoRotacao, setAutoRotacao] = useState<boolean>(true);
-  const [camadaSatelite, setCamadaSatelite] = useState<'blue_marble' | 'infrared_nisar' | 'night_lights'>('blue_marble');
+  const [camadaSatelite, setCamadaSatelite] = useState<GlobeLayer>('blue_marble');
+
+  // Lista estável de pinos: evita recriar o contexto WebGL a cada render (P1-A, auditoria 08/12/2026)
+  const pinosGlobo = useMemo(
+    () =>
+      PONTOS_NO_GLOBO_GOOGLE_EARTH.map((p) => ({
+        id: p.id,
+        label: p.tituloCurto,
+        lat: p.lat,
+        lon: p.lon,
+      })),
+    []
+  );
+  const selecionarPino = useCallback((id: string) => {
+    const found = PONTOS_NO_GLOBO_GOOGLE_EARTH.find((p) => p.id === id);
+    if (found) setPontoSelecionado(found);
+  }, []);
   const [issPosicao, setIssPosicao] = useState<{ lat: string; lon: string; vel: string }>({
     lat: '-23.4892',
     lon: '-47.6081',
@@ -191,15 +207,7 @@ export const CapaGloboGoogleEarthView: React.FC<CapaGloboGoogleEarthViewProps> =
   });
   const [narrandoCapa, setNarrandoCapa] = useState(false);
 
-  // Rotação suave do Globo 3D e telemetria orbital ao vivo
-  useEffect(() => {
-    if (!autoRotacao) return;
-    const interval = setInterval(() => {
-      setRotacaoGlobo((prev) => (prev + 0.4) % 360);
-    }, 80);
-    return () => clearInterval(interval);
-  }, [autoRotacao]);
-
+  // Telemetria orbital ao vivo da ISS (a rotação do globo é feita pelo próprio motor WebGL)
   useEffect(() => {
     const buscarISS = async () => {
       try {
@@ -288,14 +296,15 @@ export const CapaGloboGoogleEarthView: React.FC<CapaGloboGoogleEarthViewProps> =
               🌍 Óptico Real (Blue Marble)
             </button>
             <button
-              onClick={() => setCamadaSatelite('infrared_nisar')}
+              onClick={() => setCamadaSatelite('relief')}
               className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer ${
-                camadaSatelite === 'infrared_nisar'
+                camadaSatelite === 'relief'
                   ? 'bg-emerald-400 text-slate-950 shadow-sm'
                   : 'text-slate-300 hover:text-white'
               }`}
+              title="Mapa de relevo para visualização. Não é dado de radar."
             >
-              📡 Radar SAR (NISAR Banda L/S)
+              ⛰️ Relevo (ilustrativo)
             </button>
             <button
               onClick={() => setCamadaSatelite('night_lights')}
@@ -305,7 +314,7 @@ export const CapaGloboGoogleEarthView: React.FC<CapaGloboGoogleEarthViewProps> =
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              ✨ Infravermelho & Defesa NEO
+              ✨ Luzes Noturnas (Black Marble)
             </button>
           </div>
         </div>
@@ -317,20 +326,13 @@ export const CapaGloboGoogleEarthView: React.FC<CapaGloboGoogleEarthViewProps> =
             {/* Globo 3D Orbital Interativo (Arquitetura Original MVP29 • Inspiração Sinais Vitais da Terra) */}
             <div className="relative w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] flex items-center justify-center">
               <OrbitalGlobe3DCanvas
-                pins={PONTOS_NO_GLOBO_GOOGLE_EARTH.map((p) => ({
-                  id: p.id,
-                  label: p.tituloCurto,
-                  lat: p.lat,
-                  lon: p.lon,
-                }))}
+                pins={pinosGlobo}
                 selectedPinId={pontoSelecionado.id}
-                onSelectPin={(id) => {
-                  const found = PONTOS_NO_GLOBO_GOOGLE_EARTH.find((p) => p.id === id);
-                  if (found) setPontoSelecionado(found);
-                }}
+                onSelectPin={selecionarPino}
                 layer={camadaSatelite}
                 autoRotate={autoRotacao}
                 zoom={zoomNivel}
+                resetToken={resetCamera}
               />
               <div className="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-slate-950/85 border border-cyan-500/30 text-[10px] font-mono text-cyan-300 pointer-events-none">
                 🛰️ ARRASTE PARA GIRAR 3D • CLIQUE NOS PINS
@@ -358,7 +360,7 @@ export const CapaGloboGoogleEarthView: React.FC<CapaGloboGoogleEarthViewProps> =
                   type="button"
                   onClick={() => {
                     setZoomNivel(1);
-                    setRotacaoGlobo(0);
+                    setResetCamera((n) => n + 1);
                   }}
                   className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 cursor-pointer"
                   title="Resetar Bússola Norte"

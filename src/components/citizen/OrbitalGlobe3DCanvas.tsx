@@ -11,13 +11,17 @@ export interface GlobeTargetPin {
   lon: number;
 }
 
+export type GlobeLayer = 'blue_marble' | 'relief' | 'night_lights';
+
 interface OrbitalGlobe3DCanvasProps {
   pins: GlobeTargetPin[];
   selectedPinId: string;
   onSelectPin: (id: string) => void;
-  layer: 'blue_marble' | 'infrared_nisar' | 'night_lights';
+  layer: GlobeLayer;
   autoRotate: boolean;
   zoom: number;
+  /** Incrementar para recentralizar a câmera no alvo selecionado. */
+  resetToken?: number;
 }
 
 interface OrbitingSatelliteSpec {
@@ -66,6 +70,7 @@ export const OrbitalGlobe3DCanvas: React.FC<OrbitalGlobe3DCanvasProps> = ({
   layer,
   autoRotate,
   zoom,
+  resetToken = 0,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
@@ -385,17 +390,20 @@ export const OrbitalGlobe3DCanvas: React.FC<OrbitalGlobe3DCanvasProps> = ({
       renderer.domElement.removeEventListener('pointermove', handlePointerMove);
       renderer.domElement.removeEventListener('pointerup', handlePointerUp);
       controls.dispose();
-      earthGeo.dispose();
-      earthMat.dispose();
-      atmosGeo.dispose();
-      atmosMat.dispose();
-      starGeo.dispose();
-      starMat.dispose();
+      // Libera TODA a geometria e material da cena (órbitas, satélites e pinos incluídos)
+      scene.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.geometry) mesh.geometry.dispose();
+        const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
+        if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
+        else if (mat) mat.dispose();
+      });
       blueTex.dispose();
       nightTex.dispose();
       topoTex.dispose();
       waterTex.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
     };
   }, [pins]);
 
@@ -409,7 +417,7 @@ export const OrbitalGlobe3DCanvas: React.FC<OrbitalGlobe3DCanvasProps> = ({
       earthMat.emissive.setHex(0x1e293b);
       earthMat.emissiveMap = textures.night;
       earthMat.emissiveIntensity = 0.9;
-    } else if (layer === 'infrared_nisar') {
+    } else if (layer === 'relief') {
       earthMat.map = textures.topo;
       earthMat.color.setHex(0x2dd4bf);
       earthMat.emissive.setHex(0x0f172a);
@@ -434,7 +442,7 @@ export const OrbitalGlobe3DCanvas: React.FC<OrbitalGlobe3DCanvasProps> = ({
     if (target) {
       sceneRefs.current.targetCamPos = latLonToVector3(target.lat, target.lon, dist);
     }
-  }, [selectedPinId, zoom, pins]);
+  }, [selectedPinId, zoom, pins, resetToken]);
 
   return (
     <div className="relative flex flex-col items-center justify-center w-full">
@@ -466,6 +474,9 @@ export const OrbitalGlobe3DCanvas: React.FC<OrbitalGlobe3DCanvasProps> = ({
           </span>
         ))}
       </div>
+      <p className="mt-2 text-center text-[9px] font-mono text-slate-500 max-w-[460px]">
+        Órbitas ilustrativas • Imagens: NASA Blue Marble / Black Marble — Domínio Público (sem endosso da NASA) • Texturas via three-globe (MIT)
+      </p>
     </div>
   );
 };
