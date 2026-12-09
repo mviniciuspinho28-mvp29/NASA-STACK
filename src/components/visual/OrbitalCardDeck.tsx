@@ -247,12 +247,14 @@ export function DeckHand({
   items,
   active,
   onSelect,
+  onHoverSelect,
   motionOn,
   isEn,
 }: {
   items: DeckHandItem[];
   active: number;
   onSelect: (i: number) => void;
+  onHoverSelect?: (i: number) => void;
   motionOn: boolean;
   isEn: boolean;
 }) {
@@ -274,6 +276,7 @@ export function DeckHand({
             aria-selected={isActive}
             aria-label={it.label}
             onClick={() => onSelect(i)}
+            onMouseEnter={() => onHoverSelect?.(i)}
             initial={false}
             animate={{
               rotate: motionOn ? offset * 4 : 0,

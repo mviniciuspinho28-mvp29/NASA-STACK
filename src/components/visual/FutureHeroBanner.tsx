@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
 import {
   ArrowUpRight,
@@ -17,6 +17,8 @@ import {
   ChevronRight,
   Pause,
   Play,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   getHeroAdaptiveConfig,
@@ -101,6 +103,49 @@ export function FutureHeroBanner({
   const [active, setActive] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [hovered, setHovered] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  const playCardFlipSound = () => {
+    if (!soundEnabled || typeof window === 'undefined') return;
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') void ctx.resume();
+
+      const now = ctx.currentTime;
+      const bufferSize = Math.floor(ctx.sampleRate * 0.055);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let k = 0; k < bufferSize; k += 1) {
+        const env = Math.sin((k / bufferSize) * Math.PI);
+        data[k] = (Math.random() * 2 - 1) * env * 0.22;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(2600, now + 0.05);
+      filter.Q.value = 1.6;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+    } catch {
+      // Silencioso caso o navegador bloqueie áudio antes do 1º gesto
+    }
+  };
 
   useEffect(() => {
     if (!autoPlay || hovered || !motionOn || totalCards <= 1) return;
@@ -109,9 +154,20 @@ export function FutureHeroBanner({
   }, [autoPlay, hovered, motionOn, totalCards]);
 
   const choose = (i: number) => {
-    setActive(i);
+    if (i !== active) {
+      setActive(i);
+      playCardFlipSound();
+    }
     setAutoPlay(false);
   };
+
+  const selectFromHover = (i: number) => {
+    if (i !== active) {
+      setActive(i);
+      playCardFlipSound();
+    }
+  };
+
   const step = (s: number) => choose(wrapDeckIndex(active, totalCards, s));
 
   const openFull = (id: string) => {
@@ -410,8 +466,28 @@ export function FutureHeroBanner({
             >
               <ChevronRight className="h-4 w-4" />
             </button>
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((s) => !s)}
+              aria-label={isEn ? 'Toggle card flip sound' : 'Alternar som ao girar cartas'}
+              title={isEn ? 'Card flip sound' : 'Som ao girar o baralho'}
+              className={`rounded-lg border p-1.5 cursor-pointer transition-colors ${
+                soundEnabled
+                  ? 'border-cyan-400/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20'
+                  : 'border-white/15 bg-white/[0.05] text-slate-400 hover:bg-white/[0.1]'
+              }`}
+            >
+              {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </button>
           </div>
-          <DeckHand items={handItems} active={active} onSelect={choose} motionOn={motionOn} isEn={isEn} />
+          <DeckHand
+            items={handItems}
+            active={active}
+            onSelect={choose}
+            onHoverSelect={selectFromHover}
+            motionOn={motionOn}
+            isEn={isEn}
+          />
         </motion.div>
       </div>
     </section>

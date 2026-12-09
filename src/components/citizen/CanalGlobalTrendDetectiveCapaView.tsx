@@ -25,7 +25,6 @@ import {
 } from 'lucide-react';
 import { NasaVisualExperienceHub } from './NasaVisualExperienceHub';
 import { FutureHeroBanner } from '../visual/FutureHeroBanner';
-import { OrbitalRouletteShowcase } from '../visual/OrbitalRouletteShowcase';
 import { GlobalOpenStackSection } from '../visual/GlobalOpenStackSection';
 import type { LiveCardTelemetry } from '@/app/api/nasa-live-cards/route';
 import type { NasaVideoMetadataItem } from '@/app/api/nasa-media-live/route';
@@ -536,12 +535,10 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  // Carta do baralho -> tela completa daquele satélite na roleta
-  const [focoRoleta, setFocoRoleta] = useState<{ id: string; nonce: number } | null>(null);
+  // Carta do baralho -> abre a tela/vídeo do satélite direto no modal inline
   const abrirTelaCompleta = (idSatelite: string) => {
-    setResolucaoFiltro('TODAS');
-    setFocoRoleta((prev) => ({ id: idSatelite, nonce: (prev?.nonce ?? 0) + 1 }));
-    scrollToSixScreens();
+    const found = TELAS_INDEPENDENTES_SATELITES_NASA.find((t) => t.idSatelite === idSatelite);
+    if (found) setSatelitePlayerInline(found);
   };
 
   return (
@@ -610,58 +607,7 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
         </div>
       </div>
 
-      {/* ========================================================================== */}
-      {/* 2. ABAIXO DO TOPO/TÍTULO: AS 06 TELAS DE SATÉLITES (50% VÍDEO / 50% DADOS) */}
-      {/* ========================================================================== */}
-      <div id="grade-seis-telas" className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <span className="text-[11px] font-mono uppercase text-cyan-400 font-extrabold block">
-              {isEn
-                ? '📺 06 INDEPENDENT SATELLITE SCREENS • 50% OFFICIAL REFERENCE SATELLITE VIDEO + 50% HOMOLOGATED TELEMETRY & AI'
-                : '📺 06 TELAS INDEPENDENTES POR SATÉLITE • 50% VÍDEO OFICIAL DO SATÉLITE REFERÊNCIA + 50% TELEMETRIA E IA HOMOLOGADA'}
-            </span>
-            <h3 className="text-lg sm:text-2xl font-black text-white">
-              {isEn
-                ? 'The 06 NASA Orbital Screens Operating Simultaneously in Real Time (Validated by Chief Engineer)'
-                : 'As 06 Telas Orbitais da NASA Operando Simultaneamente em Tempo Real (Validadas pelo Engenheiro)'}
-            </h3>
-          </div>
-
-          {/* Filtro do Passo 3 do Vídeo da NASA (Agregação Semanal vs Mensal) */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(['TODAS', 'Semanal (7d)', 'Mensal (30d)'] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setResolucaoFiltro(f)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition-all ${
-                  resolucaoFiltro === f
-                    ? 'bg-cyan-400 text-slate-950 shadow'
-                    : 'bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800'
-                }`}
-              >
-                {isEn ? 'Resolution: ' : 'Resolução: '}
-                {f}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* ROLETA SPOTLIGHT DAS 06 TELAS (PADRÃO NOVASTUDIO + FILETES DOURADOS) */}
-        <OrbitalRouletteShowcase
-          telas={telasFiltradas}
-          liveCards={liveCards}
-          liveLoading={liveLoading}
-          videosPausados={videosPausados}
-          tickTempoReal={tickTempoReal}
-          liveUpdatedAt={liveUpdatedAt}
-          isEn={isEn}
-          onAlternarPlayVideo={alternarPlayVideoTela}
-          onAbrirPlayerInline={setSatelitePlayerInline}
-          focusRequest={focoRoleta}
-        />
-
-      </div>
+      {/* A roleta duplicada de baixo foi consolidada no Baralho Interativo do topo */}
 
       {/* ========================================================================== */}
       {/* 2. EXPERIÊNCIA VISUAL NASA: COMPARADOR ESPECTRAL/TEMPORAL & MOTOR REAL     */}
