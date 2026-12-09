@@ -26,6 +26,7 @@ import {
 import { NasaVisualExperienceHub } from './NasaVisualExperienceHub';
 import { FutureHeroBanner } from '../visual/FutureHeroBanner';
 import { OrbitalRouletteShowcase } from '../visual/OrbitalRouletteShowcase';
+import { GlobalOpenStackSection } from '../visual/GlobalOpenStackSection';
 import type { LiveCardTelemetry } from '@/app/api/nasa-live-cards/route';
 import type { NasaVideoMetadataItem } from '@/app/api/nasa-media-live/route';
 
@@ -666,6 +667,11 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
       {/* 2. EXPERIÊNCIA VISUAL NASA: COMPARADOR ESPECTRAL/TEMPORAL & MOTOR REAL     */}
       {/* ========================================================================== */}
       <NasaVisualExperienceHub idiomaGlobal={idiomaGlobal} />
+
+      {/* ========================================================================== */}
+      {/* 2B. ECOSSISTEMA GLOBAL ABERTO (20 PLATAFORMAS 2006-2026 • COSMIC GLASS)   */}
+      {/* ========================================================================== */}
+      <GlobalOpenStackSection isEn={isEn} />
 
       {/* ========================================================================== */}
       {/* 3. PLAYER MP4 INLINE NA PRÓPRIA CAPA (SEM SAIR DA PÁGINA INICIAL)          */}
