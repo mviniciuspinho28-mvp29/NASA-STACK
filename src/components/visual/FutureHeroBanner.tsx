@@ -13,12 +13,6 @@ import {
   CloudRain,
   Radio,
   Layers,
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import {
   getHeroAdaptiveConfig,
@@ -144,28 +138,26 @@ export function FutureHeroBanner({
   const totalCards = deck.length + 1; // 7 cartas
   const totalSlides = totalCards + 1; // 8 slides (Hero + 7 cartas)
   const [active, setActive] = useState(0);
-  const [autoPlay, setAutoPlay] = useState(true);
+  // Ordem do Comandante (09/12): sem controles nem rótulo de "baralho"; as cartas só andam sozinhas
+  // (pausam com o mouse em cima e voltam a andar depois).
   const [hovered, setHovered] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(true);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
   const playCardFlipSound = () => {
-    if (!soundEnabled) return;
     triggerCardFlipSound(audioCtxRef);
   };
 
   useEffect(() => {
-    if (!autoPlay || hovered || !motionOn || totalSlides <= 1) return;
+    if (hovered || !motionOn || totalSlides <= 1) return;
     const t = window.setInterval(() => setActive((a) => wrapDeckIndex(a, totalSlides, 1)), DECK_INTERVAL_MS);
     return () => window.clearInterval(t);
-  }, [autoPlay, hovered, motionOn, totalSlides]);
+  }, [hovered, motionOn, totalSlides]);
 
   const choose = (i: number) => {
     if (i !== active) {
       setActive(i);
       playCardFlipSound();
     }
-    setAutoPlay(false);
   };
 
   const selectFromHover = (i: number) => {
@@ -174,8 +166,6 @@ export function FutureHeroBanner({
       playCardFlipSound();
     }
   };
-
-  const step = (s: number) => choose(wrapDeckIndex(active, totalSlides, s));
 
   const openFull = (id: string) => {
     if (onOpenSatellite) onOpenSatellite(id);
@@ -434,58 +424,8 @@ export function FutureHeroBanner({
           </AnimatePresence>
         </div>
 
-        {/* Controles do Baralho + Mão de Cartas (abaixo dos 2 cards, conforme PDF) */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => step(-1)}
-              aria-label={isEn ? 'Previous card' : 'Carta anterior'}
-              className="rounded-lg border border-white/15 bg-white/[0.05] p-1.5 text-white hover:bg-white/[0.1] cursor-pointer"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setAutoPlay((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-white/[0.04] px-3 py-1.5 text-[10px] font-mono font-bold text-amber-200 hover:bg-white/[0.08] cursor-pointer"
-            >
-              {autoPlay ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-              {autoPlay
-                ? hovered
-                  ? isEn
-                    ? 'PAUSED ON HOVER'
-                    : 'PAUSADO NO MOUSE'
-                  : isEn
-                  ? 'DECK SPINNING'
-                  : 'BARALHO GIRANDO'
-                : isEn
-                ? 'SPIN DECK'
-                : 'GIRAR BARALHO'}
-            </button>
-            <button
-              type="button"
-              onClick={() => step(1)}
-              aria-label={isEn ? 'Next card' : 'Próxima carta'}
-              className="rounded-lg border border-white/15 bg-white/[0.05] p-1.5 text-white hover:bg-white/[0.1] cursor-pointer"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setSoundEnabled((s) => !s)}
-              aria-label={isEn ? 'Toggle card flip sound' : 'Alternar som ao girar cartas'}
-              title={isEn ? 'Card flip sound' : 'Som ao girar o baralho'}
-              className={`rounded-lg border p-1.5 cursor-pointer transition-colors ${
-                soundEnabled
-                  ? 'border-cyan-400/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20'
-                  : 'border-white/15 bg-white/[0.05] text-slate-400 hover:bg-white/[0.1]'
-              }`}
-            >
-              {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            </button>
-          </div>
-
+        {/* Cartas que andam sozinhas (sem controles nem rótulo, ordem do Comandante 09/12) */}
+        <div className="flex items-center justify-center pt-1 max-w-full overflow-hidden">
           <DeckHand
             items={handItems}
             active={active}
