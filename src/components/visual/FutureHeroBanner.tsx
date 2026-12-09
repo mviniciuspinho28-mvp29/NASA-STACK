@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
 import {
   ArrowUpRight,
   Globe,
+  Activity,
   ShieldCheck,
   Satellite,
+  Rocket,
   Sparkles,
   CloudRain,
   Radio,
@@ -32,7 +34,7 @@ import {
   type DeckSatInput,
 } from '@/lib/visual/orbitalDeck';
 import { SquareCard, OrbitThumb, RingsVisual, Sparkline } from './cosmicPrimitives';
-import { SatCardBody } from './OrbitalCardDeck';
+import { SatCardBody, DeckHand, type DeckHandItem } from './OrbitalCardDeck';
 
 type AbaDestino =
   | 'canal_global_capa'
@@ -58,6 +60,15 @@ export interface FutureHeroBannerProps {
 }
 
 const DECK_INTERVAL_MS = 9000;
+
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 14 },
+  show: (i: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.45, delay: 0.06 * i, ease: 'easeOut' },
+  }),
+};
 
 function triggerCardFlipSound(audioCtxRef: React.MutableRefObject<AudioContext | null>) {
   if (typeof window === 'undefined') return;
@@ -101,7 +112,11 @@ function triggerCardFlipSound(audioCtxRef: React.MutableRefObject<AudioContext |
 }
 
 /**
- * Capa Hero — Padrão Cosmic Glass MVP29 + Palco Carrossel 3D de 7 Cartas Orbitais.
+ * Capa Hero — Padrão Cosmic Glass MVP29 (Layout exato de 2 cards lado a lado).
+ * 8 slides em carrossel contínuo aos pares:
+ *   0 = Hero Card ("Inteligência orbital que comanda a realidade.")
+ *   1 = Carta 1/7 (Live Preview • NASA Stack 2.0)
+ *   2..7 = Cartas 2/7..7/7 (TELA 01..TELA 06)
  */
 export function FutureHeroBanner({
   isEn,
@@ -125,8 +140,9 @@ export function FutureHeroBanner({
   const sparkline = getHeroSparkline(liveCards);
   const deck = useMemo(() => buildOrbitalDeck(telas, liveCards, isEn), [telas, liveCards, isEn]);
 
-  // 0 = carta de Comando; 1..6 = cartas orbitais
-  const totalCards = deck.length + 1;
+  // 0 = Hero Card; 1 = Carta Comando (1/7); 2..7 = Cartas Orbitais TELA 01..06 (2/7..7/7)
+  const totalCards = deck.length + 1; // 7 cartas
+  const totalSlides = totalCards + 1; // 8 slides (Hero + 7 cartas)
   const [active, setActive] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [hovered, setHovered] = useState(false);
@@ -139,10 +155,10 @@ export function FutureHeroBanner({
   };
 
   useEffect(() => {
-    if (!autoPlay || hovered || !motionOn || totalCards <= 1) return;
-    const t = window.setInterval(() => setActive((a) => wrapDeckIndex(a, totalCards, 1)), DECK_INTERVAL_MS);
+    if (!autoPlay || hovered || !motionOn || totalSlides <= 1) return;
+    const t = window.setInterval(() => setActive((a) => wrapDeckIndex(a, totalSlides, 1)), DECK_INTERVAL_MS);
     return () => window.clearInterval(t);
-  }, [autoPlay, hovered, motionOn, totalCards]);
+  }, [autoPlay, hovered, motionOn, totalSlides]);
 
   const choose = (i: number) => {
     if (i !== active) {
@@ -159,20 +175,149 @@ export function FutureHeroBanner({
     }
   };
 
-  const step = (s: number) => choose(wrapDeckIndex(active, totalCards, s));
+  const step = (s: number) => choose(wrapDeckIndex(active, totalSlides, s));
 
   const openFull = (id: string) => {
     if (onOpenSatellite) onOpenSatellite(id);
     else onScrollToGrid?.();
   };
 
-  const prevIdx = wrapDeckIndex(active, totalCards, -1);
-  const nextIdx = wrapDeckIndex(active, totalCards, 1);
+  const statPillars = [
+    {
+      icon: Satellite,
+      value: '06',
+      label: isEn ? 'NASA Satellites' : 'Satélites NASA',
+      sub: isEn ? 'Public domain streams' : 'Órbitas ao vivo',
+    },
+    {
+      icon: Activity,
+      value: 'p < 0.05',
+      label: 'Mann-Kendall',
+      sub: isEn ? 'Verified trend rigor' : 'Rigor estatístico real',
+    },
+    {
+      icon: ShieldCheck,
+      value: '07',
+      label: isEn ? 'Security Layers' : 'Camadas de Defesa',
+      sub: 'MVP Security Pioneer',
+    },
+  ];
 
-  const renderCardWindow = (idx: number) => {
-    const sat = idx > 0 ? deck[idx - 1] : null;
+  const handItems: DeckHandItem[] = [
+    { key: 'hero', label: 'HERO', thumb: null, live: true },
+    { key: 'comando', label: 'CMD', thumb: null, live: Boolean(sparkline) },
+    ...deck.map((c) => ({
+      key: c.id,
+      label: c.tela.replace('TELA ', 'T'),
+      thumb: c.thumbUrl,
+      live: c.reading.status === 'live',
+    })),
+  ];
+
+  const leftIdx = active;
+  const rightIdx = wrapDeckIndex(active, totalSlides, 1);
+
+  const renderHeroCard = () => (
+    <motion.div
+      initial="hidden"
+      animate="show"
+      className="flex h-full flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#0b0618]/70 p-6 sm:p-8 backdrop-blur-md"
+    >
+      <div className="space-y-6">
+        <motion.div
+          variants={fadeUp}
+          custom={0}
+          className="inline-flex w-fit items-center gap-2 rounded-full border border-fuchsia-400/30 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium text-slate-200 backdrop-blur-md"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-fuchsia-400 opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_10px_#e879f9]" />
+          </span>
+          <span>
+            {isEn
+              ? 'NASA Galactic Problem Solver • Real Telemetry • Generation 2.0'
+              : 'NASA Galactic Problem Solver • Telemetria Real • Geração 2.0'}
+          </span>
+        </motion.div>
+
+        <motion.div variants={fadeUp} custom={1} className="space-y-4">
+          <h2
+            style={{ fontSize: adaptive.titleClamp, lineHeight: 1.03 }}
+            className="font-black tracking-tight text-white text-balance"
+          >
+            {isEn ? 'Orbital intelligence that ' : 'Inteligência orbital que '}
+            <span className="bg-gradient-to-r from-fuchsia-400 via-violet-300 to-cyan-300 bg-clip-text text-transparent">
+              {isEn ? 'commands reality.' : 'comanda a realidade.'}
+            </span>
+          </h2>
+
+          <p style={{ fontSize: adaptive.subtitleClamp }} className="max-w-xl text-slate-300/90 leading-relaxed">
+            {isEn
+              ? 'Six live NASA satellite streams, WebGL 3D Earth twin and Mann-Kendall statistical rigor — built for climate, agro and strategic decisions.'
+              : 'Seis órbitas NASA ao vivo, gêmeo terrestre 3D em WebGL e rigor estatístico Mann-Kendall — construído para clima, agro e decisão estratégica.'}
+          </p>
+        </motion.div>
+
+        <motion.div variants={fadeUp} custom={2} className="flex flex-wrap items-center gap-3">
+          <motion.button
+            type="button"
+            whileHover={motionOn ? { y: -2, scale: 1.02 } : undefined}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => onNavegarModulo?.('globo_capa')}
+            className="group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-fuchsia-500 via-violet-500 to-cyan-500 px-6 py-3.5 text-sm font-bold text-white shadow-[0_12px_34px_-8px_rgba(217,70,239,0.7)] cursor-pointer"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/25 blur-md transition-transform duration-700 group-hover:translate-x-[420%]"
+            />
+            <Globe className="w-4 h-4" />
+            <span>{isEn ? 'Launch 3D Globe' : 'Abrir Globo 3D'}</span>
+            <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileHover={motionOn ? { y: -2 } : undefined}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => (onScrollToGrid ? onScrollToGrid() : onNavegarModulo?.('central_ao_vivo'))}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] hover:border-white/25 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-colors cursor-pointer"
+          >
+            <Rocket className="w-4 h-4 text-cyan-300" />
+            <span>{isEn ? 'See 06 Live Screens' : 'Ver 06 Telas Ao Vivo'}</span>
+          </motion.button>
+        </motion.div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3">
+        {statPillars.map((item, i) => {
+          const Icon = item.icon;
+          return (
+            <motion.div
+              key={item.label}
+              variants={fadeUp}
+              custom={3 + i}
+              whileHover={motionOn ? { y: -4 } : undefined}
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] px-4 py-4 backdrop-blur-md transition-colors hover:border-fuchsia-400/40 hover:bg-white/[0.06]"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-fuchsia-300/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100"
+              />
+              <Icon className="mb-2 h-4 w-4 text-fuchsia-300/90" />
+              <div className="text-xl sm:text-2xl font-black text-white tracking-tight">{item.value}</div>
+              <div className="text-[11px] font-bold text-slate-200 mt-0.5">{item.label}</div>
+              <div className="text-[10px] text-slate-400 truncate">{item.sub}</div>
+            </motion.div>
+          );
+        })}
+      </div>
+    </motion.div>
+  );
+
+  const renderDeckCardWindow = (cardIdx: number) => {
+    const sat = cardIdx > 0 ? deck[cardIdx - 1] : null;
     return (
-      <div className="relative rounded-2xl border border-white/15 bg-[#0D091B]/95 backdrop-blur-xl shadow-[0_30px_80px_-18px_rgba(0,0,0,0.9),0_0_60px_-20px_rgba(192,132,252,0.45)] overflow-hidden">
+      <div className="relative h-full rounded-2xl border border-white/15 bg-[#0D091B]/95 backdrop-blur-xl shadow-[0_30px_80px_-18px_rgba(0,0,0,0.9),0_0_60px_-20px_rgba(192,132,252,0.45)] overflow-hidden">
         <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-1.5">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500/90" />
@@ -193,7 +338,7 @@ export function FutureHeroBanner({
           </div>
           <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-mono text-emerald-300">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            {isEn ? `Card ${idx + 1}/${totalCards}` : `Carta ${idx + 1}/${totalCards}`}
+            {isEn ? `Card ${cardIdx + 1}/${totalCards}` : `Carta ${cardIdx + 1}/${totalCards}`}
             <span className="text-slate-500">• {isEn ? `Cycle #${cycleNumber}` : `Ciclo #${cycleNumber}`}</span>
           </span>
         </div>
@@ -221,12 +366,17 @@ export function FutureHeroBanner({
     );
   };
 
+  const renderSlide = (slideIdx: number) => {
+    if (slideIdx === 0) return renderHeroCard();
+    return renderDeckCardWindow(slideIdx - 1);
+  };
+
   return (
     <section
       aria-label={isEn ? 'NASA Stack Brazil Hero' : 'Capa NASA Stack Brasil'}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#070410] px-4 py-5 sm:px-6 sm:py-6 lg:px-8 shadow-[0_30px_100px_-20px_rgba(168,85,247,0.32)]"
+      className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#070410] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 shadow-[0_30px_100px_-20px_rgba(168,85,247,0.32)]"
     >
       {/* Filete dourado superior (assinatura MVP HOLDING) */}
       <div
@@ -254,20 +404,39 @@ export function FutureHeroBanner({
         }}
       />
 
-      <div className="relative z-10 space-y-4">
-        {/* Barra ultra-limpa do Palco de 7 Cartas */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/30 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-slate-200 backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>
-              {isEn
-                ? 'NASA Galactic Problem Solver • 7 Interactive Orbital Cards'
-                : 'NASA Galactic Problem Solver • 7 Cartas Orbitais Interativas'}
-            </span>
-          </div>
+      <div className="relative z-10 space-y-5">
+        {/* 2 CARDS COMPLETOS LADO A LADO (EXATAMENTE COMO NO PDF: 0+1, 1+2, ..., 7+0) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div
+              key={`left-${leftIdx}`}
+              initial={motionOn ? { opacity: 0, x: 40 } : { opacity: 0 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={motionOn ? { opacity: 0, x: -40 } : { opacity: 0 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+              className="h-full"
+            >
+              {renderSlide(leftIdx)}
+            </motion.div>
+          </AnimatePresence>
 
-          {/* Controles compactos do Baralho (sem botões externos ao Card 1) */}
-          <div className="flex flex-wrap items-center gap-2">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div
+              key={`right-${rightIdx}`}
+              initial={motionOn ? { opacity: 0, x: 40 } : { opacity: 0 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={motionOn ? { opacity: 0, x: -40 } : { opacity: 0 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+              className="h-full"
+            >
+              {renderSlide(rightIdx)}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Controles do Baralho + Mão de Cartas (abaixo dos 2 cards, conforme PDF) */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => step(-1)}
@@ -316,69 +485,15 @@ export function FutureHeroBanner({
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
           </div>
-        </div>
 
-        {/* Palco Carrossel 3D das 7 Cartas (primeira dobra inteira, estilo PDF) */}
-        <div className="relative flex items-center justify-center gap-4 lg:gap-6 py-1">
-          {/* Carta Esquerda (passar o mouse ou clicar gira para ela) */}
-          <div
-            onMouseEnter={() => selectFromHover(prevIdx)}
-            onClick={() => choose(prevIdx)}
-            role="button"
-            tabIndex={0}
-            aria-label={isEn ? 'Previous orbital card' : 'Carta orbital anterior'}
-            onKeyDown={(e) => e.key === 'Enter' && choose(prevIdx)}
-            className="hidden lg:block w-[320px] xl:w-[380px] shrink-0 scale-[0.86] opacity-45 hover:opacity-80 transition-all duration-300 cursor-pointer select-none pointer-events-auto"
-          >
-            <div className="pointer-events-none">{renderCardWindow(prevIdx)}</div>
-          </div>
-
-          {/* Carta Central Ativa (protagonista) */}
-          <div className="w-full max-w-[660px] shrink-0 relative z-20">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={active}
-                initial={motionOn ? { opacity: 0, x: 70, rotate: 2, scale: 0.96 } : { opacity: 0 }}
-                animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
-                exit={motionOn ? { opacity: 0, x: -70, rotate: -2, scale: 0.96 } : { opacity: 0 }}
-                transition={{ duration: 0.38, ease: 'easeOut' }}
-              >
-                {renderCardWindow(active)}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* Carta Direita (passar o mouse ou clicar gira para ela) */}
-          <div
-            onMouseEnter={() => selectFromHover(nextIdx)}
-            onClick={() => choose(nextIdx)}
-            role="button"
-            tabIndex={0}
-            aria-label={isEn ? 'Next orbital card' : 'Próxima carta orbital'}
-            onKeyDown={(e) => e.key === 'Enter' && choose(nextIdx)}
-            className="hidden lg:block w-[320px] xl:w-[380px] shrink-0 scale-[0.86] opacity-45 hover:opacity-80 transition-all duration-300 cursor-pointer select-none pointer-events-auto"
-          >
-            <div className="pointer-events-none">{renderCardWindow(nextIdx)}</div>
-          </div>
-        </div>
-
-        {/* 7 Pílulas numeradas minimalistas (sem baralho duplicado embaixo) */}
-        <div className="flex items-center justify-center gap-1.5">
-          {Array.from({ length: totalCards }, (_, i) => {
-            const ativo = i === active;
-            return (
-              <button
-                key={i}
-                type="button"
-                onClick={() => choose(i)}
-                onMouseEnter={() => selectFromHover(i)}
-                aria-label={isEn ? `Card ${i + 1}` : `Carta ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  ativo ? 'w-8 bg-amber-300' : 'w-2.5 bg-white/20 hover:bg-white/45'
-                }`}
-              />
-            );
-          })}
+          <DeckHand
+            items={handItems}
+            active={active}
+            motionOn={motionOn}
+            isEn={isEn}
+            onSelect={choose}
+            onHoverSelect={selectFromHover}
+          />
         </div>
       </div>
     </section>
@@ -386,7 +501,7 @@ export function FutureHeroBanner({
 }
 
 // ---------------------------------------------------------------------------
-// Carta de Comando (a carta inicial do baralho)
+// Carta de Comando (Carta 1/7 — Live Preview • NASA Stack 2.0)
 // ---------------------------------------------------------------------------
 
 function CommandCardBody({
@@ -440,7 +555,7 @@ function CommandCardBody({
             <button
               type="button"
               onClick={() => onNavegarModulo?.('globo_capa')}
-              className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-gradient-to-r from-fuchsia-500 via-violet-500 to-cyan-500 px-3.5 py-2 text-[11px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(217,70,239,0.7)] hover:brightness-110 transition-all cursor-pointer"
+              className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-gradient-to-r from-fuchsia-500 to-violet-500 px-3.5 py-2 text-[11px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(217,70,239,0.7)] hover:brightness-110 transition-all cursor-pointer"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>{isEn ? 'Launch 3D Globe' : 'Abrir Globo 3D'}</span>

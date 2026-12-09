@@ -8,6 +8,35 @@
 
 ## 📋 REGISTRO DE BUGS E REGRESSÕES
 
+### 🔴 `BUG-PROD002-20261209-02` — Remoção das 06 Telas Orbitais da Capa, Quebra de Links e Descaracterização do Carrossel de 2 Cards (PDF 9 Páginas)
+
+| Campo de Governança | Registro Técnico |
+| :--- | :--- |
+| **ID Oficial** | **`BUG-PROD002-20261209-02`** |
+| **Data / Hora** | `09/12/2026 • 20:27 BRT` |
+| **Severidade** | **ALTA (Regressão de Produto — perda da seção `#grade-seis-telas` e alteração de layout fora do PDF aprovado)** |
+| **Commits de Origem** | `e670901` (removeu `OrbitalRouletteShowcase` / `#grade-seis-telas` e alterou `abrirTelaCompleta`) e `263e589` (removeu o Hero Card `"Inteligência orbital que comanda a realidade."` e trocou 2 cards lado a lado por 1 carta central) |
+| **Arquivos Afetados** | `src/components/citizen/CanalGlobalTrendDetectiveCapaView.tsx` e `src/components/visual/FutureHeroBanner.tsx` |
+| **Status** | ✅ **RESTAURADO CONFORME PDF (9 PÁGINAS) E VALIDADO (`tsc 0` • `eslint 0` • `29/29` testes)** |
+
+#### 📌 Sintoma Reportado pelo Comandante
+1. A capa deixou de exibir **2 cards completos lado a lado** girando em sequência contínua (`Hero + Carta 1/7`, `Carta 1/7 + Carta 2/7`, ..., `Carta 7/7 + Hero`), conforme especificado nas **9 páginas do PDF de referência**.
+2. A seção das **06 Telas Orbitais** (`#grade-seis-telas` / `OrbitalRouletteShowcase`) foi removida da tela principal, quebrando o destino dos botões `"Ver 06 Telas Ao Vivo"` e `"Ver tela completa"`.
+
+#### 🔬 Causa-Raiz Técnica & Análise de Quebras / Colisão
+1. **Remoção não autorizada de seção principal (`e670901`):** Sob o argumento de "remover roleta duplicada", o `OrbitalRouletteShowcase` (`#grade-seis-telas`) foi retirado de `CanalGlobalTrendDetectiveCapaView.tsx`, deixando o botão `Ver 06 Telas Ao Vivo` sem âncora na página e alterando `abrirTelaCompleta` para abrir modal em vez de focar a tela na grade.
+2. **Substituição do layout de 2 cards (`263e589`):** O Hero Card esquerdo foi removido e o par lado a lado foi substituído por um palco de 1 carta central com miniaturas laterais.
+3. **Análise de Quebras & Colisão:**
+   - **Quebras após restauração:** Nenhuma (`0` erros de `tsc`, `eslint`, testes ou build).
+   - **Colisão Multi-Agent:** Zero colisão (Mutex Lock exclusivo em `MVP29-PROD-002`, paralelo ao `Claude Code` em `PROD-001` e `PROD-015`).
+
+#### 🛡️ Correção Aplicada & Proteção
+- Restaurado em `FutureHeroBanner.tsx` o **carrossel exato de 2 cards completos lado a lado** (8 slides: `0` Hero Card + `1..7` Carta Comando e `TELA 01..06`, girando em par `[0,1] -> [1,2] -> ... -> [7,0]`) com controles `< | GIRAR BARALHO | > | Som` + `DeckHand` no rodapé e topo limpo.
+- Restaurada em `CanalGlobalTrendDetectiveCapaView.tsx` a seção `#grade-seis-telas` (`OrbitalRouletteShowcase` com as 06 telas 50% vídeo / 50% telemetria e filtro de resolução) e o roteamento original de `abrirTelaCompleta` e `Ver 06 Telas Ao Vivo`.
+- **Lição Industrial:** Nunca remover seções principais nem alterar layout aprovado em PDF sem comparação página a página com o material de referência.
+
+---
+
 ### 🟡 `BUG-PROD002-20261209-01` — Regressão Visual na Capa (Botão do Globo 3D removido para fora do Card nº 1 e rótulo alterado)
 
 | Campo de Governança | Registro Técnico |
