@@ -25,6 +25,7 @@ import type {
 import { NasaRealStatsLab } from './NasaRealStatsLab';
 import { NasaAskEarthWidget } from './NasaAskEarthWidget';
 
+import { FALLBACK_APOD, FALLBACK_GALERIA } from '@/lib/media/nasaMediaFallback';
 interface NasaVisualExperienceHubProps {
   idiomaGlobal?: 'PT-BR' | 'EN-US';
 }
@@ -34,50 +35,8 @@ const INITIAL_FALLBACK: NasaVisualExperienceResponse = {
   apodStatus: 'fallback',
   imagesStatus: 'fallback',
   atualizadoEm: '2026-12-07T15:00:00.000Z',
-  apod: {
-    id: 'apod-earth-horizon',
-    titulo: 'Horizonte Orbital da Terra • Blue Marble & Atmosfera (NASA EOS)',
-    tituloEn: 'Earth Orbital Horizon • Blue Marble & Atmosphere (NASA EOS)',
-    fonte: 'NASA Earth Observatory / APOD',
-    categoria: 'APOD',
-    imagemUrl: '/nasa-shuttle-cockpit-cristal-o2.jpg',
-    linkOficial: 'https://apod.nasa.gov/apod/astropix.html',
-    descricao:
-      'Visualização orbital de alta resolução servindo de base para detecção de tendências climáticas com significância p < 0.05.',
-    descricaoEn:
-      'High-resolution orbital visualization serving as baseline for climate trend detection with p < 0.05 statistical significance.',
-    data: '2026-12-07',
-  },
-  galeria: [
-    {
-      id: 'svs-31348-earth',
-      titulo: 'NASA SVS • Simulação Cinemática de Dados Orbitais',
-      tituloEn: 'NASA SVS • Cinematic Orbital Data Visualization',
-      fonte: 'Scientific Visualization Studio (GSFC)',
-      categoria: 'SVS',
-      imagemUrl: '/cockpit-titulo-oficial-ref.jpg',
-      linkOficial: 'https://svs.gsfc.nasa.gov/31348/',
-      descricao:
-        'Transformação de séries brutas de satélites (MODIS, EMIT, NISAR, GRACE-FO) em modelos visuais cinematográficos.',
-      descricaoEn:
-        'Transforming raw satellite series (MODIS, EMIT, NISAR, GRACE-FO) into cinematic visual models.',
-      data: '2026',
-    },
-    {
-      id: 'earth-obs-fires',
-      titulo: 'NASA Earth Observatory • Monitoramento Amazônico e Cerrado',
-      tituloEn: 'NASA Earth Observatory • Amazon & Cerrado Monitoring',
-      fonte: 'NASA Earth Observatory',
-      categoria: 'Earth Observatory',
-      imagemUrl: '/cockpit-titulo-oficial-ref.jpg',
-      linkOficial: 'https://earthobservatory.nasa.gov/',
-      descricao:
-        'Imagens de satélite em alta resolução capturando aerossóis, anomalias térmicas e dinâmica hídrica em tempo real.',
-      descricaoEn:
-        'High-resolution satellite imagery capturing aerosols, thermal anomalies, and water dynamics in real time.',
-      data: '2026',
-    },
-  ],
+  apod: FALLBACK_APOD,
+  galeria: FALLBACK_GALERIA,
   portais3D: [
     {
       id: 'eyes-earth',

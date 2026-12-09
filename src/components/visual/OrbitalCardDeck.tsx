@@ -35,7 +35,7 @@ const STATUS_DOT = {
 } as const;
 
 function statusLabel(status: OrbitalDeckCard['reading']['status'], isEn: boolean): string {
-  if (status === 'live') return isEn ? 'Live reading' : 'Leitura ao vivo';
+  if (status === 'live') return isEn ? 'Live • model/forecast' : 'Ao vivo • modelo/previsão';
   if (status === 'partial') return isEn ? 'Partial reading' : 'Leitura parcial';
   return isEn ? 'No reading' : 'Sem leitura';
 }

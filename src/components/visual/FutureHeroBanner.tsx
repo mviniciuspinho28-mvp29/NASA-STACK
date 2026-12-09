@@ -516,7 +516,7 @@ function CommandCardBody({
           icon={<Satellite className="w-3.5 h-3.5 text-cyan-300" />}
           title={isEn ? 'Live Telemetry' : 'Telemetria Ao Vivo'}
           description={
-            isEn ? 'NASA POWER, MODIS, EMIT & NISAR direct feeds.' : 'Leituras diretas NASA POWER, MODIS, EMIT e NISAR.'
+            isEn ? 'Live open models (Open-Meteo) + NASA reference layers.' : 'Dados ao vivo de modelos abertos (Open-Meteo) e camadas NASA de referência.'
           }
           cta={isEn ? 'Open Hub' : 'Abrir Central'}
           onClick={() => onNavegarModulo?.('central_ao_vivo')}

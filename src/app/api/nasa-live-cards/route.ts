@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { classificarFonteDado, type TipoFonteDado } from '@/lib/visual/fonteDado';
 
 export interface LiveCardTelemetry {
   idSatelite: string;
@@ -12,6 +13,8 @@ export interface LiveCardTelemetry {
   serieReal?: number[];
   resumoPt: string;
   resumoEn: string;
+  /** Origem honesta do número (D6): satélite, modelo/previsão ou indisponível. */
+  tipoFonte?: TipoFonteDado;
 }
 
 function formatBrt(date: Date): string {
@@ -92,14 +95,14 @@ export async function GET(request: NextRequest) {
       nivelAlerta: elevado ? 'ATENCAO_HIDRICA' : 'MONITORAMENTO_NOMINAL',
       valorPrincipal: `${aod.toFixed(2)} AOD | PM2.5 ${pm25.toFixed(1)} µg/m³`,
       serieReal: hourlyAod.length >= 4 ? hourlyAod : undefined,
-      resumoPt: `Leitura real em ${atualizadoEmBrt}: AOD = ${aod.toFixed(2)} e PM2.5 = ${pm25.toFixed(
+      resumoPt: `Dado ao vivo (modelo/previsão Open-Meteo) em ${atualizadoEmBrt}: AOD = ${aod.toFixed(2)} e PM2.5 = ${pm25.toFixed(
         1
       )} µg/m³ em Rondônia/Amazônia (${
         elevado
           ? 'atenção para pluma elevada de aerossóis'
           : 'nível atmosférico limpo/baixo neste momento'
       }).`,
-      resumoEn: `Live reading at ${atualizadoEmBrt}: AOD = ${aod.toFixed(2)} and PM2.5 = ${pm25.toFixed(
+      resumoEn: `Live model/forecast data (Open-Meteo) at ${atualizadoEmBrt}: AOD = ${aod.toFixed(2)} and PM2.5 = ${pm25.toFixed(
         1
       )} µg/m³ in Rondônia/Amazon (${elevado ? 'elevated aerosol plume watch' : 'clean/low aerosol level right now'}).`,
     };
@@ -150,7 +153,7 @@ export async function GET(request: NextRequest) {
         1
       )} mm (14d)`,
       serieReal: rains.slice(0, 8).map((v) => Number(v.toFixed(1))),
-      resumoPt: `Leitura real em ${atualizadoEmBrt} (Sorocaba/Represa da Serra): ${Number(
+      resumoPt: `Dado ao vivo (modelo/previsão Open-Meteo) em ${atualizadoEmBrt} (Sorocaba/Represa da Serra): ${Number(
         cur?.temperature_2m ?? 0
       ).toFixed(1)}°C agora. Na janela ${janela}, o acumulado previsto é de ${total14d.toFixed(
         1
@@ -159,7 +162,7 @@ export async function GET(request: NextRequest) {
           ? 'Há previsão de chuva forte (50 mm ou mais em um dia). Isto é uma previsão meteorológica, não um alerta oficial: siga a Defesa Civil (199) e o Cemaden.'
           : 'Sem previsão de chuva forte (50 mm ou mais em um dia) nesta janela.'
       } Fonte: modelo de previsão, não alerta oficial.`,
-      resumoEn: `Live reading at ${atualizadoEmBrt} (Sorocaba/Serra Reservoir): ${Number(
+      resumoEn: `Live model/forecast data (Open-Meteo) at ${atualizadoEmBrt} (Sorocaba/Serra Reservoir): ${Number(
         cur?.temperature_2m ?? 0
       ).toFixed(1)}°C now. For ${janela}, cumulative forecast is ${total14d.toFixed(
         1
@@ -322,12 +325,12 @@ export async function GET(request: NextRequest) {
       nivelAlerta: wave >= 2.5 ? 'ATENCAO_HIDRICA' : 'MONITORAMENTO_NOMINAL',
       valorPrincipal: `SST ${sst.toFixed(1)}°C | Ondas ${wave.toFixed(2)} m`,
       serieReal: waves.length >= 4 ? waves : undefined,
-      resumoPt: `Leitura real em ${atualizadoEmBrt} (Cabo Frio/RJ): Temperatura da Superfície do Mar = ${sst.toFixed(
+      resumoPt: `Dado ao vivo (modelo/previsão Open-Meteo) em ${atualizadoEmBrt} (Cabo Frio/RJ): Temperatura da Superfície do Mar = ${sst.toFixed(
         1
       )}°C e ondas de ${wave.toFixed(
         2
       )} m. (Clorofila-a do PACE não possui stream instantâneo neste momento.)`,
-      resumoEn: `Live reading at ${atualizadoEmBrt} (Cabo Frio/RJ): Sea Surface Temp = ${sst.toFixed(
+      resumoEn: `Live model/forecast data (Open-Meteo) at ${atualizadoEmBrt} (Cabo Frio/RJ): Sea Surface Temp = ${sst.toFixed(
         1
       )}°C and wave height ${wave.toFixed(
         2
@@ -346,6 +349,11 @@ export async function GET(request: NextRequest) {
       resumoPt: `Não sei informar o que está acontecendo no oceano em Cabo Frio na data ${atualizadoEmBrt}.`,
       resumoEn: `Cannot report live ocean conditions in Cabo Frio at ${atualizadoEmBrt}.`,
     };
+  }
+
+  // D6: cada card declara se o número é de satélite, de modelo/previsão ou se está indisponível.
+  for (const card of Object.values(cards)) {
+    card.tipoFonte = classificarFonteDado(card.fonteReal, card.statusLeitura);
   }
 
   return NextResponse.json(

@@ -311,14 +311,14 @@ export function OrbitalRouletteShowcase<T extends SatelliteScreenItem>({
                   {liveLoading
                     ? isEn
                       ? 'LOADING LIVE READING...'
-                      : 'CONSULTANDO LEITURA REAL...'
+                      : 'CONSULTANDO DADO AO VIVO...'
                     : !live
                     ? isEn
                       ? 'NO LIVE READING'
                       : 'SEM LEITURA AO VIVO'
                     : isEn
                     ? 'LIVE AI TELEMETRY'
-                    : 'IA AO VIVO • LEITURA REAL'}
+                    : 'IA AO VIVO • DADO DE MODELO (OPEN-METEO)'}
                 </span>
                 <span className="text-slate-400">
                   {live?.atualizadoEmBrt || liveUpdatedAt || '...'}

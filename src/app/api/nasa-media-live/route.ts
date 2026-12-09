@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { FALLBACK_APOD, FALLBACK_GALERIA } from '@/lib/media/nasaMediaFallback';
 
 export interface NasaMediaGalleryItem {
   id: string;
@@ -63,65 +64,9 @@ let nasaMediaMemoryCache: {
 } | null = null;
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 min cache para suportar milhares de acessos simultâneos
 
-const CURATED_FALLBACK_APOD: NasaMediaGalleryItem = {
-  id: 'apod-earth-horizon',
-  titulo: 'Horizonte Orbital da Terra • Blue Marble & Atmosfera (NASA EOS)',
-  tituloEn: 'Earth Orbital Horizon • Blue Marble & Atmosphere (NASA EOS)',
-  fonte: 'NASA Earth Observatory / APOD',
-  categoria: 'APOD',
-  imagemUrl: '/nasa-shuttle-cockpit-cristal-o2.jpg',
-  linkOficial: 'https://apod.nasa.gov/apod/astropix.html',
-  descricao:
-    'Visualização de alta resolução da atmosfera terrestre e cobertura de nuvens em tempo sinótico, base para detecção de tendências climáticas com significância p < 0.05.',
-  descricaoEn:
-    'High-resolution visualization of Earth’s atmosphere and synoptic cloud cover, serving as baseline for climate trend detection with p < 0.05 statistical significance.',
-  data: new Date().toISOString().split('T')[0],
-};
-
-const CURATED_FALLBACK_GALERIA: NasaMediaGalleryItem[] = [
-  {
-    id: 'svs-31348-earth',
-    titulo: 'NASA SVS • Simulação Cinemática de Dados Orbitais',
-    tituloEn: 'NASA SVS • Cinematic Orbital Data Visualization',
-    fonte: 'Scientific Visualization Studio (GSFC)',
-    categoria: 'SVS',
-    imagemUrl: '/cockpit-titulo-oficial-ref.jpg',
-    linkOficial: 'https://svs.gsfc.nasa.gov/31348/',
-    descricao:
-      'Transformação de séries brutas de satélites (MODIS, EMIT, NISAR, GRACE-FO) em modelos visuais cinematográficos para análise científica.',
-    descricaoEn:
-      'Transforming raw satellite series (MODIS, EMIT, NISAR, GRACE-FO) into cinematic visual models for scientific analysis.',
-    data: '2026',
-  },
-  {
-    id: 'earth-obs-fires',
-    titulo: 'NASA Earth Observatory • Monitoramento Amazônico e Cerrado',
-    tituloEn: 'NASA Earth Observatory • Amazon & Cerrado Monitoring',
-    fonte: 'NASA Earth Observatory',
-    categoria: 'Earth Observatory',
-    imagemUrl: '/nasa-shuttle-cockpit-cristal-o2.jpg',
-    linkOficial: 'https://earthobservatory.nasa.gov/',
-    descricao:
-      'Imagens de satélite em alta resolução capturando aerossóis, anomalias térmicas e dinâmica hídrica em tempo real.',
-    descricaoEn:
-      'High-resolution satellite imagery capturing aerosols, thermal anomalies, and water dynamics in real time.',
-    data: '2026',
-  },
-  {
-    id: 'nasa-images-library',
-    titulo: 'NASA Image & Video Library • Acervo Público (+140 mil itens)',
-    tituloEn: 'NASA Image & Video Library • Public Archive (140k+ assets)',
-    fonte: 'images.nasa.gov',
-    categoria: 'NASA Images',
-    imagemUrl: '/nasa-shuttle-cockpit-cristal-o2.jpg',
-    linkOficial: 'https://www.nasa.gov/images/',
-    descricao:
-      'Repositório oficial em domínio público (17 U.S.C. § 105) com registros de missões Artemis, ISS, Webb e Earth Science.',
-    descricaoEn:
-      'Official public-domain repository (17 U.S.C. § 105) featuring Artemis, ISS, Webb, and Earth Science missions.',
-    data: '2026',
-  },
-];
+// Mídias de reserva: fonte única e honesta (D3/D6, BUG-PROD002-20261209 C1/C2).
+const CURATED_FALLBACK_APOD: NasaMediaGalleryItem = FALLBACK_APOD;
+const CURATED_FALLBACK_GALERIA: NasaMediaGalleryItem[] = FALLBACK_GALERIA;
 
 const PORTAIS_3D_OFICIAIS = [
   {
