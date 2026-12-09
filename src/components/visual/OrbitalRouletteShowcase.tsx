@@ -48,6 +48,8 @@ export interface OrbitalRouletteShowcaseProps<T extends SatelliteScreenItem> {
   isEn: boolean;
   onAlternarPlayVideo: (idSatelite: string) => void;
   onAbrirPlayerInline: (sat: T) => void;
+  /** Pedido externo (carta do baralho) para destacar um satélite. */
+  focusRequest?: { id: string; nonce: number } | null;
 }
 
 /**
@@ -67,10 +69,22 @@ export function OrbitalRouletteShowcase<T extends SatelliteScreenItem>({
   isEn,
   onAlternarPlayVideo,
   onAbrirPlayerInline,
+  focusRequest,
 }: OrbitalRouletteShowcaseProps<T>) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoLoop, setAutoLoop] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
+
+  // Ajuste de estado durante o render (padrão React) quando chega um novo pedido de foco.
+  const [handledNonce, setHandledNonce] = useState(0);
+  if (focusRequest && focusRequest.nonce !== handledNonce) {
+    setHandledNonce(focusRequest.nonce);
+    const idx = telas.findIndex((t) => t.idSatelite === focusRequest.id);
+    if (idx >= 0) {
+      setActiveIndex(idx);
+      setAutoLoop(false);
+    }
+  }
 
   const total = telas.length;
   const safeIndex = total > 0 ? activeIndex % total : 0;

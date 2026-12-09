@@ -529,6 +529,14 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  // Carta do baralho -> tela completa daquele satélite na roleta
+  const [focoRoleta, setFocoRoleta] = useState<{ id: string; nonce: number } | null>(null);
+  const abrirTelaCompleta = (idSatelite: string) => {
+    setResolucaoFiltro('TODAS');
+    setFocoRoleta((prev) => ({ id: idSatelite, nonce: (prev?.nonce ?? 0) + 1 }));
+    scrollToSixScreens();
+  };
+
   return (
     <div className="space-y-6 pb-8">
       {/* ========================================================================== */}
@@ -540,9 +548,10 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
         liveUpdatedAt={liveUpdatedAt}
         liveCards={liveCards}
         liveLoading={liveLoading}
-        telemetriaImagemUrl={TELAS_INDEPENDENTES_SATELITES_NASA[0].imagemSateliteGratuitaNasa}
+        telas={TELAS_INDEPENDENTES_SATELITES_NASA}
         onNavegarModulo={onNavegarModulo}
         onScrollToGrid={scrollToSixScreens}
+        onOpenSatellite={abrirTelaCompleta}
       />
 
       {/* ========================================================================== */}
@@ -642,6 +651,7 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
           isEn={isEn}
           onAlternarPlayVideo={alternarPlayVideoTela}
           onAbrirPlayerInline={setSatelitePlayerInline}
+          focusRequest={focoRoleta}
         />
 
       </div>
