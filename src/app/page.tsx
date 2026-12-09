@@ -18,7 +18,9 @@ import {
   Sparkles,
   Activity,
   Radio,
-  FileText
+  FileText,
+  Menu,
+  X
 } from 'lucide-react';
 
 type AbaProduto =
@@ -33,6 +35,7 @@ type AbaProduto =
 export default function Home() {
   const [abaProduto, setAbaProduto] = useState<AbaProduto>('canal_global_capa');
   const [idiomaGlobal, setIdiomaGlobal] = useState<'PT-BR' | 'EN-US'>('PT-BR');
+  const [menuMobileAberto, setMenuMobileAberto] = useState(false);
   const isEn = idiomaGlobal === 'EN-US';
 
   useEffect(() => {
@@ -68,161 +71,182 @@ export default function Home() {
     }
   };
 
+  const navItems: {
+    id: AbaProduto;
+    labelPt: string;
+    labelEn: string;
+    icon: React.ReactNode;
+    onSelect?: () => void;
+  }[] = [
+    {
+      id: 'canal_global_capa',
+      labelPt: 'Capa',
+      labelEn: 'Cover',
+      icon: <Radio className="w-3.5 h-3.5" />,
+    },
+    {
+      id: 'globo_capa',
+      labelPt: '1. Globo 3D',
+      labelEn: '1. 3D Globe',
+      icon: <Globe className="w-3.5 h-3.5" />,
+    },
+    {
+      id: 'terras_raras',
+      labelPt: '2. Terras Raras',
+      labelEn: '2. Rare Earths',
+      icon: <Gem className="w-3.5 h-3.5" />,
+    },
+    {
+      id: 'central_ao_vivo',
+      labelPt: '3. TV NASA',
+      labelEn: '3. Live TV',
+      icon: <Rocket className="w-3.5 h-3.5" />,
+    },
+    {
+      id: 'cockpit_avatar',
+      labelPt: '4. Voz IA',
+      labelEn: '4. AI Voice',
+      icon: <Sparkles className="w-3.5 h-3.5" />,
+    },
+    {
+      id: 'cristal_oxigenio',
+      labelPt: '5. Telemetria',
+      labelEn: '5. Telemetry',
+      icon: <Activity className="w-3.5 h-3.5" />,
+      onSelect: irParaCockPit,
+    },
+    {
+      id: 'painel_seguranca',
+      labelPt: '6. Segurança',
+      labelEn: '6. Security',
+      icon: <ShieldCheck className="w-3.5 h-3.5" />,
+    },
+  ];
+
+  const selecionarAba = (item: (typeof navItems)[number]) => {
+    setMenuMobileAberto(false);
+    if (item.onSelect) {
+      item.onSelect();
+      return;
+    }
+    setAbaProduto(item.id);
+  };
+
   return (
     <div className="min-h-screen bg-[#020611] text-white flex flex-col justify-between">
-      {/* Barra Superior Comercial e Pública */}
-      <header className="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b border-cyan-500/30 px-4 sm:px-6 lg:px-8 py-3">
-        <div className="max-w-[1440px] mx-auto flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              onClick={() => setAbaProduto('canal_global_capa')}
-              className="flex items-center gap-3 cursor-pointer"
+      {/* Barra Superior Limpa — Padrão Internacional (linha única translúcida) */}
+      <header className="sticky top-0 z-40 bg-[#030712]/80 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto h-16 flex items-center justify-between gap-4">
+          {/* Esquerda: Marca Enxuta */}
+          <button
+            type="button"
+            onClick={() => {
+              setAbaProduto('canal_global_capa');
+              setMenuMobileAberto(false);
+            }}
+            className="flex items-center gap-2.5 cursor-pointer text-left shrink-0 group"
+          >
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-emerald-400 flex items-center justify-center shadow-[0_0_20px_-4px_rgba(34,211,238,0.6)] group-hover:scale-105 transition-transform">
+              <Radio className="w-4 h-4 text-slate-950" />
+            </div>
+            <div className="leading-tight">
+              <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-cyan-300/90">
+                MVP HOLDING • MVP29
+              </span>
+              <span className="block text-xs sm:text-sm font-bold tracking-tight text-white">
+                {isEn ? 'GLOBAL EARTH CHANNEL' : 'GRANDE CANAL MUNDIAL'}
+              </span>
+            </div>
+          </button>
+
+          {/* Centro: Pílula Única de Navegação (sem quebra de linha) */}
+          <nav
+            aria-label={isEn ? 'Primary navigation' : 'Navegação principal'}
+            className="hidden xl:flex items-center gap-0.5 rounded-full bg-white/[0.04] border border-white/[0.09] p-1"
+          >
+            {navItems.map((item) => {
+              const ativo = abaProduto === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => selecionarAba(item)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-tight flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
+                    ativo
+                      ? 'bg-white text-slate-950 shadow-sm'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <span className={ativo ? 'text-slate-950' : 'text-cyan-300/80'}>
+                    {item.icon}
+                  </span>
+                  <span>{isEn ? item.labelEn : item.labelPt}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Direita: Chave PT-BR / EN-US Minimalista + Menu Compacto (< xl) */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={alternarIdiomaGlobal}
+              className="h-8 px-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] flex items-center gap-1 cursor-pointer transition-all"
+              title="Alternar idioma entre Português Brasil (PT-BR) e Inglês (EN-US)"
             >
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 via-sky-500 to-emerald-400 flex items-center justify-center shadow-lg shrink-0">
-                <Radio className="w-5 h-5 text-slate-950" />
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded bg-cyan-400 text-slate-950 uppercase">
-                    NASA STACK BRASIL • MVP HOLDING
-                  </span>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                    {isEn ? 'OPEN EARTH INTELLIGENCE' : 'INTELIGÊNCIA ORBITAL ABERTA'}
-                  </span>
-                </div>
-                <h1 className="text-sm sm:text-base font-extrabold text-white mt-0.5">
-                  {isEn
-                    ? 'GLOBAL EARTH CHANNEL • Climate & Satellite Intelligence'
-                    : 'GRANDE CANAL MUNDIAL • Inteligência Climática & Satélites'}
-                </h1>
-              </div>
-            </div>
-
-            {/* Chave de Idioma PT-BR ⇄ EN-US */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                onClick={alternarIdiomaGlobal}
-                className="px-3 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 border-2 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.25)] flex items-center gap-2 cursor-pointer transition-all"
-                title="Alternar idioma entre Português Brasil (PT-BR) e Inglês (EN-US)"
-              >
-                <span
-                  className={`text-[11px] font-mono font-black px-2 py-0.5 rounded-lg transition-all ${
-                    !isEn ? 'bg-emerald-400 text-slate-950 shadow' : 'text-slate-400'
-                  }`}
-                >
-                  🇧🇷 PT-BR
-                </span>
-                <div className="w-9 h-5 rounded-full bg-slate-950 border border-cyan-400/60 relative flex items-center p-0.5">
-                  <div
-                    className={`w-3.5 h-3.5 rounded-full transition-all duration-300 ${
-                      isEn ? 'translate-x-4 bg-amber-400' : 'translate-x-0 bg-emerald-400'
-                    }`}
-                  />
-                </div>
-                <span
-                  className={`text-[11px] font-mono font-black px-2 py-0.5 rounded-lg transition-all ${
-                    isEn ? 'bg-amber-400 text-slate-950 shadow' : 'text-slate-400'
-                  }`}
-                >
-                  🇺🇸 EN-US
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Navegação Principal da Plataforma */}
-          <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                onClick={() => setAbaProduto('canal_global_capa')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  abaProduto === 'canal_global_capa'
-                    ? 'bg-gradient-to-r from-cyan-300 via-sky-400 to-emerald-300 text-slate-950 shadow-lg'
-                    : 'bg-slate-900 text-cyan-200 hover:bg-slate-800 border border-cyan-400/50'
+              <span
+                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full transition-all ${
+                  !isEn ? 'bg-emerald-400 text-slate-950' : 'text-slate-400'
                 }`}
               >
-                <Radio className="w-3.5 h-3.5" />
-                <span>
-                  {isEn
-                    ? '🌐 COVER: Satellite Hub & 06 Orbital Panels'
-                    : '🌐 CAPA: Satélites ao Vivo & 06 Painéis Orbitais'}
-                </span>
-              </button>
-
-              <button
-                onClick={() => setAbaProduto('globo_capa')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  abaProduto === 'globo_capa'
-                    ? 'bg-amber-400 text-slate-950 shadow-md'
-                    : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
+                PT
+              </span>
+              <span
+                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full transition-all ${
+                  isEn ? 'bg-amber-300 text-slate-950' : 'text-slate-400'
                 }`}
               >
-                <Globe className="w-3.5 h-3.5" />
-                <span>{isEn ? '1. 3D Globe (11 Pillars)' : '1. Globo 3D (11 Pilares)'}</span>
-              </button>
+                EN
+              </span>
+            </button>
 
-              <button
-                onClick={() => setAbaProduto('terras_raras')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  abaProduto === 'terras_raras'
-                    ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shadow-md'
-                    : 'bg-slate-900 text-amber-300 hover:bg-slate-800 border border-amber-400/40'
-                }`}
-              >
-                <Gem className="w-3.5 h-3.5" />
-                <span>{isEn ? '2. Rare Earths & EMIT' : '2. Terras Raras & EMIT'}</span>
-              </button>
-
-              <button
-                onClick={() => setAbaProduto('central_ao_vivo')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  abaProduto === 'central_ao_vivo'
-                    ? 'bg-cyan-400 text-slate-950 shadow-md'
-                    : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
-                }`}
-              >
-                <Rocket className="w-3.5 h-3.5" />
-                <span>{isEn ? '3. Live NASA TV' : '3. TV NASA Ao Vivo'}</span>
-              </button>
-
-              <button
-                onClick={() => setAbaProduto('cockpit_avatar')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  abaProduto === 'cockpit_avatar'
-                    ? 'bg-gradient-to-r from-amber-300 to-cyan-300 text-slate-950 shadow-md'
-                    : 'bg-slate-900 text-amber-300 hover:bg-slate-800 border border-amber-500/40'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{isEn ? '4. AI Voice & Assistant' : '4. Voz & Assistente IA'}</span>
-              </button>
-
-              <button
-                onClick={irParaCockPit}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  abaProduto === 'cristal_oxigenio'
-                    ? 'bg-gradient-to-r from-amber-300 via-emerald-300 to-cyan-400 text-slate-950 shadow-lg'
-                    : 'bg-slate-900 text-emerald-300 hover:bg-slate-800 border border-emerald-500/40'
-                }`}
-              >
-                <Activity className="w-3.5 h-3.5" />
-                <span>{isEn ? '5. Telemetry Console' : '5. Painel de Telemetria'}</span>
-              </button>
-
-              <button
-                onClick={() => setAbaProduto('painel_seguranca')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  abaProduto === 'painel_seguranca'
-                    ? 'bg-emerald-400 text-slate-950 shadow-md'
-                    : 'bg-slate-900 text-emerald-300 hover:bg-slate-800 border border-emerald-500/30'
-                }`}
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{isEn ? '6. Security & Governance' : '6. Segurança & Governança'}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setMenuMobileAberto((v) => !v)}
+              aria-label={isEn ? 'Toggle navigation menu' : 'Abrir menu de navegação'}
+              className="xl:hidden w-8 h-8 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] flex items-center justify-center text-slate-200 cursor-pointer"
+            >
+              {menuMobileAberto ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
           </div>
         </div>
+
+        {/* Drawer compacto para telas < xl */}
+        {menuMobileAberto && (
+          <nav
+            aria-label={isEn ? 'Mobile navigation' : 'Navegação móvel'}
+            className="xl:hidden max-w-[1440px] mx-auto pb-3 pt-2 border-t border-white/[0.08] flex flex-wrap gap-1.5"
+          >
+            {navItems.map((item) => {
+              const ativo = abaProduto === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => selecionarAba(item)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    ativo
+                      ? 'bg-white text-slate-950'
+                      : 'bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] hover:text-white'
+                  }`}
+                >
+                  {item.icon}
+                  <span>{isEn ? item.labelEn : item.labelPt}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
       </header>
 
       <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
