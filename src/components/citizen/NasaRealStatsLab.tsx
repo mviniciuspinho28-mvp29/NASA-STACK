@@ -70,7 +70,13 @@ export const NasaRealStatsLab: React.FC<NasaRealStatsLabProps> = ({ isEn }) => {
   }, [regiao.lat, regiao.lon, param.id, isEn]);
 
   useEffect(() => {
-    carregarCalculoReal();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) void carregarCalculoReal();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [carregarCalculoReal]);
 
   const serie = data?.serieAnual || [];

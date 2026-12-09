@@ -37,10 +37,12 @@ export default function Home() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      try {
-        const salvo = localStorage.getItem('nasa_lang');
-        if (salvo === 'en') setIdiomaGlobal('EN-US');
-      } catch {}
+      queueMicrotask(() => {
+        try {
+          const salvo = localStorage.getItem('nasa_lang');
+          if (salvo === 'en') setIdiomaGlobal('EN-US');
+        } catch {}
+      });
     }
   }, []);
 

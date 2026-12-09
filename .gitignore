@@ -42,3 +42,4 @@ next-env.d.ts
 
 # governanca local (nao versionar em repositorio publico)
 CHECKPOINT_KPI_ROTA_01_ENGINE.md
+.next-start-3002.log

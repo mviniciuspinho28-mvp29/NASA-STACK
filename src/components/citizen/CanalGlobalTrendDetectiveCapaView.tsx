@@ -117,7 +117,7 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/Seeing%20Earth%20as%20Only%20NASA%20Can/Seeing%20Earth%20as%20Only%20NASA%20Can~medium.mp4',
     imagemSateliteGratuitaNasa:
-      'https://images-assets.nasa.gov/image/PIA19339/PIA19339~orig.jpg',
+      'https://images-assets.nasa.gov/image/PIA22836/PIA22836~orig.jpg',
     portalSateliteReferenciaUrl: 'https://power.larc.nasa.gov/data-access-viewer/',
     tituloVideoSatelite: 'NASA Langley POWER & Earth Observation Stream',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA LaRC/GSFC Public Domain (Livre)',
@@ -142,7 +142,7 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/NHQ_2020_0423_NASA%20Science%20Live%20-%20Earth%20Day/NHQ_2020_0423_NASA%20Science%20Live%20-%20Earth%20Day~medium.mp4',
     imagemSateliteGratuitaNasa:
-      'https://images-assets.nasa.gov/image/PIA25440/PIA25440~orig.jpg',
+      'https://images-assets.nasa.gov/image/PIA25430/PIA25430~orig.jpg',
     portalSateliteReferenciaUrl: 'https://earth.jpl.nasa.gov/emit/',
     tituloVideoSatelite: 'NASA Science Live & JPL EMIT • Earth Surface Spectroscopy',
     licencaValidadaEngenheiro: '17 U.S.C. § 105 • NASA JPL/Caltech Public Domain (Livre)',
@@ -437,15 +437,21 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
   };
 
   useEffect(() => {
-    carregarLeiturasAoVivo();
+    let ativo = true;
+    queueMicrotask(() => {
+      if (ativo) void carregarLeiturasAoVivo();
+    });
     fetch('/api/nasa-media-live')
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
-        if (Array.isArray(json?.videosOrbitais)) {
+        if (ativo && Array.isArray(json?.videosOrbitais)) {
           setNasaVideosMeta(json.videosOrbitais);
         }
       })
       .catch(() => {});
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   useEffect(() => {
