@@ -266,7 +266,7 @@ export function FutureHeroBanner({
             </span>
           </div>
 
-          {/* Controles compactos do Baralho + Botão Globo 3D */}
+          {/* Controles compactos do Baralho (sem botões externos ao Card 1) */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -314,14 +314,6 @@ export function FutureHeroBanner({
               }`}
             >
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavegarModulo?.('globo_capa')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-fuchsia-500 to-cyan-500 px-3 py-1.5 text-[11px] font-bold text-white shadow cursor-pointer hover:brightness-110"
-            >
-              <Globe className="h-3.5 w-3.5" />
-              <span>{isEn ? '3D Globe' : 'Globo 3D'}</span>
             </button>
           </div>
         </div>
@@ -448,9 +440,10 @@ function CommandCardBody({
             <button
               type="button"
               onClick={() => onNavegarModulo?.('globo_capa')}
-              className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-gradient-to-r from-fuchsia-500 to-violet-500 px-3.5 py-2 text-[11px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(217,70,239,0.7)] hover:brightness-110 transition-all cursor-pointer"
+              className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-gradient-to-r from-fuchsia-500 via-violet-500 to-cyan-500 px-3.5 py-2 text-[11px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(217,70,239,0.7)] hover:brightness-110 transition-all cursor-pointer"
             >
-              {isEn ? 'Open 3D Twin' : 'Abrir Gêmeo 3D'}
+              <Globe className="w-3.5 h-3.5" />
+              <span>{isEn ? 'Launch 3D Globe' : 'Abrir Globo 3D'}</span>
               <ArrowUpRight className="w-3 h-3" />
             </button>
             <span className="text-[9px] text-slate-400/80">
