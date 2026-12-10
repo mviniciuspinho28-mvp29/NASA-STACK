@@ -96,6 +96,7 @@ export function buildMannKendallCard(resp: MannKendallApiResponse | null, isEn: 
     },
     sparkline: sparkline((resp!.serieAnual ?? []).map((s) => s.valor)),
     window: isEn ? `${anos} years (${inicio}–${fim})` : `${anos} anos (${inicio}–${fim})`,
+    updatedAt: `NASA POWER ${inicio}–${fim}`,
     alert: est.significant
       ? {
           label: isEn
