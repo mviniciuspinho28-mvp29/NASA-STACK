@@ -100,9 +100,9 @@ const VIEWSPACE_PRESETS = [
     fallbackImg: '/nasa-shuttle-cockpit-cristal-o2.jpg',
     telemetry: 'NASA GIBS • VIIRS NOAA-20 375m (Zero Swath Gaps)',
     aiSummaryPt:
-      'Leitura da IA (MVP Core): No lado esquerdo (Visível), você vê a cobertura de nuvens e o verde da floresta como o olho humano enxerga. No lado direito (Infravermelho Bands 7-2-1), a vegetação saudável aparece em verde vibrante, enquanto solo exposto, desmatamento recente e cicatrizes de queimadas destacam-se em tons de marrom, vermelho e laranja.',
+      'Leitura da IA (MVP Core): No lado esquerdo (Visível), você vê a cobertura de nuvens e o verde da floresta como o olho humano enxerga. No lado direito (falsa-cor VIIRS M3-I3-M11), a vegetação saudável aparece em verde vibrante, enquanto solo exposto, desmatamento recente e cicatrizes de queimadas destacam-se em tons de marrom, vermelho e laranja.',
     aiSummaryEn:
-      'AI Translation (MVP Core): On the left (Visible), you see clouds and forest canopy as the human eye sees them. On the right (Infrared Bands 7-2-1), healthy vegetation appears bright green, while bare soil, recent clearing, and burn scars stand out in brown, red, and orange.'
+      'AI Translation (MVP Core): On the left (Visible), you see clouds and forest canopy as the human eye sees them. On the right (VIIRS M3-I3-M11 false color), healthy vegetation appears bright green, while bare soil, recent clearing, and burn scars stand out in brown, red, and orange.'
   },
   {
     id: 'south-america-lights',
