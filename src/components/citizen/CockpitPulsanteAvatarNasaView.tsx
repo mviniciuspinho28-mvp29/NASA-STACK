@@ -89,7 +89,7 @@ const AMBIENTES_COCKPIT_PULSANTE: AmbienteCockpit[] = [
         sintese:
           'Biomedicina em microgravidade (NASA GeneLab) cruzada com a telemetria real do asteroide Didymos/Dimorphos em Novembro de 2026.',
         imagemNasaUrl:
-          'https://images-assets.nasa.gov/image/iss070e003766/iss070e003766~medium.jpg',
+          'https://images-assets.nasa.gov/image/iss040e080833/iss040e080833~medium.jpg',
         fonteOficial: 'NASA ISS National Lab & JPL CNEOS',
         linkProva: 'https://eyes.nasa.gov/apps/asteroids/#/65803_didymos'
       },
@@ -143,7 +143,7 @@ const AMBIENTES_COCKPIT_PULSANTE: AmbienteCockpit[] = [
         sintese:
           'O Brasil lidera a transição energética global com depósitos estratégicos de argilas iônicas, carbonatitos e nióbio de alta pureza.',
         imagemNasaUrl:
-          'https://images-assets.nasa.gov/image/iss068e024355/iss068e024355~medium.jpg',
+          'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000252/GSFC_20171208_Archive_e000252~orig.jpg',
         fonteOficial: 'ANM Brasil + Serviço Geológico dos EUA (USGS)',
         linkProva: 'https://www.gov.br/anm/pt-br'
       },
@@ -197,7 +197,7 @@ const AMBIENTES_COCKPIT_PULSANTE: AmbienteCockpit[] = [
         sintese:
           'Irrigação inteligente gratuita no celular do agricultor e cruzamento inédito da medicina espacial da ISS com a Biometria 3D de 150 atletas (PROD-003 SSEH).',
         imagemNasaUrl:
-          'https://images-assets.nasa.gov/image/iss064e016063/iss064e016063~medium.jpg',
+          'https://images-assets.nasa.gov/image/iss074e0247459/iss074e0247459~medium.jpg',
         fonteOficial: 'NASA POWER Agro + NASA OSDR / GeneLab',
         linkProva: 'https://osdr.nasa.gov/bio/'
       },
@@ -208,7 +208,7 @@ const AMBIENTES_COCKPIT_PULSANTE: AmbienteCockpit[] = [
         sintese:
           'Entregue na nuvem ou em Appliance Físico (MVP-OS Box com Kernel Linux próprio), pronto para governos, escolas e centros de pesquisa no mundo todo.',
         imagemNasaUrl:
-          'https://images-assets.nasa.gov/image/jsc2023e061544/jsc2023e061544~medium.jpg',
+          'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001019/GSFC_20171208_Archive_e001019~orig.jpg',
         fonteOficial: 'MVP HOLDING',
         linkProva: 'https://www.nasa.gov/technology/'
       }
@@ -262,7 +262,7 @@ const AMBIENTES_COCKPIT_PULSANTE: AmbienteCockpit[] = [
         sintese:
           'Projetado segundo o manual de Engenharia de Confiabilidade do Google (SRE) e NASA-STD-1006: nunca trava na frente dos jurados!',
         imagemNasaUrl:
-          'https://images-assets.nasa.gov/image/KSC-20221116-PH-KLS01_0046/KSC-20221116-PH-KLS01_0046~medium.jpg',
+          'https://images-assets.nasa.gov/image/NHQ202211160009/NHQ202211160009~medium.jpg',
         fonteOficial: 'NASA-STD-1006 & NIST CSF 2.0',
         linkProva: 'https://standards.nasa.gov/'
       }

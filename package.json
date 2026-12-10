@@ -9,7 +9,8 @@
     "build": "next build --webpack",
     "start": "next start -p 3002",
     "lint": "eslint",
-    "test": "node --test tests/orbital.test.mjs tests/visualHero.test.mjs tests/orbitalDeck.test.mjs tests/globalStackMatrix.test.mjs tests/nasaMediaFallback.test.mjs tests/fonteDado.test.mjs tests/mannKendallCard.test.mjs tests/stacSentinel.test.mjs"
+    "midias:verificar": "node scripts/verificar-midias.mjs",
+    "test": "node --test tests/orbital.test.mjs tests/visualHero.test.mjs tests/orbitalDeck.test.mjs tests/globalStackMatrix.test.mjs tests/nasaMediaFallback.test.mjs tests/fonteDado.test.mjs tests/mannKendallCard.test.mjs tests/stacSentinel.test.mjs tests/verificarMidias.test.mjs"
   },
   "dependencies": {
     "@types/three": "^0.187.0",

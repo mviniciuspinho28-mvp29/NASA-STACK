@@ -1051,10 +1051,10 @@ export const MODULOS_CENTRAL_AO_VIVO_MVP01: ModuloCentralAoVivoMVP01[] = [
     roteiroNarracaoVozIA:
       'Módulo Um da Central Ao Vivo NASA Stack Brasil 2026, criação da MVP Holding sob direito intelectual de Marcus Vinicius Mattos de Pinho. Estamos conectados em tempo real ao programa SERVIR e à frota Earth Observing System da NASA. Este fluxo monitora gratuitamente temperatura, balanço hídrico, radiação solar e desastres naturais na América Latina e no Brasil, entregando inteligência climática direta para gestão pública, agricultura de precisão e proteção da vida humana.',
     videoPublicDomainNASA: {
-      tituloVideo: 'NASA Earth Observing Fleet & Global Climate Intelligence (Public Domain)',
+      tituloVideo: 'Seeing Earth as Only NASA Can (NASA • Public Domain)',
       queryNasaApi: 'Earth Observing Fleet climate satellite',
       mp4UrlDireta:
-        'https://images-assets.nasa.gov/video/GSFC_20190328_EarthFleet_m13163/GSFC_20190328_EarthFleet_m13163~orig.mp4',
+        'https://images-assets.nasa.gov/video/Seeing%20Earth%20as%20Only%20NASA%20Can/Seeing%20Earth%20as%20Only%20NASA%20Can~medium.mp4',
       posterFallback:
         'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001016/GSFC_20171208_Archive_e001016~orig.jpg',
       fonteOficial: 'NASA Goddard Space Flight Center (GSFC) — Public Domain Media'
@@ -1110,7 +1110,7 @@ export const MODULOS_CENTRAL_AO_VIVO_MVP01: ModuloCentralAoVivoMVP01[] = [
       tituloVideo: 'NISAR: NASA-ISRO Synthetic Aperture Radar Mission Overview (JPL Public Domain)',
       queryNasaApi: 'NISAR radar satellite',
       mp4UrlDireta:
-        'https://images-assets.nasa.gov/video/JPL-20230203-NISARf-0001-NISAR%20Mission%20Overview/JPL-20230203-NISARf-0001-NISAR%20Mission%20Overview~orig.mp4',
+        'https://images-assets.nasa.gov/video/JPL-20201217-NISARs-0001-NISAR%20Mission%20Video/JPL-20201217-NISARs-0001-NISAR%20Mission%20Video~medium.mp4',
       posterFallback:
         'https://images-assets.nasa.gov/image/PIA25013/PIA25013~orig.jpg',
       fonteOficial: 'NASA Jet Propulsion Laboratory (JPL) & ISRO — Public Domain'
@@ -1166,7 +1166,7 @@ export const MODULOS_CENTRAL_AO_VIVO_MVP01: ModuloCentralAoVivoMVP01[] = [
       tituloVideo: 'NASA DART Planetary Defense Impact & Didymos/Dimorphos Binary System',
       queryNasaApi: 'DART Dimorphos asteroid impact',
       mp4UrlDireta:
-        'https://images-assets.nasa.gov/video/NHQ_2022_0926_DART%20Impacts%20Asteroid%20Dimorphos/NHQ_2022_0926_DART%20Impacts%20Asteroid%20Dimorphos~orig.mp4',
+        'https://images-assets.nasa.gov/video/DART%20Recap%20Video/DART%20Recap%20Video~medium.mp4',
       posterFallback:
         'https://images-assets.nasa.gov/image/PIA25454/PIA25454~orig.jpg',
       fonteOficial: 'NASA HQ / Johns Hopkins APL / JPL CNEOS — Public Domain'
