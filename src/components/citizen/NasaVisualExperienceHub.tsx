@@ -87,18 +87,18 @@ const GIBS_DATE_D2 = getGibsDateD2();
 const VIEWSPACE_PRESETS = [
   {
     id: 'amazon-bands721',
-    labelPt: `Amazônia (${GIBS_DATE_D2}) • Espectro Visível (VIIRS TrueColor) vs. Infravermelho Falsa-Cor (VIIRS M11-I2-I1)`,
-    labelEn: `Amazon (${GIBS_DATE_D2}) • Visible Spectrum (VIIRS TrueColor) vs. False-Color Infrared (VIIRS M11-I2-I1)`,
+    labelPt: `Amazônia (${GIBS_DATE_D2}) • Espectro Visível (VIIRS TrueColor) vs. Infravermelho Falsa-Cor (VIIRS M3-I3-M11)`,
+    labelEn: `Amazon (${GIBS_DATE_D2}) • Visible Spectrum (VIIRS TrueColor) vs. False-Color Infrared (VIIRS M3-I3-M11)`,
     leftLabelPt: 'VISÍVEL NATURAL (VIIRS TRUECOLOR)',
     leftLabelEn: 'NATURAL VISIBLE (VIIRS TRUECOLOR)',
-    rightLabelPt: 'INFRAVERMELHO FALSA-COR (VIIRS M11-I2-I1)',
-    rightLabelEn: 'FALSE-COLOR INFRARED (VIIRS M11-I2-I1)',
+    rightLabelPt: 'INFRAVERMELHO FALSA-COR (VIIRS M3-I3-M11)',
+    rightLabelEn: 'FALSE-COLOR INFRARED (VIIRS M3-I3-M11)',
     leftImgUrl:
-      `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-16,-74,2,-42&TIME=${GIBS_DATE_D2}`,
+      `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-16,-74,2,-42&TIME=${GIBS_DATE_D2}`,
     rightImgUrl:
-      `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_SNPP_CorrectedReflectance_BandsM11I2I1&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-16,-74,2,-42&TIME=${GIBS_DATE_D2}`,
+      `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_NOAA20_CorrectedReflectance_BandsM3-I3-M11&STYLES=&FORMAT=image/jpeg&TRANSPARENT=false&HEIGHT=540&WIDTH=960&CRS=EPSG:4326&BBOX=-16,-74,2,-42&TIME=${GIBS_DATE_D2}`,
     fallbackImg: '/nasa-shuttle-cockpit-cristal-o2.jpg',
-    telemetry: 'NASA GIBS • VIIRS Suomi-NPP 375m (Zero Swath Gaps)',
+    telemetry: 'NASA GIBS • VIIRS NOAA-20 375m (Zero Swath Gaps)',
     aiSummaryPt:
       'Leitura da IA (MVP Core): No lado esquerdo (Visível), você vê a cobertura de nuvens e o verde da floresta como o olho humano enxerga. No lado direito (Infravermelho Bands 7-2-1), a vegetação saudável aparece em verde vibrante, enquanto solo exposto, desmatamento recente e cicatrizes de queimadas destacam-se em tons de marrom, vermelho e laranja.',
     aiSummaryEn:
