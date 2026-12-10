@@ -63,3 +63,18 @@ Ao reorganizar a primeira dobra em Palco Carrossel 3D (`263e589`), o botão do *
 - Removido o botão externo `"Globo 3D"` da barra de controles do baralho em `src/components/visual/FutureHeroBanner.tsx`.
 - Restaurado o botão oficial **`Abrir Globo 3D`** (`Launch 3D Globe`) com ícone `<Globe />` diretamente dentro do **Card nº 1 (`CommandCardBody`)**, preservando todas as informações completas do card (Telemetria Ao Vivo, Defesa 7 Camadas, Painel ao Vivo, Chuva prevista, 4 métricas e chips).
 - **Lição Industrial:** Ao refatorar layouts de capa com cards completos, nunca extrair CTAs primários de dentro do card para barras de controle externas; validar contra o layout/PPT de referência antes do commit.
+
+---
+
+### Rodada do Claude Code (09/12/2026, noite — inversão de papéis, lock `claude-code`)
+
+| ID | Sintoma | Causa | Gravidade | Correção | Proteção |
+|---|---|---|---|---|---|
+| `BUG-PROD002-20261209-03` | Card "NASA SVS" da galeria mostrava uma tela do próprio sistema (com o nome do Comandante) creditada ao GSFC. | Mídia de reserva com imagem local própria e crédito da NASA. | CRÍTICA (D6/KPI-31) | `0ff8b10`: mídias de reserva em fonte única `src/lib/media/nasaMediaFallback.ts`, só com imagem NASA de origem registrada. | `tests/nasaMediaFallback.test.mjs` |
+| `BUG-PROD002-20261209-04` | APOD de reserva com título de Terra/atmosfera e foto de cabine de ônibus espacial (origem não registrada), repetida em 3 cards. | Mesmo arquivo de reserva usado para itens diferentes; dados duplicados na rota e no componente. | CRÍTICA (D6) | `0ff8b10`: APOD de reserva vira "Terra à noite • Black Marble (APOD não respondeu)"; rota e componente usam a mesma fonte. | `tests/nasaMediaFallback.test.mjs` |
+| `BUG-PROD002-20261209-05` | Selo `LIVE_REAL`, "Leitura real" e "Leituras diretas NASA POWER, MODIS, EMIT e NISAR" em dados de modelo/previsão Open-Meteo. | Selo único para qualquer dado ao vivo, sem distinguir satélite de modelo. | CRÍTICA (D6) | `0ff8b10`: campo `tipoFonte` (SATELITE / MODELO_PREVISAO / INDISPONIVEL) em `/api/nasa-live-cards`; textos corrigidos. | `tests/fonteDado.test.mjs` |
+| `BUG-PROD002-20261209-06` | Comparador espectral com os dois painéis pretos. | Camada `VIIRS_SNPP_*` sem imagem recente no GIBS (devolve JPEG preto de 3,3 KB). | ALTA | `19ef5b6` e `5e48169`: VIIRS NOAA-20 TrueColor × falsa-cor M3-I3-M11 (mesma passagem), legenda corrigida. | Smoke: imagem do GIBS > 100 KB (manual). |
+| `BUG-PROD002-20261209-07` | Barra "BARALHO GIRANDO" com setas e som abaixo dos cards. | Pedido do Comandante: sem rótulo nem controle, as cartas só andam. | MÉDIA (UX) | `e673139`. | — |
+| `BUG-PROD002-20261209-08` | Console: erro de hidratação do React (#418, texto do servidor diferente do navegador). | **Aberto.** Origem exata a localizar com `next dev`. | MÉDIA | — | — |
+
+**Falso positivo registrado:** o "estouro no celular" do relatório 10 era falha do teste (o Edge automático tem largura mínima de janela). Na emulação real de 390 px a página tem 390 px de largura e o menu compacto aparece.
