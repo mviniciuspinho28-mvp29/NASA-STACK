@@ -28,6 +28,22 @@ test('filterGlobalOpenStack filtra por categoria e por status active', () => {
   assert.ok(onlyAi.every((item) => item.category === 'ai-translation'));
 });
 
+test('Fase A (Radar 11): "active" só para o que roda de verdade; licenças restritas declaradas (D6)', () => {
+  const ativos = GLOBAL_OPEN_STACK_20.filter((i) => i.status === 'active').map((i) => i.rank).sort((a, b) => a - b);
+  // 2 NASA Earthdata/GIBS, 9 CelesTrak, 15 Ollama local
+  assert.deepEqual(ativos, [2, 9, 15]);
+  const inpe = GLOBAL_OPEN_STACK_20.find((i) => i.rank === 6);
+  assert.equal(inpe.status, 'roadmap');
+  const nllb = GLOBAL_OPEN_STACK_20.find((i) => i.rank === 11);
+  assert.match(nllb.integrationPt, /não comercial/i);
+  assert.match(nllb.integrationEn, /non-commercial/i);
+  const libre = GLOBAL_OPEN_STACK_20.find((i) => i.rank === 12);
+  assert.match(libre.integrationPt, /AGPL/);
+  const ollama = GLOBAL_OPEN_STACK_20.find((i) => i.rank === 15);
+  assert.match(ollama.name, /^Ollama/);
+  assert.match(ollama.integrationPt, /Transformers.*não instalad/i);
+});
+
 test('getGlobalStackSummary retorna totais consistentes sem dados fabricados (D6)', () => {
   const summary = getGlobalStackSummary();
   assert.equal(summary.total, 20);
