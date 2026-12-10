@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   Play,
   Pause,
@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import type { LiveCardTelemetry } from '@/app/api/nasa-live-cards/route';
 import { nasaThumbUrl } from '@/lib/visual/heroConfig';
+import { iaTickerFromLive } from '@/lib/visual/iaTicker';
+import { IaTicker } from './IaTicker';
 
 export interface SatelliteScreenItem {
   idSatelite: string;
@@ -73,6 +75,7 @@ export function OrbitalRouletteShowcase<T extends SatelliteScreenItem>({
 }: OrbitalRouletteShowcaseProps<T>) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoLoop, setAutoLoop] = useState(true);
+  const motionOn = !useReducedMotion();
   const [isHovered, setIsHovered] = useState(false);
 
   // Ajuste de estado durante o render (padrão React) quando chega um novo pedido de foco.
@@ -211,6 +214,15 @@ export function OrbitalRouletteShowcase<T extends SatelliteScreenItem>({
           transition={{ duration: 0.35, ease: 'easeOut' }}
           className={`relative rounded-2xl bg-gradient-to-br ${activeSat.blurHashCor} border border-amber-400/80 ring-1 ring-amber-300/35 shadow-[0_0_32px_rgba(251,191,36,0.16)] overflow-hidden grid grid-cols-1 lg:grid-cols-12`}
         >
+          {/* Faixa de IA do satélite em destaque (largura total do card) */}
+          <div className="lg:col-span-12 bg-slate-950/80 px-3 pt-3 sm:px-4">
+            <IaTicker
+              messages={iaTickerFromLive(live, activeSat, isEn, liveLoading)}
+              isEn={isEn}
+              motionOn={motionOn}
+            />
+          </div>
+
           {/* Metade Esquerda: Dados Técnicos Homologados + Gráfico SVG */}
           <div className="lg:col-span-6 p-4 sm:p-5 flex flex-col justify-between gap-3.5 bg-slate-950/75 backdrop-blur-md">
             <div className="space-y-2">
@@ -523,6 +535,11 @@ export function OrbitalRouletteShowcase<T extends SatelliteScreenItem>({
                       </span>
                     )}
                   </div>
+                  <IaTicker
+                    messages={iaTickerFromLive(subLive, sat, isEn, liveLoading)}
+                    isEn={isEn}
+                    motionOn={motionOn}
+                  />
                 </div>
 
                 {/* Miniatura visual do satélite à direita (miniatura leve NASA ~small) */}

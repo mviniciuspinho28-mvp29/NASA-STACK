@@ -35,6 +35,8 @@ import {
   type MannKendallApiResponse,
 } from '@/lib/visual/mannKendallCard';
 import { buildSentinelCard, SENTINEL_CARD_ID, type SentinelApiResponse } from '@/lib/visual/sentinelCard';
+import { iaTickerComando, iaTickerFromDeckCard, iaTickerResumoDeck } from '@/lib/visual/iaTicker';
+import { IaTicker } from './IaTicker';
 
 type AbaDestino =
   | 'canal_global_capa'
@@ -354,6 +356,9 @@ export function FutureHeroBanner({
           );
         })}
       </div>
+
+      {/* Faixa de IA da capa: quantas cartas estão com dado ao vivo agora (contagem real). */}
+      <IaTicker messages={iaTickerResumoDeck(deck, isEn, liveLoading)} isEn={isEn} motionOn={motionOn} />
     </motion.div>
   );
 
@@ -384,6 +389,19 @@ export function FutureHeroBanner({
             {isEn ? `Card ${cardIdx + 1}/${totalCards}` : `Carta ${cardIdx + 1}/${totalCards}`}
             <span className="text-slate-500">• {isEn ? `Cycle #${cycleNumber}` : `Ciclo #${cycleNumber}`}</span>
           </span>
+        </div>
+
+        {/* Faixa de IA da carta: traduz a leitura real desta carta (D6: sem dado, "não sei"). */}
+        <div className="px-4 pt-3">
+          <IaTicker
+            messages={
+              sat
+                ? iaTickerFromDeckCard(sat, isEn, liveLoading)
+                : iaTickerComando(metrics, sparkline, isEn, liveLoading)
+            }
+            isEn={isEn}
+            motionOn={motionOn}
+          />
         </div>
 
         {sat ? (

@@ -59,6 +59,8 @@ export interface OrbitalDeckCard {
   fullCtaText?: string;
   /** Crédito da imagem quando não é NASA (ex.: Copernicus). Ausente = 'Imagem: NASA • domínio público'. */
   imageCredit?: string;
+  /** Série real da API (para a faixa de IA ler a tendência). Ausente = sem série. */
+  serie?: number[];
 }
 
 const NO_READING = '—';
@@ -133,6 +135,7 @@ export function buildOrbitalDeck(
       videoUrl: sat.videoSateliteReferenciaUrl,
       reading,
       sparkline: live ? sparkline(live.serieReal) : null,
+      serie: live?.serieReal,
       window: live?.janelaPrevisao || null,
       source: live?.fonteReal || null,
       updatedAt: live?.atualizadoEmBrt || null,

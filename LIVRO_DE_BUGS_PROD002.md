@@ -85,3 +85,13 @@ Ao reorganizar a primeira dobra em Palco Carrossel 3D (`263e589`), o botão do *
 | `BUG-PROD002-20261209-12` | 8 mídias com ID NASA inexistente (404 no acervo): 5 fotos do Cockpit (ISS, JSC, KSC) e 3 MP4 da Central Ao Vivo (EarthFleet, NISAR Overview, DART). | IDs fabricados em rodada anterior. | CRÍTICA (D6) | `c0dd2de` (Fase C): trocados por mídias reais conferidas no acervo NASA. | `npm run midias:verificar` (36 mídias, 0 quebradas em 09/12) — rodar diariamente. |
 
 **Nota 09/12 (Fase A):** a chave NASA própria está em `.env.local` (fora do git). O APOD segue no reserva porque o serviço `api.nasa.gov/planetary/apod` devolveu **503** (fora do ar do lado da NASA), não por falta de chave.
+---
+
+### Rodada do Claude Code (10/12/2026, madrugada — Faixa de IA por card, lock `claude-code`)
+
+| ID | Sintoma | Causa | Gravidade | Correção | Proteção |
+|---|---|---|---|---|---|
+| `BUG-PROD002-20261210-01` | (Processo, evitado antes do commit) Ao incluir o teste novo no `package.json` via PowerShell (`Get-Content`/`Set-Content`), a descrição com acentos foi gravada em dupla codificação e com BOM. | PowerShell 5.1 lê UTF-8 sem BOM como ANSI e grava com BOM. | MÉDIA (processo) | Arquivo restaurado com `git checkout`; edição refeita com a ferramenta de edição. | Regra: nunca editar `package.json`/`.ts` por `Set-Content` no Windows PowerShell 5.1; usar o editor ou `[IO.File]` com `UTF8Encoding($false)`. |
+| `BUG-PROD002-20261210-02` | Na captura do Edge headless, os 2 cards menores da Roleta não aparecem (espaço vazio), embora estejam no HTML. | Provável animação de entrada (`motion`, `opacity 0`) que não termina no tempo virtual do headless. | BAIXA (verificar) | **Aberto:** conferir a olho humano no navegador real. | — |
+
+**Entrega 10/12 (ordem do Comandante):** faixa rolante "IA traduz" em todas as cartas da capa (Hero, Comando, 6 órbitas, Mann-Kendall, Sentinel-2) e nas 6 órbitas da Roleta (destaque + 2 menores). Frases geradas por `src/lib/visual/iaTicker.ts` a partir do dado real do card (D6: sem dado = "não sei"; alerta sempre "não é alerta oficial"). Teste: `tests/iaTicker.test.mjs` (13 casos).

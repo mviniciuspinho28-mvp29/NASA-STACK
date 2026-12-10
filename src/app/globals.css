@@ -8,3 +8,27 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Faixa de IA por card (IaTicker): rola o texto da direita para a esquerda em loop contínuo (pausa com o mouse). */
+@keyframes mvp-ia-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.mvp-ia-ticker-track {
+  animation: mvp-ia-ticker var(--mvp-ia-ticker-dur, 40s) linear infinite;
+}
+
+.mvp-ia-ticker:hover .mvp-ia-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mvp-ia-ticker-track {
+    animation: none;
+  }
+}
