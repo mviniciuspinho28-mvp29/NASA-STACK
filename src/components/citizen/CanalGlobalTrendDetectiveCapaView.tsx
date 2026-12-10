@@ -88,9 +88,9 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     serieBase: [0.18, 0.24, 0.35, 0.49, 0.62, 0.78, 0.91, 0.96],
     blurHashCor: 'from-amber-600/30 via-orange-900/40 to-slate-950',
     formatoImagemCdn: '?width=400&format=webp&cache=L1_RAM',
-    videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/12555',
+    videoSateliteReferenciaUrl: 'https://images.nasa.gov/details/GSFC_20160713_MODIS_m12302_Aerosol',
     videoMp4PublicDomainNasa:
-      'https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~medium.mp4',
+      'https://images-assets.nasa.gov/video/GSFC_20160713_MODIS_m12302_Aerosol/GSFC_20160713_MODIS_m12302_Aerosol~medium.mp4',
     imagemSateliteGratuitaNasa:
       'https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001016/GSFC_20171208_Archive_e001016~orig.jpg',
     portalSateliteReferenciaUrl:
@@ -114,7 +114,7 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     serieBase: [78, 74, 71, 68, 63, 59, 55, 52],
     blurHashCor: 'from-cyan-600/30 via-sky-900/40 to-slate-950',
     formatoImagemCdn: '?width=400&format=avif&cache=L1_RAM',
-    videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/5118',
+    videoSateliteReferenciaUrl: 'https://images.nasa.gov/details/GSFC_20120827_GPM_m11091_2Much_2Little',
     videoMp4PublicDomainNasa:
       'https://images-assets.nasa.gov/video/Seeing%20Earth%20as%20Only%20NASA%20Can/Seeing%20Earth%20as%20Only%20NASA%20Can~medium.mp4',
     imagemSateliteGratuitaNasa:
@@ -139,9 +139,9 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     serieBase: [18, 29, 41, 56, 70, 82, 93, 99],
     blurHashCor: 'from-emerald-600/30 via-teal-900/40 to-slate-950',
     formatoImagemCdn: '?width=400&format=webp&cache=L1_RAM',
-    videoSateliteReferenciaUrl: 'https://svs.gsfc.nasa.gov/5434',
+    videoSateliteReferenciaUrl: 'https://images.nasa.gov/details/JPL-20220429-EMITf-0001-EMIT%20Mission%20Overview',
     videoMp4PublicDomainNasa:
-      'https://images-assets.nasa.gov/video/NHQ_2020_0423_NASA%20Science%20Live%20-%20Earth%20Day/NHQ_2020_0423_NASA%20Science%20Live%20-%20Earth%20Day~medium.mp4',
+      'https://images-assets.nasa.gov/video/JPL-20220429-EMITf-0001-EMIT%20Mission%20Overview/JPL-20220429-EMITf-0001-EMIT%20Mission%20Overview~medium.mp4',
     imagemSateliteGratuitaNasa:
       'https://images-assets.nasa.gov/image/PIA25430/PIA25430~orig.jpg',
     portalSateliteReferenciaUrl: 'https://earth.jpl.nasa.gov/emit/',
@@ -165,9 +165,9 @@ const TELAS_INDEPENDENTES_SATELITES_NASA: TelaIndependenteSatelite[] = [
     blurHashCor: 'from-purple-600/30 via-indigo-900/40 to-slate-950',
     formatoImagemCdn: '?width=400&format=avif&cache=L1_RAM',
     resumoInglesJlesJuriNasa: '',
-    videoSateliteReferenciaUrl: 'https://nisar.jpl.nasa.gov/',
+    videoSateliteReferenciaUrl: 'https://images.nasa.gov/details/JPL-20201217-NISARs-0001-NISAR%20Mission%20Video',
     videoMp4PublicDomainNasa:
-      'https://images-assets.nasa.gov/video/GSFC_20190419_Earth_m13188_Orbit/GSFC_20190419_Earth_m13188_Orbit~medium.mp4',
+      'https://images-assets.nasa.gov/video/JPL-20201217-NISARs-0001-NISAR%20Mission%20Video/JPL-20201217-NISARs-0001-NISAR%20Mission%20Video~medium.mp4',
     imagemSateliteGratuitaNasa:
       'https://images-assets.nasa.gov/image/PIA25013/PIA25013~orig.jpg',
     portalSateliteReferenciaUrl: 'https://nisar.jpl.nasa.gov/',
@@ -544,6 +544,12 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
     scrollToSixScreens();
   };
 
+  // Card da capa -> abre o MP4 NASA daquele satélite no player da própria capa (ordem do Comandante 09/12)
+  const abrirMp4DoSatelite = (idSatelite: string) => {
+    const sat = TELAS_INDEPENDENTES_SATELITES_NASA.find((s) => s.idSatelite === idSatelite);
+    if (sat) setSatelitePlayerInline(sat);
+  };
+
   return (
     <div className="space-y-6 pb-8">
       {/* ========================================================================== */}
@@ -559,6 +565,7 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
         onNavegarModulo={onNavegarModulo}
         onScrollToGrid={scrollToSixScreens}
         onOpenSatellite={abrirTelaCompleta}
+        onPlayMp4={abrirMp4DoSatelite}
       />
 
       {/* ========================================================================== */}

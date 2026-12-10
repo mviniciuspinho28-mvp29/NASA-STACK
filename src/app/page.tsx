@@ -98,8 +98,8 @@ export default function Home() {
     },
     {
       id: 'central_ao_vivo',
-      labelPt: '3. TV NASA',
-      labelEn: '3. Live TV',
+      labelPt: '3. TV MVP29 Earth',
+      labelEn: '3. MVP29 Earth TV',
       icon: <Rocket className="w-3.5 h-3.5" />,
     },
     {

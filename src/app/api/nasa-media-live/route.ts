@@ -50,10 +50,10 @@ const NASA_CREDIT_STANDARD =
   'Crédito: NASA — Domínio Público (17 U.S.C. § 105) • Sem vínculo ou endosso institucional da NASA.';
 
 const FEATURED_ORBITAL_VIDEO_IDS = [
-  'GSFC_20140421_EarthOrbit_m11525',
+  'GSFC_20160713_MODIS_m12302_Aerosol',
   'Seeing Earth as Only NASA Can',
-  'NHQ_2020_0423_NASA Science Live - Earth Day',
-  'GSFC_20190419_Earth_m13188_Orbit',
+  'JPL-20220429-EMITf-0001-EMIT Mission Overview',
+  'JPL-20201217-NISARs-0001-NISAR Mission Video',
   'FD 19 Earth',
   'art002m1200962241_Goodnight-Earth',
 ];

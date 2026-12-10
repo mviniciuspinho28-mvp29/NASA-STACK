@@ -51,6 +51,8 @@ export interface FutureHeroBannerProps {
   onScrollToGrid?: () => void;
   /** Abre a tela completa (roleta) do satélite escolhido. */
   onOpenSatellite?: (idSatelite: string) => void;
+  /** Abre o MP4 NASA do satélite no player da própria capa (mesmo do botão 'Assistir MP4 na capa'). */
+  onPlayMp4?: (idSatelite: string) => void;
 }
 
 const DECK_INTERVAL_MS = 9000;
@@ -122,6 +124,7 @@ export function FutureHeroBanner({
   onNavegarModulo,
   onScrollToGrid,
   onOpenSatellite,
+  onPlayMp4,
 }: FutureHeroBannerProps) {
   const reduceMotion = useReducedMotion();
   const adaptive = getHeroAdaptiveConfig({
@@ -340,6 +343,7 @@ export function FutureHeroBanner({
             motionOn={motionOn}
             liveLoading={liveLoading}
             onOpenFull={openFull}
+            onPlayMp4={(id) => (onPlayMp4 ? onPlayMp4(id) : openFull(id))}
           />
         ) : (
           <CommandCardBody

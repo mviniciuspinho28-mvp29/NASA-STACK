@@ -11,7 +11,8 @@ import {
   Satellite,
   Radio,
   Database,
-  Maximize2,
+  Play,
+  Clapperboard,
   Activity,
   MapPin,
   Clock,
@@ -46,10 +47,12 @@ export interface SatCardBodyProps {
   motionOn: boolean;
   liveLoading: boolean;
   onOpenFull: (id: string) => void;
+  /** Abre o MP4 NASA deste satélite no player da capa. */
+  onPlayMp4: (id: string) => void;
 }
 
 /** Corpo de uma carta orbital: destaque + 2 cards quadrados + painel ao vivo + chips. */
-export function SatCardBody({ card, isEn, motionOn, liveLoading, onOpenFull }: SatCardBodyProps) {
+export function SatCardBody({ card, isEn, motionOn, liveLoading, onOpenFull, onPlayMp4 }: SatCardBodyProps) {
   const [imgSrc, setImgSrc] = useState(card.imageUrl);
   const openExternal = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
 
@@ -68,7 +71,19 @@ export function SatCardBody({ card, isEn, motionOn, liveLoading, onOpenFull }: S
   return (
     <div className="p-4 space-y-3.5">
       {/* --- Destaque com a imagem NASA do satélite --- */}
-      <div className="group relative overflow-hidden rounded-xl border border-white/10 min-h-[170px] bg-[#0b0618]">
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => onPlayMp4(card.id)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onPlayMp4(card.id);
+          }
+        }}
+        aria-label={isEn ? 'Watch the NASA MP4 of this mission' : 'Assistir ao MP4 da NASA desta missão'}
+        className="group relative overflow-hidden rounded-xl border border-white/10 min-h-[170px] bg-[#0b0618] cursor-pointer"
+      >
         <motion.img
           src={imgSrc}
           onError={() => imgSrc !== card.thumbUrl && setImgSrc(card.thumbUrl)}
@@ -100,11 +115,14 @@ export function SatCardBody({ card, isEn, motionOn, liveLoading, onOpenFull }: S
           <div className="flex items-end justify-between gap-3">
             <button
               type="button"
-              onClick={() => onOpenFull(card.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onPlayMp4(card.id);
+              }}
               className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-gradient-to-r from-fuchsia-500 to-violet-500 px-3.5 py-2 text-[11px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(217,70,239,0.7)] hover:brightness-110 transition-all cursor-pointer"
             >
-              <Maximize2 className="w-3 h-3" />
-              {isEn ? 'Open full screen' : 'Ver tela completa'}
+              <Play className="w-3 h-3" />
+              {isEn ? 'Watch MP4 video' : 'Assistir vídeo MP4'}
             </button>
             <span className="text-[9px] text-slate-400/80 text-right">
               {isEn ? 'Image: NASA • public domain' : 'Imagem: NASA • domínio público'}
@@ -137,15 +155,15 @@ export function SatCardBody({ card, isEn, motionOn, liveLoading, onOpenFull }: S
         <SquareCard
           motionOn={motionOn}
           accent="fuchsia"
-          icon={<Globe className="w-3.5 h-3.5 text-fuchsia-300" />}
-          title={isEn ? 'Open data' : 'Dados abertos'}
+          icon={<Clapperboard className="w-3.5 h-3.5 text-fuchsia-300" />}
+          title={isEn ? 'Official NASA video' : 'Vídeo oficial NASA'}
           description={
             isEn
-              ? 'Official portal with the live layer of this mission.'
-              : 'Portal oficial com a camada ao vivo desta missão.'
+              ? 'Watch this mission on the official NASA video page.'
+              : 'Assista a esta missão na página oficial de vídeo da NASA.'
           }
-          cta={isEn ? 'Open portal' : 'Abrir portal'}
-          onClick={() => openExternal(card.portalUrl)}
+          cta={isEn ? 'Watch on NASA' : 'Assistir na NASA'}
+          onClick={() => openExternal(card.videoUrl)}
           visual={
             <RingsVisual
               motionOn={motionOn}

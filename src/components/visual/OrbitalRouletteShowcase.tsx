@@ -364,7 +364,7 @@ export function OrbitalRouletteShowcase<T extends SatelliteScreenItem>({
                 className="px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-mono text-[10px] font-black flex items-center gap-1 shadow transition-colors"
               >
                 <ExternalLink className="w-3 h-3" />
-                <span>{isEn ? 'NASA SVS VIDEO' : 'VÍDEO NASA SVS'}</span>
+                <span>{isEn ? 'OFFICIAL NASA VIDEO' : 'VÍDEO OFICIAL NASA'}</span>
               </a>
 
               <a
