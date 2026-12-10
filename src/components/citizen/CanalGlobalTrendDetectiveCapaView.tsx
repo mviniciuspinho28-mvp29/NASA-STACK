@@ -30,6 +30,7 @@ import { GlobalOpenStackSection } from '../visual/GlobalOpenStackSection';
 import type { LiveCardTelemetry } from '@/app/api/nasa-live-cards/route';
 import type { NasaVideoMetadataItem } from '@/app/api/nasa-media-live/route';
 import { MANN_KENDALL_CARD_ID, MANN_KENDALL_VIDEO } from '@/lib/visual/mannKendallCard';
+import { SENTINEL_CARD_ID, SENTINEL_VIDEO } from '@/lib/visual/sentinelCard';
 
 export interface CanalGlobalTrendDetectiveCapaViewProps {
   onNavegarModulo?: (
@@ -559,6 +560,21 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
         videoMp4PublicDomainNasa: MANN_KENDALL_VIDEO.mp4,
         videoSateliteReferenciaUrl: MANN_KENDALL_VIDEO.pagina,
         tituloVideoSatelite: MANN_KENDALL_VIDEO.titulo,
+      });
+      return;
+    }
+    if (idSatelite === SENTINEL_CARD_ID) {
+      // Carta Sentinel-2: vídeo oficial NASA sobre o dado harmonizado Landsat 8 + Sentinel-2 (HLS).
+      setSatelitePlayerInline({
+        ...TELAS_INDEPENDENTES_SATELITES_NASA[0],
+        idSatelite: SENTINEL_CARD_ID,
+        numeroTela: 'SENTINEL-2',
+        nomeSateliteMissao: 'Sentinel-2 • Copernicus/ESA (STAC)',
+        coordenadas: '23.50° S, 47.45° W',
+        imagemSateliteGratuitaNasa: SENTINEL_VIDEO.imagem,
+        videoMp4PublicDomainNasa: SENTINEL_VIDEO.mp4,
+        videoSateliteReferenciaUrl: SENTINEL_VIDEO.pagina,
+        tituloVideoSatelite: SENTINEL_VIDEO.titulo,
       });
       return;
     }

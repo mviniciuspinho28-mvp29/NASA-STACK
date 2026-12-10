@@ -30,8 +30,8 @@ test('filterGlobalOpenStack filtra por categoria e por status active', () => {
 
 test('Fase A (Radar 11): "active" só para o que roda de verdade; licenças restritas declaradas (D6)', () => {
   const ativos = GLOBAL_OPEN_STACK_20.filter((i) => i.status === 'active').map((i) => i.rank).sort((a, b) => a - b);
-  // 2 NASA Earthdata/GIBS, 9 CelesTrak, 15 Ollama local
-  assert.deepEqual(ativos, [2, 9, 15]);
+  // 2 NASA Earthdata/GIBS, 4 STAC (Earth Search, Fase B), 9 CelesTrak, 15 Ollama local
+  assert.deepEqual(ativos, [2, 4, 9, 15]);
   const inpe = GLOBAL_OPEN_STACK_20.find((i) => i.rank === 6);
   assert.equal(inpe.status, 'roadmap');
   const nllb = GLOBAL_OPEN_STACK_20.find((i) => i.rank === 11);

@@ -34,6 +34,7 @@ import {
   MANN_KENDALL_CARD_ID,
   type MannKendallApiResponse,
 } from '@/lib/visual/mannKendallCard';
+import { buildSentinelCard, SENTINEL_CARD_ID, type SentinelApiResponse } from '@/lib/visual/sentinelCard';
 
 type AbaDestino =
   | 'canal_global_capa'
@@ -156,9 +157,29 @@ export function FutureHeroBanner({
       vivo = false;
     };
   }, []);
+  // Carta Sentinel-2 (Fase B do Radar 11): cena real mais recente via STAC aberto, buscada no servidor.
+  const [s2, setS2] = useState<{ resp: SentinelApiResponse | null; agora: number }>({ resp: null, agora: 0 });
+  useEffect(() => {
+    let vivo = true;
+    fetch('/api/stac-sentinel')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: SentinelApiResponse | null) => {
+        if (vivo) setS2({ resp: j, agora: Date.now() });
+      })
+      .catch(() => {
+        if (vivo) setS2({ resp: null, agora: 0 });
+      });
+    return () => {
+      vivo = false;
+    };
+  }, []);
   const deck = useMemo(
-    () => [...buildOrbitalDeck(telas, liveCards, isEn), buildMannKendallCard(mkResp, isEn)],
-    [telas, liveCards, isEn, mkResp],
+    () => [
+      ...buildOrbitalDeck(telas, liveCards, isEn),
+      buildMannKendallCard(mkResp, isEn),
+      buildSentinelCard(s2.resp, isEn, s2.agora),
+    ],
+    [telas, liveCards, isEn, mkResp, s2],
   );
 
   // 0 = Hero Card; 1 = Carta Comando (1/7); 2..7 = Cartas Orbitais TELA 01..06 (2/7..7/7)
@@ -195,7 +216,7 @@ export function FutureHeroBanner({
   };
 
   const openFull = (id: string) => {
-    if (id === MANN_KENDALL_CARD_ID) {
+    if (id === MANN_KENDALL_CARD_ID || id === SENTINEL_CARD_ID) {
       const mk = deck.find((d) => d.id === id);
       if (mk) window.open(mk.portalUrl, '_blank', 'noopener,noreferrer');
       return;
@@ -230,7 +251,7 @@ export function FutureHeroBanner({
     { key: 'comando', label: 'CMD', thumb: null, live: Boolean(sparkline) },
     ...deck.map((c) => ({
       key: c.id,
-      label: c.id === MANN_KENDALL_CARD_ID ? 'MK' : c.tela.replace('TELA ', 'T'),
+      label: c.id === MANN_KENDALL_CARD_ID ? 'MK' : c.id === SENTINEL_CARD_ID ? 'S2' : c.tela.replace('TELA ', 'T'),
       thumb: c.thumbUrl,
       live: c.reading.status === 'live',
     })),

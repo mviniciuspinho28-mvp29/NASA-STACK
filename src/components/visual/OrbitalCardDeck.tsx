@@ -125,7 +125,7 @@ export function SatCardBody({ card, isEn, motionOn, liveLoading, onOpenFull, onP
               {isEn ? 'Watch MP4 video' : 'Assistir vídeo MP4'}
             </button>
             <span className="text-[9px] text-slate-400/80 text-right">
-              {isEn ? 'Image: NASA • public domain' : 'Imagem: NASA • domínio público'}
+              {card.imageCredit ?? (isEn ? 'Image: NASA • public domain' : 'Imagem: NASA • domínio público')}
             </span>
           </div>
         </div>

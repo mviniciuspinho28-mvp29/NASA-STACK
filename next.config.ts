@@ -68,7 +68,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: "default-src 'self'; connect-src 'self' https://*.nasa.gov https://images-api.nasa.gov https://images-assets.nasa.gov https://svs.gsfc.nasa.gov https://api.wheretheiss.at https://*.alaska.edu; img-src 'self' data: blob: https://*.nasa.gov https://images-assets.nasa.gov https://svs.gsfc.nasa.gov https://i.ytimg.com https://*.ytimg.com; media-src 'self' data: blob: https://*.nasa.gov https://images-assets.nasa.gov https://svs.gsfc.nasa.gov; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.nasa.gov https://svs.gsfc.nasa.gov; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'self'; form-action 'self';",
+            value: "default-src 'self'; connect-src 'self' https://*.nasa.gov https://images-api.nasa.gov https://images-assets.nasa.gov https://svs.gsfc.nasa.gov https://api.wheretheiss.at https://*.alaska.edu; img-src 'self' data: blob: https://*.nasa.gov https://images-assets.nasa.gov https://sentinel-cogs.s3.us-west-2.amazonaws.com https://svs.gsfc.nasa.gov https://i.ytimg.com https://*.ytimg.com; media-src 'self' data: blob: https://*.nasa.gov https://images-assets.nasa.gov https://svs.gsfc.nasa.gov; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.nasa.gov https://svs.gsfc.nasa.gov; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'self'; form-action 'self';",
           },
           {
             key: "X-W3C-Sustainability-Profile",

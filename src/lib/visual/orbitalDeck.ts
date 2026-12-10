@@ -57,6 +57,8 @@ export interface OrbitalDeckCard {
   statusText?: string;
   /** Texto próprio do botão 'Tela completa'. */
   fullCtaText?: string;
+  /** Crédito da imagem quando não é NASA (ex.: Copernicus). Ausente = 'Imagem: NASA • domínio público'. */
+  imageCredit?: string;
 }
 
 const NO_READING = '—';
