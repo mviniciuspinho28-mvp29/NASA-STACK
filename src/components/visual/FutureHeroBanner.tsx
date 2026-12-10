@@ -29,6 +29,11 @@ import {
 } from '@/lib/visual/orbitalDeck';
 import { SquareCard, OrbitThumb, RingsVisual, Sparkline } from './cosmicPrimitives';
 import { SatCardBody, DeckHand, type DeckHandItem } from './OrbitalCardDeck';
+import {
+  buildMannKendallCard,
+  MANN_KENDALL_CARD_ID,
+  type MannKendallApiResponse,
+} from '@/lib/visual/mannKendallCard';
 
 type AbaDestino =
   | 'canal_global_capa'
@@ -135,7 +140,26 @@ export function FutureHeroBanner({
 
   const metrics = getHeroLiveMetrics(liveCards, isEn);
   const sparkline = getHeroSparkline(liveCards);
-  const deck = useMemo(() => buildOrbitalDeck(telas, liveCards, isEn), [telas, liveCards, isEn]);
+  // Carta Mann-Kendall (ordem do Comandante 09/12): o motor estatístico vira mais uma carta do carrossel.
+  const [mkResp, setMkResp] = useState<MannKendallApiResponse | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    fetch('/api/nasa-mann-kendall')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: MannKendallApiResponse | null) => {
+        if (vivo) setMkResp(j);
+      })
+      .catch(() => {
+        if (vivo) setMkResp(null);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  const deck = useMemo(
+    () => [...buildOrbitalDeck(telas, liveCards, isEn), buildMannKendallCard(mkResp, isEn)],
+    [telas, liveCards, isEn, mkResp],
+  );
 
   // 0 = Hero Card; 1 = Carta Comando (1/7); 2..7 = Cartas Orbitais TELA 01..06 (2/7..7/7)
   const totalCards = deck.length + 1; // 7 cartas
@@ -171,6 +195,11 @@ export function FutureHeroBanner({
   };
 
   const openFull = (id: string) => {
+    if (id === MANN_KENDALL_CARD_ID) {
+      const mk = deck.find((d) => d.id === id);
+      if (mk) window.open(mk.portalUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
     if (onOpenSatellite) onOpenSatellite(id);
     else onScrollToGrid?.();
   };
@@ -201,7 +230,7 @@ export function FutureHeroBanner({
     { key: 'comando', label: 'CMD', thumb: null, live: Boolean(sparkline) },
     ...deck.map((c) => ({
       key: c.id,
-      label: c.tela.replace('TELA ', 'T'),
+      label: c.id === MANN_KENDALL_CARD_ID ? 'MK' : c.tela.replace('TELA ', 'T'),
       thumb: c.thumbUrl,
       live: c.reading.status === 'live',
     })),

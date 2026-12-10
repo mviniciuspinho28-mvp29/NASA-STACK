@@ -29,6 +29,7 @@ import { OrbitalRouletteShowcase } from '../visual/OrbitalRouletteShowcase';
 import { GlobalOpenStackSection } from '../visual/GlobalOpenStackSection';
 import type { LiveCardTelemetry } from '@/app/api/nasa-live-cards/route';
 import type { NasaVideoMetadataItem } from '@/app/api/nasa-media-live/route';
+import { MANN_KENDALL_CARD_ID, MANN_KENDALL_VIDEO } from '@/lib/visual/mannKendallCard';
 
 export interface CanalGlobalTrendDetectiveCapaViewProps {
   onNavegarModulo?: (
@@ -546,6 +547,21 @@ export const CanalGlobalTrendDetectiveCapaView: React.FC<
 
   // Card da capa -> abre o MP4 NASA daquele satélite no player da própria capa (ordem do Comandante 09/12)
   const abrirMp4DoSatelite = (idSatelite: string) => {
+    if (idSatelite === MANN_KENDALL_CARD_ID) {
+      // Carta Mann-Kendall: vídeo oficial NASA sobre a tendência da temperatura global.
+      setSatelitePlayerInline({
+        ...TELAS_INDEPENDENTES_SATELITES_NASA[0],
+        idSatelite: MANN_KENDALL_CARD_ID,
+        numeroTela: 'MANN-KENDALL',
+        nomeSateliteMissao: 'Mann-Kendall • NASA POWER (1981–2025)',
+        coordenadas: '23.50° S, 47.61° W',
+        imagemSateliteGratuitaNasa: MANN_KENDALL_VIDEO.imagem,
+        videoMp4PublicDomainNasa: MANN_KENDALL_VIDEO.mp4,
+        videoSateliteReferenciaUrl: MANN_KENDALL_VIDEO.pagina,
+        tituloVideoSatelite: MANN_KENDALL_VIDEO.titulo,
+      });
+      return;
+    }
     const sat = TELAS_INDEPENDENTES_SATELITES_NASA.find((s) => s.idSatelite === idSatelite);
     if (sat) setSatelitePlayerInline(sat);
   };

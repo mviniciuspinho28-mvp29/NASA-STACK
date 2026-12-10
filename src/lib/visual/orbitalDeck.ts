@@ -53,6 +53,10 @@ export interface OrbitalDeckCard {
   source: string | null;
   updatedAt: string | null;
   alert: { label: string; tone: DeckAlertTone };
+  /** Texto próprio do selo de leitura (ex.: carta Mann-Kendall). */
+  statusText?: string;
+  /** Texto próprio do botão 'Tela completa'. */
+  fullCtaText?: string;
 }
 
 const NO_READING = '—';

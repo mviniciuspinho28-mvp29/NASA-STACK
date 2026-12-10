@@ -139,7 +139,7 @@ export function SatCardBody({ card, isEn, motionOn, liveLoading, onOpenFull, onP
           icon={
             <span className={`h-2 w-2 rounded-full ${STATUS_DOT[card.reading.status]} ${card.reading.status === 'live' ? 'animate-pulse' : ''}`} />
           }
-          title={liveLoading ? (isEn ? 'Loading…' : 'Consultando…') : statusLabel(card.reading.status, isEn)}
+          title={liveLoading ? (isEn ? 'Loading…' : 'Consultando…') : card.statusText ?? statusLabel(card.reading.status, isEn)}
           description={
             <>
               <span className="block text-base font-black text-white leading-tight line-clamp-2">
@@ -148,7 +148,7 @@ export function SatCardBody({ card, isEn, motionOn, liveLoading, onOpenFull, onP
               <span className="block line-clamp-1">{card.variable}</span>
             </>
           }
-          cta={isEn ? 'Full screen' : 'Tela completa'}
+          cta={card.fullCtaText ?? (isEn ? 'Full screen' : 'Tela completa')}
           onClick={() => onOpenFull(card.id)}
           visual={<OrbitThumb src={card.thumbUrl} motionOn={motionOn} />}
         />

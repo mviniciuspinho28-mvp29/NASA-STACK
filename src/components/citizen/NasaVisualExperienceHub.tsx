@@ -22,7 +22,6 @@ import type {
   NasaMediaGalleryItem,
   NasaVisualExperienceResponse,
 } from '@/app/api/nasa-media-live/route';
-import { NasaRealStatsLab } from './NasaRealStatsLab';
 import { NasaAskEarthWidget } from './NasaAskEarthWidget';
 
 import { FALLBACK_APOD, FALLBACK_GALERIA } from '@/lib/media/nasaMediaFallback';
@@ -411,9 +410,7 @@ export const NasaVisualExperienceHub: React.FC<NasaVisualExperienceHubProps> = (
             </p>
           </div>
         </div>
-
-        {/* LABORATÓRIO ESTATÍSTICO REAL: MANN-KENDALL + DECLIVE DE SEN (NASA POWER 1981–ATUAL) */}
-        <NasaRealStatsLab isEn={isEn} />
+        {/* Mann-Kendall: virou a carta MANN-KENDALL do carrossel da capa (ordem do Comandante 09/12). */}
 
         {/* PERGUNTE À TERRA: MVP CORE + NASA POWER */}
         <NasaAskEarthWidget isEn={isEn} />
