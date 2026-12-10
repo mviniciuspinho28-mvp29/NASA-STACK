@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { computeMannKendallSen } from '@/lib/mannKendallSen';
 import { sanitizarInputSeguranca, verificarRateLimitSeguranca } from '@/lib/nasaStackService';
+import { limparSaidaCore, validarTraducaoCore } from '@/lib/visual/mvpCoreTraducao';
 
 interface RegionMatch {
   nomePt: string;
@@ -165,8 +166,9 @@ export async function POST(request: NextRequest) {
       });
       if (ollamaRes.ok) {
         const oJson = await ollamaRes.json();
-        const content = oJson?.message?.content?.trim();
-        if (content && content.length > 20) {
+        const content = limparSaidaCore(oJson?.message?.content ?? '');
+        // Trava D6 (BUG-PROD002-20261210-03): a frase da Core só passa sem número fora do resultado NASA.
+        if (content.length > 20 && validarTraducaoCore([deterministicAnswer], content).ok) {
           finalAnswer = content;
           motorResposta = 'MVP_CORE_OLLAMA_LOCAL';
         }
